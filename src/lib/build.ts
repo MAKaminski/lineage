@@ -8,7 +8,7 @@ import { s2Client, S2Error, type RetryPolicy, REQUEST_POLICY } from "./s2";
  *   2. POST /paper/batch [ARXIV:{id}, ...refIds] (HEAD metadata + ref→ref edges)
  * If call 2 is throttled: HEAD via a single GET and lanes mode (no branches).
  */
-export interface BuildResult { graph: Graph; raw: RawBundle; s2: { calls: number; ms: number; retries: number }; }
+export interface BuildResult { graph: Graph; raw: RawBundle; s2: { calls: number; ms: number; retries: number; trace: string[] }; }
 
 export async function fetchBundle(arxivId: string, policy: RetryPolicy = REQUEST_POLICY, fetchImpl: typeof fetch = fetch) {
   const s2 = s2Client(policy, fetchImpl);

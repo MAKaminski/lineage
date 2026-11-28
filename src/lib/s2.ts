@@ -23,7 +23,7 @@ export const REQUEST_POLICY: RetryPolicy = { retries: 2, backoffMs: (a) => a * 1
 /** seeds:build: 6 retries at 3 s × attempt (FINDINGS §4). */
 export const SEED_POLICY: RetryPolicy = { retries: 6, backoffMs: (a) => a * 3000, timeoutMs: 20000, maxRetryAfterMs: 30000 };
 
-export interface S2Stats { calls: number; ms: number; retries: number }
+export interface S2Stats { calls: number; ms: number; retries: number; trace: string[] }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -64,7 +64,10 @@ async function call<T>(url: string, init: RequestInit, policy: RetryPolicy, stat
       if (attempt < policy.retries) { stats.retries++; await sleep(policy.backoffMs(attempt + 1)); continue; }
       throw new S2Error(timeout ? "timeout" : "upstream", `Semantic Scholar ${timeout ? "timed out" : "unreachable"}: ${String(e)}`);
     }
-    stats.ms += performance.now() - t0;
+    const dt = Math.round(performance.now() - t0);
+    stats.ms += dt;
+    const label = url.includes("/batch") ? "batch" : url.includes("/references") ? "refs" : "paper";
+    stats.trace.push(`${label}:${res.status}:${dt}ms${res.status === 429 ? `:ra=${res.headers.get("retry-after") ?? "-"}` : ""}`);
     if (res.ok) return (await res.json()) as T;
     if (res.status === 404) throw new S2Error("not_found", "Semantic Scholar has not indexed this paper.");
     if (res.status === 400) {
@@ -93,7 +96,7 @@ export interface S2Client {
 }
 
 export function s2Client(policy: RetryPolicy = REQUEST_POLICY, fetchImpl: typeof fetch = fetch, interval: number = minIntervalMs()): S2Client {
-  const stats: S2Stats = { calls: 0, ms: 0, retries: 0 };
+  const stats: S2Stats = { calls: 0, ms: 0, retries: 0, trace: [] };
   const pacer: Pacer = { last: 0, interval };
   return {
     stats,

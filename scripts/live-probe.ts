@@ -11,4 +11,4 @@ const e2e = Math.round(performance.now() - t0);
 const g = buildGraph(raw, id, { source: "live", s2Calls: s2.calls });
 mkdirSync("fixtures/s2", { recursive: true });
 writeFileSync(`fixtures/s2/live-${id.replace("/", "_")}.json`, JSON.stringify(raw));
-console.log(JSON.stringify({ id, title: g.head.title, e2e_ms: e2e, s2_calls: s2.calls, s2_retries: s2.retries, s2_ms: Math.round(s2.ms), refs: g.stats.refs, resolved: g.stats.resolved, refEdges: raw.refEdges?.length ?? null, cross: g.stats.crossCitations, branches: g.branches.map((b) => b.name), mode: g.meta.branchMode, key: !!process.env.S2_API_KEY }));
+console.log(JSON.stringify({ id, title: g.head.title, e2e_ms: e2e, s2_calls: s2.calls, s2_retries: s2.retries, s2_ms: Math.round(s2.ms), trace: s2.trace, refs: g.stats.refs, resolved: g.stats.resolved, refEdges: raw.refEdges?.length ?? null, cross: g.stats.crossCitations, branches: g.branches.map((b) => b.name), mode: g.meta.branchMode, key: !!process.env.S2_API_KEY }));

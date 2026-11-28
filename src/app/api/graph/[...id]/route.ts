@@ -34,7 +34,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
   try {
     const { graph, s2 } = await buildLive(p.id);
-    log({ status: 200, source: "live", s2_calls: s2.calls, s2_retries: s2.retries, s2_ms: Math.round(s2.ms), nodes: graph.nodes.length, edges: graph.edges.length, branch_mode: graph.meta.branchMode });
+    log({ status: 200, source: "live", s2_calls: s2.calls, s2_retries: s2.retries, s2_ms: Math.round(s2.ms), s2_trace: s2.trace.join(" "), nodes: graph.nodes.length, edges: graph.edges.length, branch_mode: graph.meta.branchMode });
     return Response.json(graph, { headers: { "cache-control": graph.meta.branchMode === "lanes" ? CACHE_LANES : CACHE_OK } });
   } catch (e) {
     if (e instanceof S2Error) {
