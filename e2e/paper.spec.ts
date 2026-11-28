@@ -21,6 +21,7 @@ for (const id of SEEDS) {
       const errors = watchErrors(page);
       await stubGraphApi(page);
       await page.goto(`/abs/${id}`);
+      await page.locator("[data-paper-view][data-ready]").waitFor();
       await expect(page.locator("h1")).toBeVisible();
       await expect(page.getByRole("img", { name: /Git-style lineage graph/ })).toBeVisible();
       await expect(page.locator("[data-commit]").first()).toBeVisible();
@@ -68,6 +69,7 @@ for (const id of SEEDS) {
 test("vim keys move selection; Enter checks out", async ({ page }) => {
   await stubGraphApi(page);
   await page.goto("/abs/2202.05262");
+  await page.locator("[data-paper-view][data-ready]").waitFor();
   const sel = () => page.locator('[data-commit][aria-selected="true"]').getAttribute("data-commit");
   const a = await sel();
   await page.keyboard.press("j");

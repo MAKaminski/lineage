@@ -77,6 +77,12 @@ export function PaperView({ g, initialTab = "graph" }: { g: Graph; initialTab?: 
     try { await navigator.clipboard.writeText(text); toast(msg); } catch { toast("Copy failed — select and copy manually"); }
   }, [toast]);
 
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Signals that keyboard handlers are registered (used by e2e tests instead of sleeps).
+    rootRef.current?.setAttribute("data-ready", "true");
+  }, []);
+
   useEffect(() => register({
     "paper.map": () => setTab("graph"),
     "paper.blame": () => setTab("blame"),
@@ -103,7 +109,7 @@ export function PaperView({ g, initialTab = "graph" }: { g: Graph; initialTab?: 
   const allUntyped = g.nodes.length > 0 && g.nodes.every((n) => n.primary === "untyped");
 
   return (
-    <div style={{ minHeight: "100vh" }}>
+    <div ref={rootRef} data-paper-view style={{ minHeight: "100vh" }}>
       <Header initial={`arxiv.org/abs/${g.head.arxivId}`}>
         <button className="btn" onClick={() => run("view.ascii")}>Copy ASCII graph</button>
         <button className="btn" onClick={() => run("view.card")}>Share card</button>

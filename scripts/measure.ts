@@ -32,3 +32,5 @@ console.log(JSON.stringify({
   warm_p50_ms: warm.length ? p(warm, 0.5) : null, warm_p95_ms: warm.length ? p(warm, 0.95) : null,
   warm_hit_rate: `${rows.filter((r) => r.warm.cache === "HIT").length}/${rows.length}`,
 }));
+
+export {};
