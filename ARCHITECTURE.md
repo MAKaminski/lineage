@@ -1,0 +1,354 @@
+# Lineage — architecture
+
+`git log --graph` for research papers. One serverless route builds a graph from Semantic Scholar, the Vercel CDN caches it, and three views render the same JSON. No database, no LLM on the request path, one service (Vercel) plus one free upstream API (Semantic Scholar).
+
+Decisions: [`.claude/decisions/0001-lineage-mvp-build.md`](.claude/decisions/0001-lineage-mvp-build.md). Process map: [`processes.yaml`](processes.yaml). Registry: [`src/commands.ts`](src/commands.ts). Tables marked *generated* come from `pnpm arch`; `pnpm arch --check` fails on drift.
+
+## 1. Interface contract
+
+### Launch & access
+| Item | Value |
+|---|---|
+| Run locally | `pnpm i && pnpm dev` |
+| Local URL | `http://localhost:3000` |
+| Deployed URL | `https://lineage-graph.vercel.app` (pending deploy; `lineage.vercel.app` is taken) |
+| Auth | None. Public, no accounts |
+| First screen | `/`: paste box, URL-swap diff, bookmarklet, five seed papers as a commit log on `memory/` |
+| CLI | `pnpm lineage <noun> <verb>` (Node ≥ 24, no build), `LINEAGE_API` overrides the host |
+
+### Route map
+| Route | Screen | Reached from | Auth | Data |
+|---|---|---|---|---|
+| `/` | Landing | Direct, Show HN | None | `src/data/seeds.ts` (static) |
+| `/abs/[id]` | Paper view: `log --graph` | URL swap, paste box, seed row, checkout, ⌘K | None | Seeds: static props · others: `GET /api/graph/[id]` |
+| `/abs/[id]?tab=blame` | Paper view: `blame` | Tab, key `2` | None | same payload |
+| `/abs/[id]?tab=stakes` | Paper view: `stakes` | Tab, key `3` | None | same payload |
+| `/pdf/[id]` | 308 → `/abs/[id]` | URL swap on a PDF link | None | — |
+| `/about` | Method, limits, CLI table | Footer, ⌘K | None | static |
+| `/api/graph/[id]` | JSON `Graph` | UI, CLI | None | Semantic Scholar (2 calls) |
+| `/api/og/[id]` | 1200×630 PNG share card | OG tags, ⌘K | None | `/api/graph/[id]` via CDN |
+
+States per paper view: **loading** (clone log), **ready**, **partial** (banner: "N of M references resolved"; lanes-mode banner; untyped banner), **empty** (S2 404 → seed links), **error** (503 → "retrying in Ns", one auto-retry, then manual; bad id → inline message).
+
+### CLI commands *(generated)*
+<!-- gen:cli -->
+| Command | Args / flags | Does | Returns (`--json`) | Exit codes | Calls |
+|---|---|---|---|---|---|
+| `lineage paper map` | `<arxivId>` `--all` `--json` | Build the lineage graph of an arXiv paper | Graph | 0 ok · 1 bad input · 2 upstream | `GET /api/graph/[id]` |
+| `lineage paper blame` | `<arxivId>` `--top` `--json` | Rank the people this paper's lineage traces back to | Person[] | 0 ok · 1 bad input · 2 upstream | `GET /api/graph/[id]` |
+| `lineage paper stakes` | `<arxivId>` `--json` | Share of influence by idea branch, with HHI | Branch[] | 0 ok · 1 bad input · 2 upstream | `GET /api/graph/[id]` |
+| `lineage paper checkout` | `<arxivId>` `--print` | Open a paper's lineage; in the UI, re-root on the selected commit | { url: string } | 0 ok · 1 bad input · 2 upstream | `GET /api/graph/[id]` |
+| `lineage seeds list` | `--json` | List the five pre-built demo graphs | Seed[] | 0 ok · 1 bad input · 2 upstream | `GET /seeds/index.json` |
+<!-- /gen:cli -->
+
+### UI actions *(generated)*
+<!-- gen:actions -->
+| Action | Where | Shortcut | Calls | Feedback (≤ 100 ms) | Process |
+|---|---|---|---|---|---|
+| Map a paper (log --graph) | /abs/[id]?tab=graph | `1` | `GET /api/graph/[id]` | clone-log skeleton | FE.url.parse, MW.graph.build, FE.paper.render |
+| blame — who the lineage traces back to | /abs/[id]?tab=blame | `2` | `GET /api/graph/[id]` | clone-log skeleton | MW.people.rank, FE.paper.render |
+| stakes — cap table of ideas | /abs/[id]?tab=stakes | `3` | `GET /api/graph/[id]` | clone-log skeleton | MW.branch.assign, FE.paper.render |
+| Checkout (re-root on a paper) | /abs/[id] | `Enter` | `GET /api/graph/[id]` | clone-log skeleton | FE.url.parse, MW.graph.build, FE.paper.render |
+| Seeds: the memory lineage | / | ⌘K | `GET /seeds/index.json` | new tab / toast | BE.seed.build |
+| Replay history | /abs/[id] | `r` | `none` | instant (in payload) | FE.paper.render |
+| Next commit | /abs/[id] | `j` | `none` | instant (in payload) | FE.paper.render |
+| Previous commit | /abs/[id] | `k` | `none` | instant (in payload) | FE.paper.render |
+| Open on arXiv / Semantic Scholar | /abs/[id] | `o` | `external link` | new tab / toast | — |
+| Cycle citation-type filter | /abs/[id] | `f` | `none` | instant (in payload) | FE.paper.render |
+| Copy ASCII graph | /abs/[id] | `a` | `none` | instant (in payload) | — |
+| Copy share link | /abs/[id] | `s` | `none` | instant (in payload) | — |
+| Open share card | /abs/[id] | ⌘K | `GET /api/og/[id]` | new tab / toast | MW.og.render |
+| Export JSON | /abs/[id] | `e` | `GET /api/graph/[id]` | clone-log skeleton | MW.graph.build |
+| Toggle light / dark | any | `t` | `none` | instant (in payload) | — |
+| Command palette | any | `⌘K` | `none` | instant (in payload) | — |
+| Go to landing | / | ⌘K | `none` | instant (in payload) | — |
+| About: method and limits | /about | ⌘K | `none` | instant (in payload) | — |
+<!-- /gen:actions -->
+
+### Screen flow + CLI command tree
+```mermaid
+flowchart TD
+    start(["Launch: / (localhost:3000 or lineage-graph.vercel.app)"]) --> landing["/ Landing"]
+    swap(["arxiv.org URL with host swapped"]) --> abs
+    bm(["Bookmarklet on arxiv.org"]) --> abs
+    pdf["/pdf/[id]"] -->|308 redirect| abs
+    landing -->|Enter on pasted URL| abs["/abs/[id] log --graph"]
+    landing -->|click seed row| abs
+    abs -->|key 2 or click blame| blame["/abs/[id]?tab=blame"]
+    abs -->|key 3 or click stakes| stakes["/abs/[id]?tab=stakes"]
+    blame -->|key 1| abs
+    stakes -->|key 1| abs
+    abs -->|click commit| show["git show panel: citing sentence"]
+    show -->|checkout or Enter| abs
+    show -->|key o| ext(["arXiv / Semantic Scholar"])
+    abs -->|⌘K| pal["Command palette"]
+    abs -->|footer| about["/about"]
+    cli(["lineage"]) --> paper["paper"]
+    cli --> seedsn["seeds"]
+    paper --> map["map"]
+    paper --> blamec["blame"]
+    paper --> stakesc["stakes"]
+    paper --> co["checkout"]
+    seedsn --> list["list"]
+```
+
+## 2. Systems architecture (five layers)
+
+```mermaid
+flowchart LR
+    subgraph FE["Front-end"]
+        ui["Web UI: Next.js 16 + d3-scale/d3-shape SVG [static pages, JS 207 KB gz]"]
+        pal["⌘K palette: cmdk [lazy, 15 KB gz]"]
+        cli["CLI lineage [Node 24 type-stripping, 77 ms start]"]
+        reg["commands.ts registry"]
+    end
+    subgraph MW["Middleware"]
+        api["/api/graph/[id] [Node fn, Fluid, 25 s cap]"]
+        og["/api/og/[id] [Node fn, next/og]"]
+        fw["Vercel Firewall rate rule 30/min/IP (pending)"]
+    end
+    subgraph AI["Middleware — AI"]
+        rules["Tier 0 rules: branch.assign, people.rank, timeline, sankey [<10 ms, $0]"]
+        ollama["Tier 1 Ollama 8B Q4 [~5-6 GB], E5 offline only (not built)"]
+    end
+    subgraph BE["Back-end (no database)"]
+        cdn["CDN cache: Graph JSON [30 d + 7 d swr]"]
+        seeds["public/seeds/*.json + src/data/seeds.ts [git, 10-24 KB gz each]"]
+        fx["fixtures/min/*.json [git, test + seed source]"]
+    end
+    subgraph IN["Infrastructure"]
+        vercel["Vercel Hobby [1M invocations, 100 GB transfer]"]
+        gh["GitHub Actions CI"]
+    end
+    s2[("Semantic Scholar Graph API [keyless shared pool → 1 req/s key]")]
+    reg --> ui
+    reg --> pal
+    reg --> cli
+    ui --> fw --> cdn
+    cli --> fw
+    cdn -->|miss| api
+    og -->|reads via CDN| cdn
+    api --> s2
+    api --> rules
+    api --> seeds
+    ui --> seeds
+    fx --> seeds
+    ollama -.->|seeds:enrich, not built| seeds
+    gh --> vercel
+    vercel --- api
+    vercel --- og
+    vercel --- cdn
+```
+
+**Products and what they use**
+
+| Product / feature | Components | Data it owns | Models / agents |
+|---|---|---|---|
+| Paper view (`log --graph`, `blame`, `stakes`) | `PaperView`, `GitGraph`, `Panels`, `layout.ts` | none (reads `Graph`) | none: Tier 0 rules |
+| Graph build | `/api/graph`, `build.ts`, `s2.ts`, `graph.ts` + rule steps | CDN-cached `Graph` | none |
+| Seeds | `scripts/seeds-build.ts`, `fixtures-min.ts` | `public/seeds/*`, `fixtures/min/*` | none |
+| Share card | `/api/og` | CDN-cached PNG | none |
+| CLI + palette | `bin/lineage.ts`, `Palette`, `Providers` | none | none |
+
+**Pattern table (minimal and repetitive).** One data shape (`Graph`, zod) serves UI, CLI, OG and seeds. One fetch path (`/api/graph` through the CDN). One registry for every verb. One rendering pattern (SVG + CSS variables). Error responses share one `ApiError` shape and one cache policy table (D11).
+
+## 3. Back-end ERD: the `Graph` JSON model (derived from `src/lib/schema.ts`; no database)
+
+```mermaid
+erDiagram
+    HEAD ||--o{ NODE : "cites (one hop)"
+    NODE |o--o{ NODE : "parent (builds on)"
+    BRANCH ||--o{ NODE : contains
+    NODE ||--o{ AUTHORSHIP : has
+    PERSON ||--o{ AUTHORSHIP : writes
+    HEAD ||--o{ AUTHORSHIP : "has (listed apart)"
+    HEAD {
+        string s2PaperId PK
+        string arxivId
+        string title
+        int year
+        int referenceCount
+    }
+    NODE {
+        string id PK "s2PaperId or unresolved:n"
+        string arxivId
+        string title
+        int year
+        string primary "methodology result background untyped"
+        boolean influential
+        string contexts "citing sentences, max 3"
+        int points
+        string branch FK
+        string parent FK
+        int lane
+    }
+    BRANCH {
+        string id PK
+        string name
+        int points
+        float stake
+        string forkFrom FK
+    }
+    PERSON {
+        string authorId PK
+        string name
+        int score
+        float stake
+        string math
+    }
+    AUTHORSHIP {
+        string paperId FK
+        string authorId FK
+        int position "first 10 credited"
+    }
+```
+
+Storage: CDN cache keyed by URL (evictable, re-derivable in ~2 s); seeds in git. Growth: 0 bytes/month server-side. Retention: CDN TTL 30 d + 7 d stale-while-revalidate.
+
+## 4. Sequence diagrams
+
+### Map a paper (cold, warm, throttled)
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Reader
+    participant FE as Web UI (Next.js, static)
+    participant CDN as Vercel CDN cache
+    participant MW as /api/graph (Node fn)
+    participant S2 as Semantic Scholar API
+    participant R as AI none: Tier 0 rules
+    U->>FE: open /abs/2310.06825 — FE.url.parse (p95 1ms)
+    FE->>CDN: GET /api/graph/2310.06825 (p95 60ms on hit)
+    alt cache hit
+        CDN-->>FE: Graph JSON (cached 30d)
+    else cache miss
+        CDN->>MW: MW.graph.build
+        MW->>S2: MW.s2.fetch references + contexts + intents (p95 1000ms)
+        S2-->>MW: references page (limit 1000)
+        MW->>S2: MW.s2.fetch paper/batch HEAD + refs → ref edges (p95 1000ms)
+        S2-->>MW: HEAD metadata + references.paperId
+        MW->>R: branch.assign / people.rank / timeline / sankey (p95 10ms)
+        R-->>MW: branches, people, stakes, sankey
+        MW-->>CDN: Graph + s-maxage=2592000 (p95 2100ms total, budget 3500ms)
+        CDN-->>FE: Graph JSON
+    end
+    FE-->>U: FE.paper.render log --graph / blame / stakes (INP 200ms)
+    opt S2 throttles (429)
+        S2-->>MW: 429 + Retry-After
+        MW->>S2: retry x2, backoff 1s then 2s
+        MW-->>FE: 503 + Retry-After, no-store
+        FE-->>U: degraded: "retrying in Ns" (1 auto-retry) + seed links
+    end
+    opt batch call throttled only
+        MW->>S2: GET paper HEAD (single)
+        MW-->>CDN: Graph in lanes mode, s-maxage=300 (upgrades on next view)
+    end
+```
+
+### Publish seeds
+```mermaid
+sequenceDiagram
+    autonumber
+    actor M as Michael
+    participant SB as BE.seed.build (pnpm seeds:build)
+    participant FX as fixtures/min (git)
+    participant S2 as Semantic Scholar API
+    participant R as AI none: Tier 0 rules
+    participant CI as GitHub Actions + Vercel
+    M->>SB: pnpm seeds:build [--live]
+    alt default (offline)
+        SB->>FX: read 5 trimmed bundles
+    else --live (keyless OK)
+        SB->>S2: 2 calls per seed, 6 retries x 3s
+    end
+    SB->>R: MW.graph.build rules (p95 10ms per seed)
+    SB->>SB: assert title = seeds.yaml, Sankey conserves
+    SB-->>M: public/seeds/*.json + src/data/seeds.ts (5/5 verified)
+    M->>CI: git push main
+    CI->>CI: seeds reproduce from fixtures (git diff --exit-code)
+    CI-->>M: deployed, seed pages prerendered
+```
+
+### State: Graph, seed, paper view
+```mermaid
+stateDiagram-v2
+    state "Graph (built)" as G {
+        [*] --> requested : FE.url.parse
+        requested --> fetched : MW.s2.fetch
+        fetched --> built : MW.graph.build
+        built --> cached : MW.graph.build (s-maxage)
+        cached --> stale : CDN TTL expiry
+        stale --> cached : MW.graph.build (revalidate)
+        fetched --> lanes : MW.s2.fetch (batch 429)
+        lanes --> cached : MW.graph.build (next view after 300 s)
+        fetched --> failed : MW.s2.fetch (429 after retries)
+    }
+    state "Seed graph" as S {
+        [*] --> draft : BE.seed.build
+        draft --> sbuilt : BE.seed.build
+        sbuilt --> verified : BE.seed.build (title match)
+        verified --> published : CI deploy
+    }
+    state "Paper view (UI)" as V {
+        [*] --> loading : FE.url.parse
+        loading --> ready : FE.paper.render
+        loading --> partial : FE.paper.render (unresolved or lanes)
+        loading --> empty : FE.paper.render (404)
+        loading --> error : FE.paper.render (503)
+        error --> loading : FE.url.parse (retry)
+    }
+```
+
+## 5. Process directory *(generated from processes.yaml)*
+<!-- gen:processes -->
+| Process | Layer | Status | Trigger | Output | Budget | Code |
+|---|---|---|---|---|---|---|
+| FE.url.parse | front-end | mvp | paste-box submit, command bar, or /abs/[id] load | normalized arxivId → navigate to /abs/[id] | < 1 ms, $0 | `src/lib/parse.ts` |
+| FE.paper.render | front-end | mvp | Graph payload received | SVG views; UI state loading → ready \| partial \| empty \| error | INP ≤ 200 ms, LCP ≤ 2.5 s, $0 | `src/components/PaperView.tsx` |
+| BE.seed.build | back-end | mvp | pnpm seeds:build (manual, local) | public/seeds/{id}.json + index.json; draft → built → verified → published | ≤ 60 s total, $0 | `scripts/seeds-build.ts` |
+| MW.graph.build | middleware | mvp | GET /api/graph/[id] cache miss | Graph + Cache-Control | p95 3,500 ms cold (keyed), ≤ 25 s hard cap, $0 | `src/lib/build.ts` |
+| MW.s2.fetch | middleware | mvp | called by MW.graph.build | JSON | 8 s timeout per call, $0 | `src/lib/s2.ts` |
+| MW.branch.assign | middleware | mvp | called by MW.graph.build | branch, parent, lane per node; Branch[] with stakes | < 10 ms, $0 | `src/lib/branch.ts` |
+| MW.people.rank | middleware | mvp | called by MW.graph.build | Person[] with score, stake and math string | < 5 ms, $0 | `src/lib/rank.ts` |
+| MW.timeline.bucket | middleware | mvp | called by MW.graph.build | TimelineBucket[] | < 5 ms, $0 | `src/lib/timeline.ts` |
+| MW.sankey.build | middleware | mvp | called by MW.graph.build | SankeyEdge[]; gap vs referenceCount in meta | < 5 ms, $0 | `src/lib/sankey.ts` |
+| MW.og.render | middleware | mvp | GET /api/og/[id] | PNG 1200×630, s-maxage 30 d | ≤ 1.5 s, $0 | `src/app/api/og/[id]/route.tsx` |
+| AI.edge.classify | middleware-ai | deferred | pnpm seeds:enrich | edge.fineType + confidence | Ollama 8B Q4, TBD s/edge, $0 | — |
+| AI.lineage.narrate | middleware-ai | deferred | after AI.edge.classify | seed.narration | ~10 s/seed, $0 | — |
+<!-- /gen:processes -->
+
+## 6. Operating envelope
+
+Actuals measured 2026-11-28 on the local production build (`next build && next start`, Apple Silicon) unless marked. Post-deploy rows are `TBD — measure with <tool>` until the Vercel deploy lands.
+
+| # | Layer | Component | Metric | Target | Est. | Actual (2026-11-28) | Δ | Measured with |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Front-end | Paper view | Lighthouse LCP / TBT / CLS, mobile (simulated slow 4G) | ≤ 2.5 s / ≤ 200 ms / ≤ 0.1 | 1.8 s / — / 0.02 | 2.8 s / 0 ms / 0 | LCP +0.3 s ✗ | Lighthouse 12 |
+| 2 | Front-end | Paper view | Lighthouse LCP / TBT / CLS, desktop | same | — | 0.6 s / 0 ms / 0 (perf 100) | ✓ | Lighthouse 12 `--preset=desktop` |
+| 3 | Front-end | Landing | Lighthouse LCP mobile / perf | ≤ 2.5 s | — | 2.4 s / 98 | ✓ | Lighthouse 12 |
+| 4 | Front-end | JS first load, gzip | `/abs/[id]` · `/` | ≤ 190 KB | 140 KB | 207 KB · 182 KB | +17 KB ✗ (framework baseline ≈ 175 KB; d3 = 5.7 KB) | gzip of route chunks |
+| 5 | Front-end | Field Web Vitals p75 | LCP / INP / CLS | ≤ 2.5 s / ≤ 200 ms / ≤ 0.1 | — | TBD — measure with Vercel Speed Insights after deploy | | Speed Insights |
+| 6 | Front-end | CLI | startup to first output | ≤ 300 ms | 200 ms | 77.5 ms ± 1.9 | ✓ | hyperfine 2.0 |
+| 7 | Back-end | Seed JSON | gzip size | ≤ 80 KB | — | 10–24 KB | ✓ | gzip -c |
+| 8 | Middleware | `/api/graph` cold, keyless (live probe) | e2e ms | ≤ 3,500 (keyed) | 2,000 | 1,929 ms (Mistral 7B, 2 calls, 0 retries) | ✓ (n = 1) | `scripts/live-probe.ts` |
+| 9 | Middleware | S2 keyless 429 rate | retries / calls | — | 40% (FINDINGS) | 8 / 18 calls = 44% (`seeds:build --live`) | | seeds:build log |
+| 10 | Middleware | `/api/graph` cold p95, 10 random papers, keyed | p95 | ≤ 3,500 ms | 2,100 ms | TBD — after S2 key + deploy | | log `e2e_ms` |
+| 11 | Middleware | `/api/graph` warm | p95 | ≤ 100 ms | 60 ms | TBD — after deploy | | `x-vercel-cache: HIT` |
+| 12 | Middleware | Rule steps (build from bundle) | ms | < 10 ms | 10 ms | 21 ms for all 5 seeds incl. zod parse | ✓ | seeds:build |
+| 13 | Middleware | S2 headroom, HN burst | peak calls/s ÷ 1 req/s | ≤ 70% | 56% (P1) | TBD | | log `s2_calls` |
+| 14 | Middleware | Error rate | 5xx share | < 0.5% | — | TBD | | log `status` |
+| 15 | Middleware — AI | Hot path | tokens / TTFT | 0 / 0 | 0 | 0 | ✓ | n/a |
+| 16 | Back-end | CDN hit rate on repeat views | % | ≥ 90% | 90% | TBD | | Vercel logs |
+| 17 | Infrastructure | Function RSS vs limit | limit ≥ 1.3 × peak | — | TBD — log `rss_mb` | | Vercel logs |
+| 18 | Infrastructure | Cold start on user path | ms | ≤ 1 s | — | TBD — log `cold_start` | | Vercel logs |
+| 19 | Infrastructure | Monthly cost | $ | $0.00 (≤ $0.30) | $0.00 | TBD | | Vercel usage |
+
+**Capacity (Little's law).** 2 S2 calls per cold build at 1 req/s (keyed) → 0.5 builds/s = 1,800/h. Show HN hour: 500 cold builds/h = 28% steady, 56% with 2× bursts (under the 70% flag). Concurrency = 0.14 builds/s × 2.1 s ≈ 0.3 functions in flight. The OG card reads the graph through the CDN, so it adds no S2 calls.
+
+**Degraded mode.** S2 throttled → 503 + Retry-After, no-store → UI "retrying in Ns", one auto-retry, seed links. Batch call throttled only → lanes by citation type, cached 300 s. Both tested (`src/lib/s2.test.ts`, `src/app/api/graph/route.test.ts`, `e2e/paper.spec.ts`).
+
+**Log fields** (`/api/graph`, one JSON line per miss): `route id status source s2_calls s2_retries s2_ms e2e_ms nodes edges branch_mode rss_mb cold_start cache`.
+
+## 7. Cost
+
+Runtime: $0.00/day expected, $0.01/day ceiling (50 new papers/day, 500 views/day: 1,500 invocations/month vs 1M included; ~3 GB transfer vs 100 GB).

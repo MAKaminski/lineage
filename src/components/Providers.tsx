@@ -4,7 +4,10 @@ import { ThemeProvider, useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { byId, commands } from "@/commands";
-import { Palette } from "./Palette";
+import dynamic from "next/dynamic";
+
+// cmdk loads only when ⌘K opens (keeps ~20 KB gzip off first load)
+const Palette = dynamic(() => import("./Palette").then((m) => m.Palette), { ssr: false });
 
 type Handler = () => void;
 interface Ctx {

@@ -21,7 +21,8 @@
     "fixtures:min": "tsx scripts/fixtures-min.ts",
     "seeds:build": "tsx scripts/seeds-build.ts",
     "lineage": "node bin/lineage.ts",
-    "measure": "tsx scripts/measure.ts"
+    "measure": "tsx scripts/measure.ts",
+    "arch": "tsx scripts/arch-tables.ts"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
@@ -30,7 +31,6 @@
     "d3-scale": "^4.0.3",
     "d3-shape": "^3.2.1",
     "geist": "^1.9.2",
-    "motion": "^14.14.0",
     "next": "16.4.6",
     "next-themes": "^0.4.6",
     "react": "19.3.1",

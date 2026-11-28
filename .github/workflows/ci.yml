@@ -16,6 +16,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test:unit
+      - run: pnpm arch --check
       - name: seeds reproduce from fixtures
         run: pnpm seeds:build && git diff --exit-code public/seeds src/data
       - run: pnpm build
