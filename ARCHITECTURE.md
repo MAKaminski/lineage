@@ -11,7 +11,7 @@ Decisions: [`.claude/decisions/0001-lineage-mvp-build.md`](.claude/decisions/000
 |---|---|
 | Run locally | `pnpm i && pnpm dev` |
 | Local URL | `http://localhost:3000` |
-| Deployed URL | `https://lineage-graph.vercel.app` (pending deploy; `lineage.vercel.app` is taken) |
+| Deployed URL | `https://lineage-graph.vercel.app` (Vercel team Kaminski, region iad1; `lineage.vercel.app` is taken) |
 | Auth | None. Public, no accounts |
 | First screen | `/`: paste box, URL-swap diff, bookmarklet, five seed papers as a commit log on `memory/` |
 | CLI | `pnpm lineage <noun> <verb>` (Node ≥ 24, no build), `LINEAGE_API` overrides the host |
@@ -319,7 +319,7 @@ stateDiagram-v2
 
 ## 6. Operating envelope
 
-Actuals measured 2026-11-28 on the local production build (`next build && next start`, Apple Silicon) unless marked. Post-deploy rows are `TBD — measure with <tool>` until the Vercel deploy lands.
+Actuals measured 2026-11-28. Front-end rows: local production build (`next build && next start`). Middleware/infra rows marked *live*: `pnpm measure` against https://lineage-graph.vercel.app plus function logs, **without an S2 key** (shared pool). Keyed rows stay TBD until `S2_API_KEY` is set.
 
 | # | Layer | Component | Metric | Target | Est. | Actual (2026-11-28) | Δ | Measured with |
 |---|---|---|---|---|---|---|---|---|
@@ -332,15 +332,17 @@ Actuals measured 2026-11-28 on the local production build (`next build && next s
 | 7 | Back-end | Seed JSON | gzip size | ≤ 80 KB | — | 10–24 KB | ✓ | gzip -c |
 | 8 | Middleware | `/api/graph` cold, keyless (live probe) | e2e ms | ≤ 3,500 (keyed) | 2,000 | 1,929 ms (Mistral 7B, 2 calls, 0 retries) | ✓ (n = 1) | `scripts/live-probe.ts` |
 | 9 | Middleware | S2 keyless 429 rate | retries / calls | — | 40% (FINDINGS) | 8 / 18 calls = 44% (`seeds:build --live`) | | seeds:build log |
-| 10 | Middleware | `/api/graph` cold p95, 10 random papers, keyed | p95 | ≤ 3,500 ms | 2,100 ms | TBD — after S2 key + deploy | | log `e2e_ms` |
-| 11 | Middleware | `/api/graph` warm | p95 | ≤ 100 ms | 60 ms | TBD — after deploy | | `x-vercel-cache: HIT` |
+| 10 | Middleware | `/api/graph` cold, 10 random papers, **keyless, live** | p50 / p95 (200s only) · 503 share | ≤ 3,500 ms p95 (gated on key) | 2,100 ms | 4,634 / 11,384 ms · 3/10 got 503 (all OK on next request) | p95 +7,884 ✗ (keyless; S2 pool 1.1–5.3 s for 2 calls with 0 retries) | `pnpm measure` |
+| 10b | Middleware | same, keyed | p95 | ≤ 3,500 ms | 2,100 ms | TBD — rerun `pnpm measure` after `S2_API_KEY` | | `pnpm measure` |
+| 10c | Middleware | function overhead (e2e − s2_ms), live | ms | — | 15 ms | 159–339 ms (29–146 nodes) | | log `e2e_ms`, `s2_ms` |
+| 11 | Middleware | `/api/graph` warm (CDN HIT), live | p50 / p95 | ≤ 100 ms | 60 ms | 57 / 74 ms (7/7 HIT) | ✓ | `pnpm measure` |
 | 12 | Middleware | Rule steps (build from bundle) | ms | < 10 ms | 10 ms | 21 ms for all 5 seeds incl. zod parse | ✓ | seeds:build |
 | 13 | Middleware | S2 headroom, HN burst | peak calls/s ÷ 1 req/s | ≤ 70% | 56% (P1) | TBD | | log `s2_calls` |
 | 14 | Middleware | Error rate | 5xx share | < 0.5% | — | TBD | | log `status` |
 | 15 | Middleware — AI | Hot path | tokens / TTFT | 0 / 0 | 0 | 0 | ✓ | n/a |
-| 16 | Back-end | CDN hit rate on repeat views | % | ≥ 90% | 90% | TBD | | Vercel logs |
-| 17 | Infrastructure | Function RSS vs limit | limit ≥ 1.3 × peak | — | TBD — log `rss_mb` | | Vercel logs |
-| 18 | Infrastructure | Cold start on user path | ms | ≤ 1 s | — | TBD — log `cold_start` | | Vercel logs |
+| 16 | Back-end | CDN hit on immediate repeat of a 200, live | % | ≥ 90% | 90% | 100% (7/7; 503s are no-store by design) | ✓ | `x-vercel-cache` |
+| 17 | Infrastructure | Function peak RSS vs limit, live | limit ≥ 1.3 × peak | — | 89–110 MB peak vs 2,048 MB default (18× headroom) | ✓ | log `rss_mb` |
+| 18 | Infrastructure | Cold start on user path, live | ms | ≤ 1 s | — | seed request with `cold_start:true`: e2e 1 ms in-function; instance boot not separable from logs — TBD with Vercel Observability | | log `cold_start` |
 | 19 | Infrastructure | Monthly cost | $ | $0.00 (≤ $0.30) | $0.00 | TBD | | Vercel usage |
 
 **Capacity (Little's law).** 2 S2 calls per cold build at 1 req/s (keyed) → 0.5 builds/s = 1,800/h. Show HN hour: 500 cold builds/h = 28% steady, 56% with 2× bursts (under the 70% flag). Concurrency = 0.14 builds/s × 2.1 s ≈ 0.3 functions in flight. The OG card reads the graph through the CDN, so it adds no S2 calls.
