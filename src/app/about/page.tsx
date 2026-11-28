@@ -1,0 +1,32 @@
+import type { Metadata } from "next";
+import { cliCommands } from "@/commands";
+import { Footer, Header } from "@/components/Shell";
+
+export const metadata: Metadata = { title: "Method and limits" };
+
+export default function About() {
+  return (
+    <div style={{ minHeight: "100vh" }}>
+      <Header />
+      <main style={{ maxWidth: 760, margin: "0 auto", padding: "32px 20px 48px", lineHeight: 1.6, fontSize: 15 }}>
+        <h1 style={{ fontSize: 30, letterSpacing: "-0.02em" }}>How Lineage works</h1>
+        <p>Lineage reads a paper&apos;s references from <a href="https://www.semanticscholar.org/?utm_source=api">Semantic Scholar</a> and draws them like <code>git log --graph</code>. The paper is <b>HEAD</b>; each reference is a commit. No AI model is involved: every number is a rule you can check.</p>
+        <h2>Branches</h2>
+        <p>Two calls to Semantic Scholar per new paper: its references (with the citing sentences, citation type and an &quot;influential&quot; flag), then which of those references cite each other. Each reference&apos;s <i>parent</i> is the most recent earlier reference it cites, influential ones first. Parent chains form branches; a fork only becomes its own branch when it carries at least 6% of the points. The six biggest branches are named after their highest-scoring paper; the rest share <code>misc/</code>.</p>
+        <h2>Points, blame and stakes</h2>
+        <p>Points per reference = 1 + 2 if influential + 1 if methodology. A branch&apos;s stake is its points ÷ all points; HHI = Σ stake² (under 0.15 diverse, 0.15–0.25 moderate, above concentrated). Blame credits each of a paper&apos;s first 10 authors with its points; HEAD&apos;s own authors are listed apart.</p>
+        <h2>Limits</h2>
+        <ul>
+          <li>New papers often have no citation types yet. Those references show as <b>untyped</b> (no guessing: a keyword classifier scored worse than always saying &quot;background&quot;).</li>
+          <li>Some references don&apos;t resolve to a Semantic Scholar paper; they appear as <b>detached</b> and are counted in the stats.</li>
+          <li>Very new papers can take a few days to be indexed.</li>
+          <li>Depth is one hop: the paper&apos;s own references.</li>
+        </ul>
+        <h2>CLI</h2>
+        <pre className="mono panel" style={{ padding: 14, fontSize: 12.5, overflowX: "auto" }}>{cliCommands.map((c) => `lineage ${c.noun} ${c.verb}${c.arg ? ` <${c.arg.name}>` : ""}`.padEnd(38) + c.help).join("\n")}</pre>
+        <p className="mu" style={{ fontSize: 13 }}>Data © Semantic Scholar, used under its API license with attribution. Lineage is not affiliated with arXiv or Semantic Scholar.</p>
+      </main>
+      <Footer />
+    </div>
+  );
+}

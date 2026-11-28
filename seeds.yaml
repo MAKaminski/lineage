@@ -1,0 +1,11 @@
+# Seed papers: the "memory lineage". BE.seed.build asserts each title against Semantic Scholar.
+- arxivId: "1706.03762"
+  title: "Attention is All you Need"
+- arxivId: "2005.11401"
+  title: "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"
+- arxivId: "2106.09685"
+  title: "LoRA: Low-Rank Adaptation of Large Language Models"
+- arxivId: "2202.05262"
+  title: "Locating and Editing Factual Associations in GPT"
+- arxivId: "2605.15156"
+  title: "MeMo: Memory as a Model"

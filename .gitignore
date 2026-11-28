@@ -1,0 +1,29 @@
+# deps / build
+/node_modules
+/.next/
+/out/
+/coverage
+/playwright-report/
+/test-results/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+*.pem
+
+# env files (only S2_API_KEY is secret)
+.env*
+
+# vercel
+.vercel
+
+# Kit material kept local (decided 2026-11-28): spec, playbook, design refs, raw S2 responses
+/KICKOFF.md
+/docs/SPEC.md
+/docs/DISTRIBUTION.md
+/docs/PLAN.md
+/docs/FINDINGS.md
+/design/
+/fixtures/s2/
+/.solofounder/
+/CLAUDE.md
+/scripts/live-probe.ts.local

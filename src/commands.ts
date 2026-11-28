@@ -1,0 +1,106 @@
+/**
+ * The one command registry. CLI commands, ⌘K palette entries, keyboard shortcuts,
+ * route stubs and the ARCHITECTURE.md interface tables are all generated from this list.
+ * Grammar: `lineage <noun> <verb> [flags]`.
+ */
+
+export type Surface = "cli" | "palette" | "shortcut";
+
+export interface CommandFlag {
+  name: string;
+  type: "boolean" | "number" | "string";
+  help: string;
+  default?: string | number | boolean;
+}
+
+export interface Command {
+  id: string;
+  noun: "paper" | "seeds" | "view" | "app";
+  verb: string;
+  title: string;
+  help: string;
+  surfaces: Surface[];
+  /** Positional arg, e.g. arxivId */
+  arg?: { name: string; help: string };
+  flags?: CommandFlag[];
+  shortcut?: string;
+  /** Where the UI does it */
+  route?: string;
+  /** Middleware endpoint it calls, or "none" (payload already in hand) */
+  endpoint: string;
+  /** Process IDs from processes.yaml it triggers */
+  processes: string[];
+  /** Return schema name (schema.ts) for --json */
+  returns?: string;
+}
+
+const json: CommandFlag = { name: "json", type: "boolean", help: "Print the same JSON the API returns" };
+
+export const commands: Command[] = [
+  // ---- paper (CLI + palette) ----
+  {
+    id: "paper.map", noun: "paper", verb: "map", title: "Map a paper (log --graph)",
+    help: "Build the lineage graph of an arXiv paper",
+    surfaces: ["cli", "palette", "shortcut"], shortcut: "1",
+    arg: { name: "arxivId", help: "arXiv id or arxiv.org URL" },
+    flags: [{ name: "all", type: "boolean", help: "List every reference, not just the top 12" }, json],
+    route: "/abs/[id]?tab=graph", endpoint: "GET /api/graph/[id]",
+    processes: ["FE.url.parse", "MW.graph.build", "FE.paper.render"], returns: "Graph",
+  },
+  {
+    id: "paper.blame", noun: "paper", verb: "blame", title: "blame — who the lineage traces back to",
+    help: "Rank the people this paper's lineage traces back to",
+    surfaces: ["cli", "palette", "shortcut"], shortcut: "2",
+    arg: { name: "arxivId", help: "arXiv id or arxiv.org URL" },
+    flags: [{ name: "top", type: "number", help: "How many people", default: 10 }, json],
+    route: "/abs/[id]?tab=blame", endpoint: "GET /api/graph/[id]",
+    processes: ["MW.people.rank", "FE.paper.render"], returns: "Person[]",
+  },
+  {
+    id: "paper.stakes", noun: "paper", verb: "stakes", title: "stakes — cap table of ideas",
+    help: "Share of influence by idea branch, with HHI",
+    surfaces: ["cli", "palette", "shortcut"], shortcut: "3",
+    arg: { name: "arxivId", help: "arXiv id or arxiv.org URL" }, flags: [json],
+    route: "/abs/[id]?tab=stakes", endpoint: "GET /api/graph/[id]",
+    processes: ["MW.branch.assign", "FE.paper.render"], returns: "Branch[]",
+  },
+  {
+    id: "paper.checkout", noun: "paper", verb: "checkout", title: "Checkout (re-root on a paper)",
+    help: "Open a paper's lineage; in the UI, re-root on the selected commit",
+    surfaces: ["cli", "palette", "shortcut"], shortcut: "Enter",
+    arg: { name: "arxivId", help: "arXiv id or arxiv.org URL" },
+    flags: [{ name: "print", type: "boolean", help: "Print the URL instead of opening a browser" }],
+    route: "/abs/[id]", endpoint: "GET /api/graph/[id]",
+    processes: ["FE.url.parse", "MW.graph.build", "FE.paper.render"], returns: "{ url: string }",
+  },
+  {
+    id: "seeds.list", noun: "seeds", verb: "list", title: "Seeds: the memory lineage",
+    help: "List the five pre-built demo graphs", surfaces: ["cli", "palette"],
+    flags: [json], route: "/", endpoint: "GET /seeds/index.json",
+    processes: ["BE.seed.build"], returns: "Seed[]",
+  },
+  // ---- view actions (UI only: palette + shortcuts, payload already in hand) ----
+  { id: "view.replay", noun: "view", verb: "replay", title: "Replay history", help: "Grow the graph year by year", surfaces: ["palette", "shortcut"], shortcut: "r", route: "/abs/[id]", endpoint: "none", processes: ["FE.paper.render"] },
+  { id: "view.next", noun: "view", verb: "next", title: "Next commit", help: "Move selection down", surfaces: ["shortcut"], shortcut: "j", route: "/abs/[id]", endpoint: "none", processes: ["FE.paper.render"] },
+  { id: "view.prev", noun: "view", verb: "prev", title: "Previous commit", help: "Move selection up", surfaces: ["shortcut"], shortcut: "k", route: "/abs/[id]", endpoint: "none", processes: ["FE.paper.render"] },
+  { id: "view.open", noun: "view", verb: "open", title: "Open on arXiv / Semantic Scholar", help: "Open the selected commit in a new tab", surfaces: ["palette", "shortcut"], shortcut: "o", route: "/abs/[id]", endpoint: "external link", processes: [] },
+  { id: "view.filter", noun: "view", verb: "filter", title: "Cycle citation-type filter", help: "Show all / methodology / result / background / untyped", surfaces: ["palette", "shortcut"], shortcut: "f", route: "/abs/[id]", endpoint: "none", processes: ["FE.paper.render"] },
+  { id: "view.ascii", noun: "view", verb: "ascii", title: "Copy ASCII graph", help: "Copy the graph as text for Slack, HN or GitHub", surfaces: ["palette", "shortcut"], shortcut: "a", route: "/abs/[id]", endpoint: "none", processes: [] },
+  { id: "view.share", noun: "view", verb: "share", title: "Copy share link", help: "Copy this paper's lineage URL", surfaces: ["palette", "shortcut"], shortcut: "s", route: "/abs/[id]", endpoint: "none", processes: [] },
+  { id: "view.card", noun: "view", verb: "card", title: "Open share card", help: "Open the social image for this paper", surfaces: ["palette"], route: "/abs/[id]", endpoint: "GET /api/og/[id]", processes: ["MW.og.render"] },
+  { id: "view.export", noun: "view", verb: "export", title: "Export JSON", help: "Download the Graph JSON", surfaces: ["palette", "shortcut"], shortcut: "e", route: "/abs/[id]", endpoint: "GET /api/graph/[id]", processes: ["MW.graph.build"], returns: "Graph" },
+  // ---- app ----
+  { id: "app.theme", noun: "app", verb: "theme", title: "Toggle light / dark", help: "Switch theme", surfaces: ["palette", "shortcut"], shortcut: "t", endpoint: "none", processes: [] },
+  { id: "app.palette", noun: "app", verb: "palette", title: "Command palette", help: "Open ⌘K", surfaces: ["shortcut"], shortcut: "⌘K", endpoint: "none", processes: [] },
+  { id: "app.home", noun: "app", verb: "home", title: "Go to landing", help: "Back to the paste box and seeds", surfaces: ["palette"], route: "/", endpoint: "none", processes: [] },
+  { id: "app.about", noun: "app", verb: "about", title: "About: method and limits", help: "How Lineage works", surfaces: ["palette"], route: "/about", endpoint: "none", processes: [] },
+];
+
+export const cliCommands = commands.filter((c) => c.surfaces.includes("cli"));
+export const paletteCommands = commands.filter((c) => c.surfaces.includes("palette"));
+export const byId = (id: string) => {
+  const c = commands.find((x) => x.id === id);
+  if (!c) throw new Error(`Unknown command ${id}`);
+  return c;
+};
+export const shortcutOf = (id: string) => byId(id).shortcut;

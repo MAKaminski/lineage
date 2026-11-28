@@ -1,0 +1,160 @@
+import { z } from "zod";
+
+/** Primary citation type. "untyped" = Semantic Scholar gave no label (FINDINGS §2). */
+export const Primary = z.enum(["methodology", "result", "background", "untyped"]);
+export type Primary = z.infer<typeof Primary>;
+
+export const Author = z.object({ authorId: z.string().nullable(), name: z.string() });
+export type Author = z.infer<typeof Author>;
+
+export const Head = z.object({
+  s2PaperId: z.string(),
+  arxivId: z.string(),
+  title: z.string(),
+  year: z.number().int().nullable(),
+  publicationDate: z.string().nullable(),
+  authors: z.array(Author),
+  referenceCount: z.number().int().nullable(),
+});
+export type Head = z.infer<typeof Head>;
+
+/** One reference of HEAD = one commit. */
+export const Node = z.object({
+  id: z.string(), // s2PaperId, or "unresolved:<n>"
+  resolved: z.boolean(),
+  arxivId: z.string().nullable(),
+  title: z.string(),
+  short: z.string(),
+  year: z.number().int().nullable(),
+  authors: z.array(Author), // capped at 10 (D7)
+  authorCount: z.number().int(),
+  intents: z.array(z.string()),
+  primary: Primary,
+  influential: z.boolean(),
+  contexts: z.array(z.string()), // citing sentences in HEAD, capped
+  citationCount: z.number().int().nullable(),
+  points: z.number().int(), // 1 + 2·influential + 1·methodology
+  branch: z.string(), // branch id, "misc" for unnamed
+  parent: z.string().nullable(), // node id of the earlier ref it builds on
+  lane: z.number().int(),
+  plotted: z.boolean(), // drawn on the graph (resolved + has year)
+});
+export type Node = z.infer<typeof Node>;
+
+export const Branch = z.object({
+  id: z.string(),
+  name: z.string(), // "retrieval/"
+  lane: z.number().int(),
+  color: z.number().int(), // palette index; -1 = misc grey
+  points: z.number().int(),
+  stake: z.number(), // points / total
+  nodes: z.array(z.string()),
+  forkFrom: z.string().nullable(), // node id on another branch where this branch starts
+  firstYear: z.number().int().nullable(),
+  lastYear: z.number().int().nullable(),
+});
+export type Branch = z.infer<typeof Branch>;
+
+export const Person = z.object({
+  authorId: z.string().nullable(),
+  name: z.string(),
+  score: z.number().int(),
+  papers: z.number().int(),
+  paperShorts: z.array(z.string()),
+  branch: z.string(),
+  stake: z.number(),
+  math: z.string(),
+});
+export type Person = z.infer<typeof Person>;
+
+export const TimelineBucket = z.object({
+  year: z.number().int(),
+  count: z.number().int(),
+  byPrimary: z.record(Primary, z.number().int()),
+});
+export type TimelineBucket = z.infer<typeof TimelineBucket>;
+
+export const SankeyEdge = z.object({ from: z.string(), to: z.string(), value: z.number().int() });
+export type SankeyEdge = z.infer<typeof SankeyEdge>;
+
+export const Stats = z.object({
+  refs: z.number().int(),
+  resolved: z.number().int(),
+  influential: z.number().int(),
+  branches: z.number().int(),
+  oldest: z.number().int().nullable(),
+  span: z.number().int().nullable(),
+  medianAge: z.number().nullable(),
+  top2Share: z.number(),
+  hhi: z.number(),
+  totalPoints: z.number().int(),
+  crossCitations: z.number().int(),
+});
+export type Stats = z.infer<typeof Stats>;
+
+export const Meta = z.object({
+  schemaVersion: z.literal(1),
+  depth: z.literal(1),
+  source: z.enum(["fixture", "live", "seed"]),
+  branchMode: z.enum(["branches", "lanes"]),
+  s2Calls: z.number().int(),
+  referenceCountGap: z.number().int().nullable(),
+  warnings: z.array(z.string()),
+});
+export type Meta = z.infer<typeof Meta>;
+
+export const Graph = z.object({
+  head: Head,
+  nodes: z.array(Node),
+  edges: z.array(z.object({ source: z.string(), target: z.string() })), // parent links
+  branches: z.array(Branch),
+  people: z.array(Person),
+  headAuthors: z.array(Author),
+  timeline: z.array(TimelineBucket),
+  sankey: z.array(SankeyEdge),
+  stats: Stats,
+  meta: Meta,
+});
+export type Graph = z.infer<typeof Graph>;
+
+export const Seed = z.object({ arxivId: z.string(), title: z.string(), year: z.number().int().nullable(), refs: z.number().int(), branches: z.array(z.string()) });
+export type Seed = z.infer<typeof Seed>;
+
+export const ApiError = z.object({ error: z.enum(["bad_id", "not_found", "upstream_busy", "upstream_error", "timeout"]), message: z.string(), retryAfter: z.number().optional() });
+export type ApiError = z.infer<typeof ApiError>;
+
+/* ---------- Raw Semantic Scholar bundle (fixtures and live share this shape) ---------- */
+
+const RawAuthor = z.object({ authorId: z.string().nullable().optional(), name: z.string().nullable().optional() });
+const RawPaper = z.object({
+  paperId: z.string().nullable().optional(),
+  externalIds: z.record(z.string(), z.unknown()).nullable().optional(),
+  title: z.string().nullable().optional(),
+  year: z.number().nullable().optional(),
+  citationCount: z.number().nullable().optional(),
+  authors: z.array(RawAuthor).nullable().optional(),
+  authorCount: z.number().optional(), // only in trimmed fixtures
+});
+export const RawReference = z.object({
+  isInfluential: z.boolean().nullable().optional(),
+  intents: z.array(z.string()).nullable().optional(),
+  contexts: z.array(z.string()).nullable().optional(),
+  citedPaper: RawPaper.nullable(),
+});
+export type RawReference = z.infer<typeof RawReference>;
+
+export const RawBundle = z.object({
+  paper: z.object({
+    paperId: z.string(),
+    externalIds: z.record(z.string(), z.unknown()).nullable().optional(),
+    title: z.string(),
+    year: z.number().nullable().optional(),
+    referenceCount: z.number().nullable().optional(),
+    publicationDate: z.string().nullable().optional(),
+    authors: z.array(RawAuthor).nullable().optional(),
+  }),
+  references: z.array(RawReference),
+  /** ref → refs it cites (s2 paperIds). null = batch call failed → lanes mode. */
+  refEdges: z.array(z.object({ id: z.string(), refs: z.array(z.string()) })).nullable(),
+});
+export type RawBundle = z.infer<typeof RawBundle>;

@@ -1,0 +1,42 @@
+# lineage
+
+```bash
+pnpm i && pnpm dev   # → http://localhost:3000
+```
+
+**`git log --graph` for research papers.** Paste an arXiv link, or swap the host in any paper URL:
+
+```
+arxiv.org/abs/2605.15156  →  lineage-graph.vercel.app/abs/2605.15156
+```
+
+You get the idea branches that merged into the paper (`log --graph`), the people the lineage traces back to (`blame`), and how much of the paper each branch owns (`stakes`). Every number is a rule step you can check; there is no AI model anywhere on the request path.
+
+Live: https://lineage-graph.vercel.app
+
+## How it works
+
+- Two [Semantic Scholar](https://www.semanticscholar.org/?utm_source=api) calls per new paper: its references (citing sentences, citation type, influential flag), then which references cite each other.
+- Branches: each reference's parent is the most recent earlier reference it cites (influential first). Points = 1 + 2·influential + 1·methodology; stake = branch points ÷ total; HHI = Σ stake².
+- Graphs are cached on the Vercel CDN for 30 days, so repeat views never call upstream. The five seed graphs (`public/seeds/`) are static.
+- One service (Vercel Hobby), no database, $0/day at expected traffic.
+
+## Commands
+
+| Command | Does |
+|---|---|
+| `pnpm dev` / `pnpm build` / `pnpm start` | Next.js app |
+| `pnpm test:unit` | Vitest: rule steps, S2 client, API contract, CLI registry |
+| `pnpm test:e2e` | Playwright on the 5 seeds (needs `pnpm build`) |
+| `pnpm seeds:build [--live]` | Rebuild seed graphs from `fixtures/min` (or live from Semantic Scholar) |
+| `pnpm lineage <noun> <verb>` | CLI, e.g. `pnpm lineage paper map 2605.15156`, `paper blame`, `paper stakes`, `paper checkout`, `seeds list`; all take `--json` |
+
+Optional env: `S2_API_KEY` (Semantic Scholar key; without it the public shared pool is used with retry/backoff). `LINEAGE_API` points the CLI at another deployment.
+
+## Layout
+
+`src/commands.ts` is the one registry for CLI commands, ⌘K entries and shortcuts. `processes.yaml` maps every process ID to its code. `ARCHITECTURE.md` has the ERD, five-layer architecture, sequence diagrams and the operating envelope.
+
+---
+
+Data from [Semantic Scholar](https://www.semanticscholar.org/?utm_source=api). Not affiliated with arXiv or Semantic Scholar.

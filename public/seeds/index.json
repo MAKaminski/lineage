@@ -1,0 +1,70 @@
+[
+ {
+  "arxivId": "1706.03762",
+  "title": "Attention is All you Need",
+  "year": 2017,
+  "refs": 41,
+  "branches": [
+   "effective/",
+   "deep-residual/",
+   "neural-machine/",
+   "adam/",
+   "active-memory/"
+  ]
+ },
+ {
+  "arxivId": "2005.11401",
+  "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+  "year": 2020,
+  "refs": 67,
+  "branches": [
+   "semantic/",
+   "bart/",
+   "fever/",
+   "diversity-prom/",
+   "natural-questi/",
+   "language/"
+  ]
+ },
+ {
+  "arxivId": "2106.09685",
+  "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+  "year": 2021,
+  "refs": 65,
+  "branches": [
+   "prefix-tuning/",
+   "learning/",
+   "decoupled/",
+   "the-webnlg-cha/",
+   "convergence/",
+   "parameter-effi/"
+  ]
+ },
+ {
+  "arxivId": "2202.05262",
+  "title": "Locating and Editing Factual Associations in GPT",
+  "year": 2022,
+  "refs": 59,
+  "branches": [
+   "direct/",
+   "editing/",
+   "axiomatic/",
+   "knowledge/",
+   "investigating/"
+  ]
+ },
+ {
+  "arxivId": "2605.15156",
+  "title": "MeMo: Memory as a Model",
+  "year": 2026,
+  "refs": 81,
+  "branches": [
+   "from-rag-to-me/",
+   "attention/",
+   "lost-in-the-mi/",
+   "large-language/",
+   "qwen2-5/",
+   "lfm2-technical/"
+  ]
+ }
+]

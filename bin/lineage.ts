@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+/**
+ * lineage — CLI generated from src/commands.ts. Grammar: lineage <noun> <verb> [flags].
+ * Data → stdout, progress → stderr. Exit: 0 ok · 1 user error · 2 upstream/system error.
+ * Runs on Node ≥ 24 (built-in TypeScript type stripping), no build step.
+ */
+import { execFile } from "node:child_process";
+import { cliCommands, type Command } from "../src/commands.ts";
+import { parseArxiv } from "../src/lib/parse.ts";
+
+const API = (process.env.LINEAGE_API ?? "https://lineage-graph.vercel.app").replace(/\/$/, "");
+const out = (s: string) => process.stdout.write(s + "\n");
+const err = (s: string) => process.stderr.write(s + "\n");
+const isTTY = process.stdout.isTTY;
+const c = (code: string, s: string) => (isTTY ? `\x1b[${code}m${s}\x1b[0m` : s);
+
+class UserError extends Error {}
+class UpstreamError extends Error {}
+
+function help(cmd?: Command): string {
+  if (cmd) {
+    const flags = (cmd.flags ?? []).map((f) => `  --${f.name}${f.type === "boolean" ? "" : ` <${f.type}>`}`.padEnd(24) + f.help + (f.default !== undefined ? ` (default ${f.default})` : ""));
+    return [`lineage ${cmd.noun} ${cmd.verb}${cmd.arg ? ` <${cmd.arg.name}>` : ""}`, "", cmd.help, cmd.arg ? `\n  <${cmd.arg.name}>`.padEnd(25) + cmd.arg.help : "", flags.length ? "\nFlags:\n" + flags.join("\n") : "", `\nCalls: ${cmd.endpoint}${cmd.returns ? ` · --json returns ${cmd.returns}` : ""}`].filter(Boolean).join("\n");
+  }
+  const rows = cliCommands.map((x) => `  ${`${x.noun} ${x.verb}${x.arg ? ` <${x.arg.name}>` : ""}`.padEnd(30)}${x.help}`);
+  return ["lineage — git log --graph for research papers", "", "Usage: lineage <noun> <verb> [flags]", "", "Commands:", ...rows, "", "Global: --help · --json · env LINEAGE_API (default https://lineage-graph.vercel.app)", "Exit codes: 0 ok · 1 bad input · 2 upstream fail", "Data from Semantic Scholar (https://www.semanticscholar.org/?utm_source=api)"].join("\n");
+}
+
+function parseFlags(argv: string[], cmd: Command) {
+  const flags: Record<string, string | boolean> = {};
+  const pos: string[] = [];
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (!a.startsWith("--")) { pos.push(a); continue; }
+    const [k, inline] = a.slice(2).split("=", 2);
+    if (k === "help") { flags.help = true; continue; }
+    const def = cmd.flags?.find((f) => f.name === k);
+    if (!def) throw new UserError(`unknown flag --${k} for "${cmd.noun} ${cmd.verb}"`);
+    if (def.type === "boolean") flags[k] = true;
+    else { const v = inline ?? argv[++i]; if (v === undefined) throw new UserError(`--${k} needs a value`); flags[k] = v; }
+  }
+  return { flags, pos };
+}
+
+async function getJson(path: string): Promise<{ text: string; data: unknown }> {
+  err(c("2", `→ GET ${API}${path}`));
+  let r: Response;
+  try { r = await fetch(API + path, { signal: AbortSignal.timeout(30_000) }); } catch (e) { throw new UpstreamError(`could not reach ${API}: ${String(e)}`); }
+  const text = await r.text();
+  if (r.status === 404) throw new UserError("Semantic Scholar hasn't indexed this paper yet (new papers can lag a few days).");
+  if (r.status === 400) throw new UserError(JSON.parse(text).message ?? "bad request");
+  if (!r.ok) throw new UpstreamError(`upstream ${r.status}: ${(() => { try { return JSON.parse(text).message; } catch { return text.slice(0, 120); } })()}`);
+  return { text, data: JSON.parse(text) };
+}
+
+type G = { head: { title: string; year: number | null; arxivId: string }; stats: { refs: number; resolved: number; hhi: number; totalPoints: number }; nodes: { title: string; short: string; year: number | null; primary: string; influential: boolean; points: number; branch: string }[]; people: { name: string; score: number; papers: number; paperShorts: string[]; math: string; stake: number }[]; branches: { name: string; points: number; stake: number; nodes: string[] }[] };
+
+const TYPE_COL: Record<string, string> = { methodology: "34", result: "33", background: "37", untyped: "90" };
+
+async function run(cmd: Command, flags: Record<string, string | boolean>, pos: string[]) {
+  if (cmd.noun === "seeds") {
+    const { text, data } = await getJson("/seeds/index.json");
+    if (flags.json) return out(text.trim());
+    for (const s of data as { arxivId: string; title: string; year: number }[]) out(`${c("32", "*")} ${c("33", s.arxivId.padEnd(11))} ${s.title} ${c("2", `(${s.year})`)}`);
+    return;
+  }
+  const raw = pos[0];
+  if (!raw) throw new UserError(`missing <arxivId>. Try: lineage ${cmd.noun} ${cmd.verb} 2605.15156`);
+  const p = parseArxiv(raw);
+  if (!p.ok) throw new UserError(p.error);
+  const url = `${API}/abs/${p.id}`;
+
+  if (cmd.verb === "checkout") {
+    if (flags.print) return out(url);
+    out(url);
+    const opener = process.platform === "darwin" ? "open" : process.platform === "win32" ? "explorer" : "xdg-open";
+    execFile(opener, [url], () => {});
+    return;
+  }
+
+  const { text, data } = await getJson(`/api/graph/${p.id}`);
+  const g = data as G;
+  if (cmd.verb === "map") {
+    if (flags.json) return out(text.trim());
+    out(`${c("1", g.head.title)} (${g.head.year ?? "?"}) · ${g.stats.refs} references, ${g.stats.resolved} resolved`);
+    const rows = [...g.nodes].sort((a, b) => b.points - a.points || (b.year ?? 0) - (a.year ?? 0));
+    const shown = flags.all ? rows : rows.slice(0, 12);
+    for (const n of shown) {
+      const t = n.title.length > 44 ? n.title.slice(0, 43) + "…" : n.title;
+      out(`  ${c(TYPE_COL[n.primary] ?? "37", n.primary.padEnd(11))}  ${(t + " ").padEnd(46, ".")} ${String(n.year ?? "—").padEnd(5)} ${n.influential ? c("1", "influential") : ""}`);
+    }
+    if (!flags.all && rows.length > shown.length) out(c("2", `  + ${rows.length - shown.length} more  (--all to list)`));
+    out(`open in browser: ${url}`);
+  } else if (cmd.verb === "blame") {
+    const top = Number(flags.top ?? 10);
+    if (!Number.isInteger(top) || top < 1) throw new UserError("--top must be a positive integer");
+    const people = g.people.slice(0, top);
+    if (flags.json) return out(JSON.stringify(people));
+    out(`  #  ${"AUTHOR".padEnd(24)} ${"PAPERS".padEnd(26)} ${"MATH".padEnd(34)} SCORE`);
+    people.forEach((x, i) => out(`${String(i + 1).padStart(3)}  ${x.name.slice(0, 24).padEnd(24)} ${x.paperShorts.slice(0, 2).join(", ").slice(0, 26).padEnd(26)} ${x.math.split(" = ")[0].slice(0, 34).padEnd(34)} ${String(x.score).padStart(5)}`));
+  } else if (cmd.verb === "stakes") {
+    if (flags.json) return out(JSON.stringify(g.branches));
+    for (const b of g.branches) out(`  ${b.name.padEnd(18)} ${String(b.points).padStart(4)} / ${g.stats.totalPoints} pts  ${(b.stake * 100).toFixed(1).padStart(5)}%  ${"█".repeat(Math.round(b.stake * 40))}`);
+    out(`  HHI ${g.stats.hhi.toFixed(2)}`);
+  }
+}
+
+async function main(argv: string[]) {
+  if (argv.length === 0 || argv[0] === "--help" || argv[0] === "-h" || argv[0] === "help") return out(help());
+  const [noun, verb, ...rest] = argv;
+  const cmd = cliCommands.find((x) => x.noun === noun && x.verb === verb);
+  if (!cmd) throw new UserError(`unknown command "${[noun, verb].filter(Boolean).join(" ")}". Run lineage --help.`);
+  const { flags, pos } = parseFlags(rest, cmd);
+  if (flags.help) return out(help(cmd));
+  await run(cmd, flags, pos);
+}
+
+export { help };
+
+if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith("lineage.ts")) {
+  main(process.argv.slice(2)).then(
+    () => process.exit(0),
+    (e) => {
+      err(`${c("31", "error:")} ${e instanceof Error ? e.message : String(e)}`);
+      process.exit(e instanceof UserError ? 1 : 2);
+    },
+  );
+}

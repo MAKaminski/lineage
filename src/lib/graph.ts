@@ -1,0 +1,54 @@
+import { assignBranches, hhi } from "./branch";
+import { headOf, toNodes } from "./normalize";
+import { rankPeople } from "./rank";
+import { buildSankey } from "./sankey";
+import { Graph, type RawBundle, type Stats } from "./schema";
+import { bucketTimeline } from "./timeline";
+
+/** Pure core of MW.graph.build: raw S2 bundle → Graph. Same code for fixtures, live and seeds. */
+export function buildGraph(raw: RawBundle, arxivId: string, opts: { source: "fixture" | "live" | "seed"; s2Calls: number }): Graph {
+  const head = headOf(raw, arxivId);
+  const edgeMap = raw.refEdges ? new Map(raw.refEdges.map((e) => [e.id, new Set(e.refs)])) : null;
+  const { nodes, branches, edges, crossCitations, mode } = assignBranches(toNodes(raw.references), edgeMap);
+  const totalPoints = nodes.reduce((s, n) => s + n.points, 0);
+
+  const years = nodes.map((n) => n.year).filter((y): y is number => y !== null).sort((a, b) => a - b);
+  const oldest = years[0] ?? null;
+  const ages = head.year ? years.map((y) => head.year! - y).sort((a, b) => a - b) : [];
+  const medianAge = ages.length ? (ages.length % 2 ? ages[(ages.length - 1) / 2] : (ages[ages.length / 2 - 1] + ages[ages.length / 2]) / 2) : null;
+  const named = branches.filter((b) => b.id !== "misc").sort((a, b) => b.stake - a.stake);
+
+  const stats: Stats = {
+    refs: nodes.length,
+    resolved: nodes.filter((n) => n.resolved).length,
+    influential: nodes.filter((n) => n.influential).length,
+    branches: named.length,
+    oldest,
+    span: oldest !== null && head.year ? head.year - oldest : null,
+    medianAge,
+    top2Share: (named[0]?.stake ?? 0) + (named[1]?.stake ?? 0),
+    hhi: hhi(branches),
+    totalPoints,
+    crossCitations,
+  };
+
+  const warnings: string[] = [];
+  const gap = head.referenceCount !== null ? head.referenceCount - nodes.length : null;
+  if (gap) warnings.push(`Semantic Scholar lists ${head.referenceCount} references but returned ${nodes.length} (Δ ${gap}).`);
+  if (stats.resolved < stats.refs) warnings.push(`${stats.resolved} of ${stats.refs} references resolved.`);
+  if (mode === "lanes") warnings.push("Branches unavailable (upstream busy); showing lanes by citation type.");
+  if (nodes.length && nodes.every((n) => n.primary === "untyped")) warnings.push("Semantic Scholar has not labeled this paper's citations yet; all references are untyped.");
+
+  return Graph.parse({
+    head,
+    nodes,
+    edges,
+    branches,
+    people: rankPeople(nodes, head.authors, totalPoints),
+    headAuthors: head.authors,
+    timeline: bucketTimeline(nodes),
+    sankey: buildSankey(nodes),
+    stats,
+    meta: { schemaVersion: 1, depth: 1, source: opts.source, branchMode: mode, s2Calls: opts.s2Calls, referenceCountGap: gap, warnings },
+  });
+}

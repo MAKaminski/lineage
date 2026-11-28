@@ -1,0 +1,135 @@
+# Every process ID in docs/SPEC.md appears here exactly once (plus MW.og.render, added by the v2 front-end).
+# status: mvp = built now · deferred = extension rung, not built. Updated 2026-11-28.
+processes:
+  - id: FE.url.parse
+    layer: front-end
+    status: mvp
+    trigger: paste-box submit, command bar, or /abs/[id] load
+    input: "raw: string — arXiv URL, abs/pdf path, or bare id"
+    processing: "rule: new-style ^\\d{4}\\.\\d{4,5}(v\\d+)?$ or legacy ^[a-z-]+(\\.[A-Z]{2})?/\\d{7}(v\\d+)?$; strip version for cache key"
+    output: normalized arxivId → navigate to /abs/[id]
+    fails_as: inline "not an arXiv id" message; CLI exit 1
+    accept: unit table 12 valid / 8 invalid forms, 100%
+    budget: "< 1 ms, $0"
+    code: src/lib/parse.ts
+  - id: FE.paper.render
+    layer: front-end
+    status: mvp
+    trigger: Graph payload received
+    input: Graph
+    processing: "rule: d3-scale year axis + d3-shape branch curves (log --graph), ranked rows (blame), stacked bar (stakes)"
+    output: "SVG views; UI state loading → ready | partial | empty | error"
+    fails_as: error panel with retry
+    accept: "Playwright: 5 seeds — replay, hover-trace, checkout, theme, ⌘K, 0 console errors"
+    budget: "INP ≤ 200 ms, LCP ≤ 2.5 s, $0"
+    code: src/components/PaperView.tsx
+  - id: BE.seed.build
+    layer: back-end
+    status: mvp
+    trigger: pnpm seeds:build (manual, local)
+    input: seeds.yaml (arxivId, expected title)
+    processing: rule — MW.graph.build at depth 1, assert title match, write JSON
+    output: public/seeds/{id}.json + index.json; draft → built → verified → published
+    fails_as: non-zero exit naming the seed
+    accept: 5/5 verified; Sankey conserves
+    budget: "≤ 60 s total, $0"
+    code: scripts/seeds-build.ts
+  - id: MW.graph.build
+    layer: middleware
+    status: mvp
+    trigger: GET /api/graph/[id] cache miss
+    input: arxivId, depth=1
+    processing: "rule: MW.s2.fetch ×2 (references; paper/batch for HEAD + ref→ref edges), then branch.assign, people.rank, timeline.bucket, sankey.build"
+    output: Graph + Cache-Control
+    fails_as: "404 not in S2 · 429 → 503 + Retry-After (no-store) · timeout → 504"
+    accept: contract test on 5 fixtures; zod valid
+    budget: "p95 3,500 ms cold (keyed), ≤ 25 s hard cap, $0"
+    code: src/lib/build.ts
+  - id: MW.s2.fetch
+    layer: middleware
+    status: mvp
+    trigger: called by MW.graph.build
+    input: path, fields, ids?
+    processing: "rule: HTTPS; x-api-key only when S2_API_KEY set; references limit=1000 + follow next; batch ≤ 500 ids/chunk"
+    output: JSON
+    fails_as: "retries 2× (1 s / 2 s, honours Retry-After), then throws S2Error"
+    accept: mocked 429 → retry → success; 429×3 → throws busy
+    budget: "8 s timeout per call, $0"
+    code: src/lib/s2.ts
+  - id: MW.branch.assign
+    layer: middleware
+    status: mvp
+    trigger: called by MW.graph.build
+    input: nodes + ref→ref edges
+    processing: "rule: parent = most recent earlier cited ref (influential first); first child continues the branch, others fork; ≤ 6 named branches by points, rest misc; stakes = points ÷ total; HHI = Σ stake²"
+    output: branch, parent, lane per node; Branch[] with stakes
+    fails_as: "no edges → lanes by citation type (meta.branchMode = lanes)"
+    accept: every node exactly one branch; parents are earlier-or-same year; stake golden 19 pts → HHI 0.23
+    budget: "< 10 ms, $0"
+    code: src/lib/branch.ts
+  - id: MW.people.rank
+    layer: middleware
+    status: mvp
+    trigger: called by MW.graph.build
+    input: nodes
+    processing: "rule: score = Σ points over each author's papers (first 10 authors per paper); HEAD authors listed apart"
+    output: Person[] with score, stake and math string
+    fails_as: never (pure)
+    accept: MeMo top-5 golden
+    budget: "< 5 ms, $0"
+    code: src/lib/rank.ts
+  - id: MW.timeline.bucket
+    layer: middleware
+    status: mvp
+    trigger: called by MW.graph.build
+    input: nodes
+    processing: "rule: bucket by year; count by primary type"
+    output: TimelineBucket[]
+    fails_as: never (pure)
+    accept: fixture years match
+    budget: "< 5 ms, $0"
+    code: src/lib/timeline.ts
+  - id: MW.sankey.build
+    layer: middleware
+    status: mvp
+    trigger: called by MW.graph.build
+    input: references + intents + influence
+    processing: "rule: listed → resolved/unresolved → primary type → influential/not"
+    output: "SankeyEdge[]; gap vs referenceCount in meta"
+    fails_as: "gap ≠ 0 → meta.warnings[]"
+    accept: flows conserve (Δ = 0) on all fixtures; RAG gap = 1 reported
+    budget: "< 5 ms, $0"
+    code: src/lib/sankey.ts
+  - id: MW.og.render
+    layer: middleware
+    status: mvp
+    trigger: GET /api/og/[id]
+    input: Graph read through the CDN (/api/graph), never rebuilt
+    processing: "rule: next/og ImageResponse of branches + HEAD"
+    output: PNG 1200×630, s-maxage 30 d
+    fails_as: generic Lineage card
+    accept: 200 image/png for the 5 seeds
+    budget: "≤ 1.5 s, $0"
+    code: src/app/api/og/[id]/route.tsx
+  - id: AI.edge.classify
+    layer: middleware-ai
+    status: deferred # E5, offline Ollama, seeds only
+    trigger: pnpm seeds:enrich
+    input: context, s2Intents
+    processing: judgment — map context to extends/uses/compares/critiques/background; rule pre/post validation
+    output: edge.fineType + confidence
+    fails_as: keep S2 intent / untyped
+    accept: "≥ 80% agreement on the 166 labeled refs and ≥ 60% methodology recall (FINDINGS §2)"
+    budget: "Ollama 8B Q4, TBD s/edge, $0"
+    code: null
+  - id: AI.lineage.narrate
+    layer: middleware-ai
+    status: deferred # E5
+    trigger: after AI.edge.classify
+    input: top 15 influential edges with contexts
+    processing: judgment — 5-sentence story; rule rejects any title/year not in input
+    output: seed.narration
+    fails_as: dropped; seed ships without narration
+    accept: 0 invented titles/years across 5 seeds
+    budget: "~10 s/seed, $0"
+    code: null
