@@ -20,6 +20,7 @@ Build spec + FINDINGS (2026-11-27) define a Vercel-only, no-database, no-LLM too
 | D8 | Checkout only for refs with an arXiv id; otherwise S2 link | `/abs/` is arXiv-keyed |
 | D9 | JS budget 190 KB gzip | v2 libraries |
 | D10 | S2 client: `x-api-key` only if `S2_API_KEY` set; `limit=1000` + `next`; batch ≤ 500 ids; no sleeps between calls; request path 2 retries (1 s / 2 s, honours Retry-After ≤ 5 s); seeds 6 retries × 3 s | KICKOFF + FINDINGS §4 + S2 swagger |
+| D10b | **Reverses D10's "no sleeps" when keyed:** with `S2_API_KEY` set, calls within a build start ≥ 1,050 ms apart; keyless stays unpaced | Measured 2026-11-28 after the key landed: 9/10 keyed cold builds hit 429 on call 2 (fired < 1 s after call 1), 5 fell to lanes mode, 1 returned 503. The key's 1 req/s is strict per client |
 | D11 | Cache: 200 → 30 d + 7 d swr; lanes mode → 300 s; 404 → 1 h; 503/504/502 → no-store | Errors must not pin in the CDN |
 | D12 | `/api/og/[id]` reads the graph through `/api/graph` (CDN), never rebuilds | No double S2 load from crawlers |
 | D13 | Sankey conserves at every node; `referenceCount` gap reported separately (RAG Δ 1) | Real data |

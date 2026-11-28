@@ -64,6 +64,28 @@ describe("MW.s2.fetch", () => {
     expect(calls.map((c) => JSON.parse(String(c.init!.body)).ids.length)).toEqual([500, 500, 201]);
   });
 
+  it("keyed: successive calls start ≥ min interval apart; keyless: no pacing", async () => {
+    const starts: number[] = [];
+    const f = (async () => { starts.push(performance.now()); return json({ data: [] }); }) as unknown as typeof fetch;
+    const paced = s2Client(FAST, f, 200);
+    await paced.references("a");
+    await paced.references("b");
+    expect(starts[1] - starts[0]).toBeGreaterThanOrEqual(195);
+    starts.length = 0;
+    const free = s2Client(FAST, f, 0);
+    await free.references("a");
+    await free.references("b");
+    expect(starts[1] - starts[0]).toBeLessThan(50);
+  });
+
+  it("pacing interval is 1,050 ms only when S2_API_KEY is set", async () => {
+    const { minIntervalMs } = await import("./s2");
+    vi.stubEnv("S2_API_KEY", "k");
+    expect(minIntervalMs()).toBe(1050);
+    vi.stubEnv("S2_API_KEY", "");
+    expect(minIntervalMs()).toBe(0);
+  });
+
   it("429 → retry → success", async () => {
     const { f, calls } = mockS2([() => json({}, 429), () => json({ data: [ref(1, 2019)] })]);
     const c = s2Client(FAST, f);

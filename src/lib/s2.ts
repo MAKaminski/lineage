@@ -34,9 +34,25 @@ export function s2Headers(): Record<string, string> {
   return h;
 }
 
-async function call<T>(url: string, init: RequestInit, policy: RetryPolicy, stats: S2Stats, fetchImpl: typeof fetch): Promise<T> {
+/**
+ * A keyed S2 client is limited to 1 request/second, strictly: firing call 2 right after call 1 returns
+ * gets a 429 (measured 2026-11-28: 9/10 keyed builds retried). So with a key, successive calls within one
+ * build start ≥ 1,050 ms apart. The keyless shared pool has no per-client rate, so no pacing there.
+ */
+export const KEYED_MIN_INTERVAL_MS = 1050;
+export const minIntervalMs = () => (process.env.S2_API_KEY ? KEYED_MIN_INTERVAL_MS : 0);
+
+interface Pacer { last: number; interval: number }
+async function pace(p: Pacer) {
+  const wait = p.last + p.interval - performance.now();
+  if (p.last > 0 && wait > 0) await sleep(wait);
+  p.last = performance.now();
+}
+
+async function call<T>(url: string, init: RequestInit, policy: RetryPolicy, stats: S2Stats, fetchImpl: typeof fetch, pacer: Pacer): Promise<T> {
   let lastRetryAfter: number | undefined;
   for (let attempt = 0; ; attempt++) {
+    await pace(pacer);
     const t0 = performance.now();
     let res: Response;
     try {
@@ -76,8 +92,9 @@ export interface S2Client {
   stats: S2Stats;
 }
 
-export function s2Client(policy: RetryPolicy = REQUEST_POLICY, fetchImpl: typeof fetch = fetch): S2Client {
+export function s2Client(policy: RetryPolicy = REQUEST_POLICY, fetchImpl: typeof fetch = fetch, interval: number = minIntervalMs()): S2Client {
   const stats: S2Stats = { calls: 0, ms: 0, retries: 0 };
+  const pacer: Pacer = { last: 0, interval };
   return {
     stats,
     async references(arxivId) {
@@ -85,7 +102,7 @@ export function s2Client(policy: RetryPolicy = REQUEST_POLICY, fetchImpl: typeof
       let offset = 0;
       for (;;) {
         const url = `${BASE}/paper/ARXIV:${encodeURIComponent(arxivId)}/references?fields=${REF_FIELDS}&limit=1000&offset=${offset}`;
-        const page = await call<{ data?: unknown[]; next?: number }>(url, {}, policy, stats, fetchImpl);
+        const page = await call<{ data?: unknown[]; next?: number }>(url, {}, policy, stats, fetchImpl, pacer);
         out.push(...(page.data ?? []));
         if (typeof page.next !== "number" || page.next <= offset) return out;
         offset = page.next;
@@ -95,13 +112,13 @@ export function s2Client(policy: RetryPolicy = REQUEST_POLICY, fetchImpl: typeof
       const out: (Record<string, unknown> | null)[] = [];
       for (let i = 0; i < ids.length; i += BATCH_MAX) {
         const chunk = ids.slice(i, i + BATCH_MAX);
-        const res = await call<(Record<string, unknown> | null)[]>(`${BASE}/paper/batch?fields=${BATCH_FIELDS}`, { method: "POST", body: JSON.stringify({ ids: chunk }), headers: { "content-type": "application/json" } }, policy, stats, fetchImpl);
+        const res = await call<(Record<string, unknown> | null)[]>(`${BASE}/paper/batch?fields=${BATCH_FIELDS}`, { method: "POST", body: JSON.stringify({ ids: chunk }), headers: { "content-type": "application/json" } }, policy, stats, fetchImpl, pacer);
         out.push(...res);
       }
       return out;
     },
     async paper(arxivId) {
-      return call<Record<string, unknown>>(`${BASE}/paper/ARXIV:${encodeURIComponent(arxivId)}?fields=title,year,authors,externalIds,referenceCount,publicationDate`, {}, policy, stats, fetchImpl);
+      return call<Record<string, unknown>>(`${BASE}/paper/ARXIV:${encodeURIComponent(arxivId)}?fields=title,year,authors,externalIds,referenceCount,publicationDate`, {}, policy, stats, fetchImpl, pacer);
     },
   };
 }
