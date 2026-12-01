@@ -95,7 +95,7 @@ export type Stats = z.infer<typeof Stats>;
 export const Meta = z.object({
   schemaVersion: z.literal(1),
   depth: z.literal(1),
-  source: z.enum(["fixture", "live", "seed"]),
+  source: z.enum(["fixture", "live", "seed", "stored"]),
   branchMode: z.enum(["branches", "lanes"]),
   s2Calls: z.number().int(),
   referenceCountGap: z.number().int().nullable(),

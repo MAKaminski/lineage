@@ -1,8 +1,8 @@
 # Lineage — architecture
 
-`git log --graph` for research papers. One serverless route builds a graph from Semantic Scholar, the Vercel CDN caches it, and three views render the same JSON. No database, no LLM on the request path, one service (Vercel) plus one free upstream API (Semantic Scholar).
+`git log --graph` for research papers. One serverless route builds a graph from Semantic Scholar, keeps the scrape in long storage (private Vercel Blob), the Vercel CDN caches the graph for a day, and three views render the same JSON. No database, no LLM on the request path, one service (Vercel) plus one free upstream API (Semantic Scholar).
 
-Decisions: [`.claude/decisions/0001-lineage-mvp-build.md`](.claude/decisions/0001-lineage-mvp-build.md). Process map: [`processes.yaml`](processes.yaml). Registry: [`src/commands.ts`](src/commands.ts). Tables marked *generated* come from `pnpm arch`; `pnpm arch --check` fails on drift.
+Decisions: [`.claude/decisions/0001-lineage-mvp-build.md`](.claude/decisions/0001-lineage-mvp-build.md), [`0002-long-storage.md`](.claude/decisions/0002-long-storage.md). Process map: [`processes.yaml`](processes.yaml). Registry: [`src/commands.ts`](src/commands.ts). Tables marked *generated* come from `pnpm arch`; `pnpm arch --check` fails on drift.
 
 ## 1. Interface contract
 
@@ -25,7 +25,7 @@ Decisions: [`.claude/decisions/0001-lineage-mvp-build.md`](.claude/decisions/000
 | `/abs/[id]?tab=stakes` | Paper view: `stakes` | Tab, key `3` | None | same payload |
 | `/pdf/[id]` | 308 → `/abs/[id]` | URL swap on a PDF link | None | — |
 | `/about` | Method, limits, CLI table | Footer, ⌘K | None | static |
-| `/api/graph/[id]` | JSON `Graph` | UI, CLI | None | Semantic Scholar (2 calls) |
+| `/api/graph/[id]` | JSON `Graph` | UI, CLI | None | Blob long storage; on first view Semantic Scholar (2 calls), then saved |
 | `/api/og/[id]` | 1200×630 PNG share card | OG tags, ⌘K | None | `/api/graph/[id]` via CDN |
 
 States per paper view: **loading** (clone log), **ready**, **partial** (banner: "N of M references resolved"; lanes-mode banner; untyped banner), **empty** (S2 404 → seed links), **error** (503 → "retrying in Ns", one auto-retry, then manual; bad id → inline message).
@@ -112,7 +112,8 @@ flowchart LR
         ollama["Tier 1 Ollama 8B Q4 [~5-6 GB], E5 offline only (not built)"]
     end
     subgraph BE["Back-end (no database)"]
-        cdn["CDN cache: Graph JSON [30 d + 7 d swr]"]
+        cdn["CDN cache: Graph JSON [1 d + 7 d swr]"]
+        blob["Long storage: private Vercel Blob, RawBundle per paper [~27 KB gz, kept forever]"]
         seeds["public/seeds/*.json + src/data/seeds.ts [git, 10-24 KB gz each]"]
         fx["fixtures/min/*.json [git, test + seed source]"]
     end
@@ -128,7 +129,8 @@ flowchart LR
     cli --> fw
     cdn -->|miss| api
     og -->|reads via CDN| cdn
-    api --> s2
+    api -->|BE.bundle.store get / put| blob
+    api -->|miss only| s2
     api --> rules
     api --> seeds
     ui --> seeds
@@ -145,7 +147,7 @@ flowchart LR
 | Product / feature | Components | Data it owns | Models / agents |
 |---|---|---|---|
 | Paper view (`log --graph`, `blame`, `stakes`) | `PaperView`, `GitGraph`, `Panels`, `layout.ts` | none (reads `Graph`) | none: Tier 0 rules |
-| Graph build | `/api/graph`, `build.ts`, `s2.ts`, `graph.ts` + rule steps | CDN-cached `Graph` | none |
+| Graph build | `/api/graph`, `build.ts`, `s2.ts`, `store.ts`, `graph.ts` + rule steps | Blob `bundles/v1/{id}.json` (RawBundle); CDN-cached `Graph` | none |
 | Seeds | `scripts/seeds-build.ts`, `fixtures-min.ts` | `public/seeds/*`, `fixtures/min/*` | none |
 | Share card | `/api/og` | CDN-cached PNG | none |
 | CLI + palette | `bin/lineage.ts`, `Palette`, `Providers` | none | none |
@@ -203,7 +205,7 @@ erDiagram
     }
 ```
 
-Storage: CDN cache keyed by URL (evictable, re-derivable in ~2 s); seeds in git. Growth: 0 bytes/month server-side. Retention: CDN TTL 30 d + 7 d stale-while-revalidate.
+Storage, two tiers (ADR 0002). **Long storage**: one private Vercel Blob object per scraped paper, `bundles/v1/{arxivId}.json`, holding the `RawBundle` (the two S2 responses, parsed; schema in `src/lib/schema.ts`), kept forever and re-derived into a `Graph` by the rules in ~5 ms, so a rule change never re-scrapes. Not saved: lanes-mode scrapes and zero-reference scrapes (S2 hasn't parsed the bibliography yet). **Cache**: CDN keyed by URL, 1 d + 7 d stale-while-revalidate, purged on every deploy. Seeds in git. Growth: ~27 KB gzip per new paper (1706.03762 measured 2026-12-01: 86 KB raw / 27 KB gzip, 41 refs) → 50 new papers/day ≈ 41 MB/month.
 
 ## 4. Sequence diagrams
 
@@ -215,21 +217,31 @@ sequenceDiagram
     participant FE as Web UI (Next.js, static)
     participant CDN as Vercel CDN cache
     participant MW as /api/graph (Node fn)
+    participant B as Blob long storage
     participant S2 as Semantic Scholar API
     participant R as AI none: Tier 0 rules
     U->>FE: open /abs/2310.06825 — FE.url.parse (p95 1ms)
     FE->>CDN: GET /api/graph/2310.06825 (p95 60ms on hit)
     alt cache hit
-        CDN-->>FE: Graph JSON (cached 30d)
-    else cache miss
+        CDN-->>FE: Graph JSON (cached 1d)
+    else cache miss, paper stored
         CDN->>MW: MW.graph.build
+        MW->>B: BE.bundle.store get (p95 TBD, est. 100ms)
+        B-->>MW: RawBundle
+        MW->>R: rules (p95 10ms), 0 S2 calls
+        MW-->>CDN: Graph + s-maxage=86400
+        CDN-->>FE: Graph JSON
+    else cache miss, first view of paper
+        CDN->>MW: MW.graph.build
+        MW->>B: BE.bundle.store get → null
         MW->>S2: MW.s2.fetch references + contexts + intents (p95 1000ms)
         S2-->>MW: references page (limit 1000)
         MW->>S2: MW.s2.fetch paper/batch HEAD + refs → ref edges (p95 1000ms)
         S2-->>MW: HEAD metadata + references.paperId
         MW->>R: branch.assign / people.rank / timeline / sankey (p95 10ms)
         R-->>MW: branches, people, stakes, sankey
-        MW-->>CDN: Graph + s-maxage=2592000 (p95 2100ms total, budget 3500ms)
+        MW->>B: BE.bundle.store put (only branches mode, refs > 0)
+        MW-->>CDN: Graph + s-maxage=86400 (p95 2100ms total, budget 3500ms)
         CDN-->>FE: Graph JSON
     end
     FE-->>U: FE.paper.render log --graph / blame / stakes (INP 200ms)
@@ -276,6 +288,8 @@ stateDiagram-v2
         [*] --> requested : FE.url.parse
         requested --> fetched : MW.s2.fetch
         fetched --> built : MW.graph.build
+        built --> stored : BE.bundle.store (put; refs > 0, branches)
+        stored --> cached : MW.graph.build (rules from store, 0 S2 calls)
         built --> cached : MW.graph.build (s-maxage)
         cached --> stale : CDN TTL expiry
         stale --> cached : MW.graph.build (revalidate)
@@ -306,6 +320,7 @@ stateDiagram-v2
 | FE.url.parse | front-end | mvp | paste-box submit, command bar, or /abs/[id] load | normalized arxivId → navigate to /abs/[id] | < 1 ms, $0 | `src/lib/parse.ts` |
 | FE.paper.render | front-end | mvp | Graph payload received | SVG views; UI state loading → ready \| partial \| empty \| error | INP ≤ 200 ms, LCP ≤ 2.5 s, $0 | `src/components/PaperView.tsx` |
 | BE.seed.build | back-end | mvp | pnpm seeds:build (manual, local) | public/seeds/{id}.json + index.json; draft → built → verified → published | ≤ 60 s total, $0 | `scripts/seeds-build.ts` |
+| BE.bundle.store | back-end | mvp | called by MW.graph.build (get before any S2 call; put after a first scrape) | RawBundle \| null; state: absent → stored (kept forever, overwritten on re-scrape) | get TBD — measure with log store_ms (est. ≤ 100 ms); 27 KB gzip per paper (1706.03762), $0 at expected volume | `src/lib/store.ts` |
 | MW.graph.build | middleware | mvp | GET /api/graph/[id] cache miss | Graph + Cache-Control | p95 3,500 ms cold (keyed), ≤ 25 s hard cap, $0 | `src/lib/build.ts` |
 | MW.s2.fetch | middleware | mvp | called by MW.graph.build | JSON | 8 s timeout per call, $0 | `src/lib/s2.ts` |
 | MW.branch.assign | middleware | mvp | called by MW.graph.build | branch, parent, lane per node; Branch[] with stakes | < 10 ms, $0 | `src/lib/branch.ts` |
@@ -344,13 +359,17 @@ Actuals measured 2026-11-28. Front-end rows: local production build (`next build
 | 17 | Infrastructure | Function peak RSS vs limit, live | limit ≥ 1.3 × peak | — | 89–110 MB peak vs 2,048 MB default (18× headroom) | ✓ | log `rss_mb` |
 | 18 | Infrastructure | Cold start on user path, live | ms | ≤ 1 s | — | seed request with `cold_start:true`: e2e 1 ms in-function; instance boot not separable from logs — TBD with Vercel Observability | | log `cold_start` |
 | 19 | Infrastructure | Monthly cost | $ | $0.00 (≤ $0.30) | $0.00 | TBD | | Vercel usage |
+| 20 | Back-end | Blob get (stored paper, CDN miss) | p95 ms | ≤ 150 ms | 100 ms | TBD — measure with log `store_ms` after the store is connected | | log `store_ms` |
+| 21 | Back-end | Stored bundle size | gzip KB per paper | ≤ 100 KB | — | 27 KB (1706.03762, 41 refs, 2026-12-01) | ✓ | gzip of `JSON.stringify(raw)` |
 
 **Capacity (Little's law).** 2 S2 calls per cold build at 1 req/s (keyed) → 0.5 builds/s = 1,800/h. Show HN hour: 500 cold builds/h = 28% steady, 56% with 2× bursts (under the 70% flag). Concurrency = 0.14 builds/s × 2.1 s ≈ 0.3 functions in flight. The OG card reads the graph through the CDN, so it adds no S2 calls.
 
 **Degraded mode.** S2 throttled → 503 + Retry-After, no-store → UI "retrying in Ns", one auto-retry, seed links. Batch call throttled only → lanes by citation type, cached 300 s. Both tested (`src/lib/s2.test.ts`, `src/app/api/graph/route.test.ts`, `e2e/paper.spec.ts`).
 
-**Log fields** (`/api/graph`, one JSON line per miss): `route id status source s2_calls s2_retries s2_ms e2e_ms nodes edges branch_mode rss_mb cold_start cache`.
+**Log fields** (`/api/graph`, one JSON line per miss): `route id status source store store_ms saved store_error s2_calls s2_retries s2_ms e2e_ms nodes edges branch_mode rss_mb cold_start cache`.
 
 ## 7. Cost
 
 Runtime: $0.00/day expected, $0.01/day ceiling (50 new papers/day, 500 views/day: 1,500 invocations/month vs 1M included; ~3 GB transfer vs 100 GB).
+
+Long storage (Blob, ADR 0002), at 50 new papers/day and 500 views/day: 1,500 puts/month, ≤ 15,000 gets/month (upper bound: every view a CDN miss; real misses ≈ 1 per paper per day + 1 per deploy), 41 MB/month growth. All inside the Hobby Blob allowance — TBD — verify the current limits at https://vercel.com/docs/vercel-blob/usage-and-pricing before relying on them. Caching never adds cost here: CDN hits are not invocations or Blob reads, so a longer TTL is cheaper, not dearer.

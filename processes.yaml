@@ -1,5 +1,5 @@
 # Every process ID in docs/SPEC.md appears here exactly once (plus MW.og.render, added by the v2 front-end).
-# status: mvp = built now · deferred = extension rung, not built. Updated 2026-11-28.
+# status: mvp = built now · deferred = extension rung, not built. Updated 2026-12-01.
 processes:
   - id: FE.url.parse
     layer: front-end
@@ -34,12 +34,23 @@ processes:
     accept: 5/5 verified; Sankey conserves
     budget: "≤ 60 s total, $0"
     code: scripts/seeds-build.ts
+  - id: BE.bundle.store
+    layer: back-end
+    status: mvp
+    trigger: called by MW.graph.build (get before any S2 call; put after a first scrape)
+    input: "arxivId: string (normalized); raw: RawBundle (put only)"
+    processing: "rule: private Vercel Blob object bundles/v1/{arxivId}.json; get → zod parse (drift = miss); put only when branchMode=branches and references > 0; off when no store is connected"
+    output: "RawBundle | null; state: absent → stored (kept forever, overwritten on re-scrape)"
+    fails_as: "store error → treated as a miss, logged store_error; the request scrapes S2 and still returns 200"
+    accept: "route tests: stored → 0 S2 calls; first view scrapes once then serves from store; lanes and empty scrapes not saved; store down → 200"
+    budget: "get TBD — measure with log store_ms (est. ≤ 100 ms); 27 KB gzip per paper (1706.03762), $0 at expected volume"
+    code: src/lib/store.ts
   - id: MW.graph.build
     layer: middleware
     status: mvp
     trigger: GET /api/graph/[id] cache miss
     input: arxivId, depth=1
-    processing: "rule: MW.s2.fetch ×2 (references; paper/batch for HEAD + ref→ref edges), then branch.assign, people.rank, timeline.bucket, sankey.build"
+    processing: "rule: BE.bundle.store get (hit → rules only, 0 S2 calls); miss → MW.s2.fetch ×2 (references; paper/batch for HEAD + ref→ref edges), then branch.assign, people.rank, timeline.bucket, sankey.build"
     output: Graph + Cache-Control
     fails_as: "404 not in S2 · 429 → 503 + Retry-After (no-store) · timeout → 504"
     accept: contract test on 5 fixtures; zod valid
