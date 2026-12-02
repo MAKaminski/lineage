@@ -17,6 +17,8 @@ const WORK_FIELDS = "id,ids,title,display_name,publication_year,referenced_works
 const REF_FIELDS = "id,ids,title,display_name,publication_year,cited_by_count,authorships,referenced_works,locations";
 
 export class OpenAlexError extends Error {
+  /** Calls made before the failure, so the caller can log them. */
+  stats?: OAStats;
   constructor(public kind: "not_found" | "upstream" | "timeout", message: string) { super(message); }
 }
 
@@ -99,7 +101,7 @@ export function oaClient(fetchImpl: typeof fetch = fetch) {
     stats.ms += dt;
     stats.trace.push(`${label}:${res.status}:${dt}ms`);
     if (res.status === 404) throw new OpenAlexError("not_found", "OpenAlex has no record of this paper.");
-    if (!res.ok) throw new OpenAlexError("upstream", `OpenAlex returned ${res.status}.`);
+    if (!res.ok) throw new OpenAlexError("upstream", `OpenAlex returned ${res.status}: ${(await res.text()).slice(0, 160)}`);
     return (await res.json()) as T;
   }
   return {
@@ -122,9 +124,15 @@ export function oaClient(fetchImpl: typeof fetch = fetch) {
 /** References for one paper from OpenAlex. Returns null when OpenAlex also has none. */
 export async function fetchOpenAlexReferences(arxivId: string, fetchImpl: typeof fetch = fetch) {
   const oa = oaClient(fetchImpl);
-  const work = await oa.work(arxivId);
-  const ids = (work.referenced_works ?? []).map(shortId);
-  if (!ids.length) return { refs: null, listed: work.referenced_works_count ?? 0, stats: oa.stats };
-  const works = await oa.works(ids);
-  return { refs: toReferences(works), listed: work.referenced_works_count ?? ids.length, stats: oa.stats };
+  try {
+    const work = await oa.work(arxivId);
+    const ids = (work.referenced_works ?? []).map(shortId);
+    if (!ids.length) return { refs: null, listed: work.referenced_works_count ?? 0, stats: oa.stats };
+    const works = await oa.works(ids);
+    return { refs: toReferences(works), listed: work.referenced_works_count ?? ids.length, stats: oa.stats };
+  } catch (e) {
+    const err = e instanceof OpenAlexError ? e : new OpenAlexError("upstream", `OpenAlex response unreadable: ${String(e)}`);
+    err.stats = oa.stats;
+    throw err;
+  }
 }

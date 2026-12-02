@@ -100,7 +100,9 @@ describe("MW.graph.build with the E3 fallback", () => {
     const { graph, oa } = await buildLive("2609.00006", FAST, stack("down"));
     expect(graph.stats.refs).toBe(0);
     expect(graph.meta.refSource).toBeUndefined();
-    expect(oa?.error).toBe("upstream");
+    expect(oa?.error).toMatch(/^upstream: OpenAlex returned 503/);
+    expect(oa?.calls).toBe(1);
+    expect(oa?.trace).toEqual([expect.stringMatching(/^oa-work:503:/)]);
   });
 
   it("OpenAlex also empty → empty graph, no refSource stamp", async () => {

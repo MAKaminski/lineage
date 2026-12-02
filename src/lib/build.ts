@@ -48,8 +48,8 @@ export async function fetchBundle(arxivId: string, policy: RetryPolicy = REQUEST
       oa = { calls: r.stats.calls, ms: r.stats.ms, trace: r.stats.trace, error: null };
       if (r.refs) fallback = { ...r.refs, listed: r.listed };
     } catch (e) {
-      const err = e instanceof OpenAlexError ? e.kind : "upstream";
-      oa = { calls: 0, ms: 0, trace: [], error: err };
+      const s = e instanceof OpenAlexError ? e.stats : undefined;
+      oa = { calls: s?.calls ?? 0, ms: s?.ms ?? 0, trace: s?.trace ?? [], error: e instanceof OpenAlexError ? `${e.kind}: ${e.message}` : `upstream: ${String(e)}` };
     }
   }
 
