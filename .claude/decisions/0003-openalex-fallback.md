@@ -17,7 +17,7 @@ arXiv 2609.00006 (published 2026-07-15, 20 citations) returns `referenceCount: 0
 | O7 | OpenAlex reference ids (`W…`) link to openalex.org; arXiv ids still drive checkout | 57/58 refs on 2609.00006 carry an arXiv id |
 | O8 | OpenAlex failure or empty → the empty S2 graph is served as before (cached 1 h, not stored), logged `oa_error` | The fallback must never fail a request that would otherwise succeed |
 | O9 | OpenAlex "Last, First" names are flipped to "First Last" (one comma, suffixes left) | Seen live: "Cong, Xin" |
-| O10 | Keyless, no `mailto` | User rule: no personal details to outside services. TBD — add an `OPENALEX_API_KEY` only if OpenAlex starts refusing keyless calls |
+| O10 | **Optional `OPENALEX_API_KEY`, sent as `api_key`; required in production.** No `mailto` | Preview 2026-12-02: OpenAlex answered 429 "Insufficient budget. Keyless requests from this client … share one free daily budget": Vercel's shared egress spends that budget. Local runs work keyless. The key never enters logs (traces carry labels and status only). No personal details sent to outside services (user rule), so the key is requested by the user at openalex.org, not by email from code |
 
 ## Not done
 OpenAlex as a second source when S2 has *some* references (merge/dedupe across providers); citing sentences from the arXiv LaTeX source (E2).

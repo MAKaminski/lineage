@@ -11,6 +11,14 @@ import type { RawBundle, RawReference } from "./schema";
  * Calls: 1 for the paper + ceil(refs / 50) for the references. Free, keyless, CC0 data.
  */
 const BASE = process.env.OPENALEX_BASE_URL ?? "https://api.openalex.org";
+/**
+ * Optional key (free: openalex.org/settings/api-key), sent as `api_key`. Needed in production: keyless
+ * requests share one daily budget per client network, and Vercel's shared egress exhausts it
+ * (preview 2026-12-02: 429 "Insufficient budget. Keyless requests from this client … share one free daily budget").
+ */
+export function withKey(url: string, key = process.env.OPENALEX_API_KEY): string {
+  return key ? `${url}${url.includes("?") ? "&" : "?"}api_key=${encodeURIComponent(key)}` : url;
+}
 const PAGE = 50; // OpenAlex caps an OR filter at 50 ids per call
 const TIMEOUT_MS = 8000;
 const WORK_FIELDS = "id,ids,title,display_name,publication_year,referenced_works,referenced_works_count";
@@ -90,7 +98,7 @@ export function oaClient(fetchImpl: typeof fetch = fetch) {
     stats.calls++;
     let res: Response;
     try {
-      res = await fetchImpl(`${BASE}${path}`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+      res = await fetchImpl(withKey(`${BASE}${path}`), { headers: { accept: "application/json" }, signal: AbortSignal.timeout(TIMEOUT_MS) });
     } catch (e) {
       stats.ms += performance.now() - t0;
       const timeout = e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");

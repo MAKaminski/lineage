@@ -31,7 +31,7 @@ Live: https://lineage-graph.vercel.app
 | `pnpm seeds:build [--live]` | Rebuild seed graphs from `fixtures/min` (or live from Semantic Scholar) |
 | `pnpm lineage <noun> <verb>` | CLI, e.g. `pnpm lineage paper map 2605.15156`, `paper blame`, `paper stakes`, `paper checkout`, `seeds list`; all take `--json` |
 
-Optional env: `BLOB_READ_WRITE_TOKEN` (long storage; set by connecting a Blob store, off when absent), `S2_API_KEY` (Semantic Scholar key; without it the public shared pool is used with retry/backoff). `LINEAGE_API` points the CLI at another deployment.
+Optional env: `OPENALEX_API_KEY` (free at openalex.org/settings/api-key; needed on Vercel for the OpenAlex fallback, whose keyless daily budget is shared across Vercel), `BLOB_READ_WRITE_TOKEN` (long storage; set by connecting a Blob store, off when absent), `S2_API_KEY` (Semantic Scholar key; without it the public shared pool is used with retry/backoff). `LINEAGE_API` points the CLI at another deployment.
 
 ## Layout
 

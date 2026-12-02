@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildLive } from "./build";
-import { arxivIdOf, displayName, fetchOpenAlexReferences, shortId, toReferences } from "./openalex";
+import { arxivIdOf, displayName, fetchOpenAlexReferences, shortId, toReferences, withKey } from "./openalex";
 import { REQUEST_POLICY } from "./s2";
 import { Graph } from "./schema";
 
@@ -20,6 +20,12 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 afterEach(() => vi.unstubAllGlobals());
 
 describe("MW.oa.fetch rule steps", () => {
+  it("withKey appends api_key only when a key is set", () => {
+    expect(withKey("https://x/works?select=id", "k 1")).toBe("https://x/works?select=id&api_key=k%201");
+    expect(withKey("https://x/works/W1", "k")).toBe("https://x/works/W1?api_key=k");
+    expect(withKey("https://x/works?select=id", "")).toBe("https://x/works?select=id");
+  });
+
   it("shortId strips the OpenAlex URL", () => {
     expect(shortId("https://openalex.org/W123")).toBe("W123");
   });
