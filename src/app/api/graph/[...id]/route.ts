@@ -60,7 +60,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     return Response.json(graph, { headers: { "cache-control": graph.meta.branchMode === "lanes" ? CACHE_LANES : empty ? CACHE_EMPTY : CACHE_OK } });
   } catch (e) {
     if (e instanceof S2Error) {
-      log({ status: e.kind === "not_found" ? 404 : e.kind === "busy" ? 503 : e.kind === "timeout" ? 504 : 502, s2_error: e.kind });
+      log({ status: e.kind === "not_found" ? 404 : e.kind === "busy" ? 503 : e.kind === "timeout" ? 504 : 502, s2_error: e.kind, store: store.name, store_ms: storeMs });
       if (e.kind === "not_found") return err(404, { error: "not_found", message: "Semantic Scholar hasn't indexed this paper yet." }, CACHE_404);
       if (e.kind === "busy") return err(503, { error: "upstream_busy", message: e.message, retryAfter: e.retryAfter ?? 10 }, "no-store", { "retry-after": String(e.retryAfter ?? 10) });
       if (e.kind === "timeout") return err(504, { error: "timeout", message: e.message }, "no-store");

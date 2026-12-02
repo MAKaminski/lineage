@@ -359,7 +359,7 @@ Actuals measured 2026-11-28. Front-end rows: local production build (`next build
 | 17 | Infrastructure | Function peak RSS vs limit, live | limit ≥ 1.3 × peak | — | 89–110 MB peak vs 2,048 MB default (18× headroom) | ✓ | log `rss_mb` |
 | 18 | Infrastructure | Cold start on user path, live | ms | ≤ 1 s | — | seed request with `cold_start:true`: e2e 1 ms in-function; instance boot not separable from logs — TBD with Vercel Observability | | log `cold_start` |
 | 19 | Infrastructure | Monthly cost | $ | $0.00 (≤ $0.30) | $0.00 | TBD | | Vercel usage |
-| 20 | Back-end | Blob get (stored paper, CDN miss) | p95 ms | ≤ 150 ms | 100 ms | TBD — measure with log `store_ms` after the store is connected | | log `store_ms` |
+| 20 | Back-end | Blob get (stored paper, CDN miss), live preview | ms (n = 1, cold) | ≤ 150 ms | 100 ms | 173 ms get; request e2e 223 ms vs 5,320 ms for the first scrape of the same paper (2310.06825, 2026-12-02); miss lookup 75 ms | +23 ms ✗ (n = 1, cold start; re-measure p95 after traffic) | log `store_ms`, `e2e_ms` |
 | 21 | Back-end | Stored bundle size | gzip KB per paper | ≤ 100 KB | — | 27 KB (1706.03762, 41 refs, 2026-12-01) | ✓ | gzip of `JSON.stringify(raw)` |
 
 **Capacity (Little's law).** 2 S2 calls per cold build at 1 req/s (keyed) → 0.5 builds/s = 1,800/h. Show HN hour: 500 cold builds/h = 28% steady, 56% with 2× bursts (under the 70% flag). Concurrency = 0.14 builds/s × 2.1 s ≈ 0.3 functions in flight. The OG card reads the graph through the CDN, so it adds no S2 calls.
