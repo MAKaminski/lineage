@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toAscii } from "@/lib/ascii";
 import { replayStops } from "@/lib/layout";
 import type { Graph, Primary } from "@/lib/schema";
-import { arxivLink, s2Link } from "@/lib/site";
+import { arxivLink, paperLink } from "@/lib/site";
 import { GitGraph } from "./GitGraph";
 import { Blame, CommitLog, MiniStakes, RefFlow, ShowPanel, Stakes, StatTicker } from "./Panels";
 import { useCommands } from "./Providers";
@@ -91,7 +91,7 @@ export function PaperView({ g, initialTab = "graph" }: { g: Graph; initialTab?: 
     "view.replay": replay,
     "view.next": () => move(1),
     "view.prev": () => move(-1),
-    "view.open": () => { if (node) window.open(node.arxivId ? arxivLink(node.arxivId) : s2Link(node.resolved ? node.id : null), "_blank", "noopener"); },
+    "view.open": () => { if (node) window.open(node.arxivId ? arxivLink(node.arxivId) : paperLink(node.resolved ? node.id : null), "_blank", "noopener"); },
     "view.filter": () => setFilter((f) => { const n = FILTERS[(FILTERS.indexOf(f) + 1) % FILTERS.length]; toast(`filter: ${n ?? "all"}`); return n; }),
     "view.ascii": () => copy(toAscii(g), "ASCII graph copied"),
     "view.share": () => copy(window.location.href, "Link copied"),
@@ -135,7 +135,8 @@ export function PaperView({ g, initialTab = "graph" }: { g: Graph; initialTab?: 
         <div className="banner" role="status">{g.stats.resolved} of {g.stats.refs} references resolved. The rest are listed in the log as “detached” and counted in the stats.</div>
       )}
       {g.meta.branchMode === "lanes" && <div className="banner" role="status">Branch assignment was throttled upstream, so lanes show citation type. Reload in a few minutes for branches.</div>}
-      {allUntyped && <div className="banner" role="status">Semantic Scholar hasn&apos;t labeled this paper&apos;s citations yet, so every reference is <b>untyped</b>. Branches still come from how the references cite each other.</div>}
+      {g.meta.refSource === "openalex" && <div className="banner" role="status">Semantic Scholar has no references for this paper, so they come from <b>OpenAlex</b>. OpenAlex records no citing sentences or citation types: every reference is <b>untyped</b> and scores 1 point. Branches still come from how the references cite each other.</div>}
+      {allUntyped && g.meta.refSource !== "openalex" && <div className="banner" role="status">Semantic Scholar hasn&apos;t labeled this paper&apos;s citations yet, so every reference is <b>untyped</b>. Branches still come from how the references cite each other.</div>}
 
       <StatTicker g={g} />
 

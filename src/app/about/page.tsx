@@ -19,12 +19,13 @@ export default function About() {
         <ul>
           <li>New papers often have no citation types yet. Those references show as <b>untyped</b> (no guessing: a keyword classifier scored worse than always saying &quot;background&quot;).</li>
           <li>Some references don&apos;t resolve to a Semantic Scholar paper; they appear as <b>detached</b> and are counted in the stats.</li>
+          <li>When Semantic Scholar has a paper but no references for it, they come from <a href="https://openalex.org">OpenAlex</a>. OpenAlex records no citing sentences or citation types, so those graphs are all <b>untyped</b> (1 point per reference); branches still form from how the references cite each other.</li>
           <li>Very new papers can take a few days to be indexed.</li>
           <li>Depth is one hop: the paper&apos;s own references.</li>
         </ul>
         <h2>CLI</h2>
         <pre className="mono panel" style={{ padding: 14, fontSize: 12.5, overflowX: "auto" }}>{cliCommands.map((c) => `lineage ${c.noun} ${c.verb}${c.arg ? ` <${c.arg.name}>` : ""}`.padEnd(38) + c.help).join("\n")}</pre>
-        <p className="mu" style={{ fontSize: 13 }}>Data © Semantic Scholar, used under its API license with attribution. Lineage is not affiliated with arXiv or Semantic Scholar.</p>
+        <p className="mu" style={{ fontSize: 13 }}>Data © Semantic Scholar, used under its API license with attribution; fallback reference data from OpenAlex (CC0). Lineage is not affiliated with arXiv, Semantic Scholar or OpenAlex.</p>
       </main>
       <Footer />
     </div>

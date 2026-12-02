@@ -1,8 +1,8 @@
 # Lineage — architecture
 
-`git log --graph` for research papers. One serverless route builds a graph from Semantic Scholar, keeps the scrape in long storage (private Vercel Blob), the Vercel CDN caches the graph for a day, and three views render the same JSON. No database, no LLM on the request path, one service (Vercel) plus one free upstream API (Semantic Scholar).
+`git log --graph` for research papers. One serverless route builds a graph from Semantic Scholar, keeps the scrape in long storage (private Vercel Blob), the Vercel CDN caches the graph for a day, and three views render the same JSON. No database, no LLM on the request path, one service (Vercel) plus one free upstream API (Semantic Scholar), with OpenAlex as a fallback when Semantic Scholar has no references for a paper.
 
-Decisions: [`.claude/decisions/0001-lineage-mvp-build.md`](.claude/decisions/0001-lineage-mvp-build.md), [`0002-long-storage.md`](.claude/decisions/0002-long-storage.md). Process map: [`processes.yaml`](processes.yaml). Registry: [`src/commands.ts`](src/commands.ts). Tables marked *generated* come from `pnpm arch`; `pnpm arch --check` fails on drift.
+Decisions: [`.claude/decisions/0001-lineage-mvp-build.md`](.claude/decisions/0001-lineage-mvp-build.md), [`0002-long-storage.md`](.claude/decisions/0002-long-storage.md), [`0003-openalex-fallback.md`](.claude/decisions/0003-openalex-fallback.md). Process map: [`processes.yaml`](processes.yaml). Registry: [`src/commands.ts`](src/commands.ts). Tables marked *generated* come from `pnpm arch`; `pnpm arch --check` fails on drift.
 
 ## 1. Interface contract
 
@@ -53,7 +53,7 @@ States per paper view: **loading** (clone log), **ready**, **partial** (banner: 
 | Replay history | /abs/[id] | `r` | `none` | instant (in payload) | FE.paper.render |
 | Next commit | /abs/[id] | `j` | `none` | instant (in payload) | FE.paper.render |
 | Previous commit | /abs/[id] | `k` | `none` | instant (in payload) | FE.paper.render |
-| Open on arXiv / Semantic Scholar | /abs/[id] | `o` | `external link` | new tab / toast | — |
+| Open on arXiv / Semantic Scholar / OpenAlex | /abs/[id] | `o` | `external link` | new tab / toast | — |
 | Cycle citation-type filter | /abs/[id] | `f` | `none` | instant (in payload) | FE.paper.render |
 | Copy ASCII graph | /abs/[id] | `a` | `none` | instant (in payload) | — |
 | Copy share link | /abs/[id] | `s` | `none` | instant (in payload) | — |
@@ -122,6 +122,7 @@ flowchart LR
         gh["GitHub Actions CI"]
     end
     s2[("Semantic Scholar Graph API [keyless shared pool → 1 req/s key]")]
+    oax[("OpenAlex API [keyless, fallback only: S2 has 0 refs]")]
     reg --> ui
     reg --> pal
     reg --> cli
@@ -131,6 +132,7 @@ flowchart LR
     og -->|reads via CDN| cdn
     api -->|BE.bundle.store get / put| blob
     api -->|miss only| s2
+    api -->|MW.oa.fetch, S2 returned 0 refs| oax
     api --> rules
     api --> seeds
     ui --> seeds
@@ -147,7 +149,7 @@ flowchart LR
 | Product / feature | Components | Data it owns | Models / agents |
 |---|---|---|---|
 | Paper view (`log --graph`, `blame`, `stakes`) | `PaperView`, `GitGraph`, `Panels`, `layout.ts` | none (reads `Graph`) | none: Tier 0 rules |
-| Graph build | `/api/graph`, `build.ts`, `s2.ts`, `store.ts`, `graph.ts` + rule steps | Blob `bundles/v1/{id}.json` (RawBundle); CDN-cached `Graph` | none |
+| Graph build | `/api/graph`, `build.ts`, `s2.ts`, `openalex.ts`, `store.ts`, `graph.ts` + rule steps | Blob `bundles/v1/{id}.json` (RawBundle); CDN-cached `Graph` | none |
 | Seeds | `scripts/seeds-build.ts`, `fixtures-min.ts` | `public/seeds/*`, `fixtures/min/*` | none |
 | Share card | `/api/og` | CDN-cached PNG | none |
 | CLI + palette | `bin/lineage.ts`, `Palette`, `Providers` | none | none |
@@ -219,6 +221,7 @@ sequenceDiagram
     participant MW as /api/graph (Node fn)
     participant B as Blob long storage
     participant S2 as Semantic Scholar API
+    participant OA as OpenAlex API
     participant R as AI none: Tier 0 rules
     U->>FE: open /abs/2310.06825 — FE.url.parse (p95 1ms)
     FE->>CDN: GET /api/graph/2310.06825 (p95 60ms on hit)
@@ -238,6 +241,10 @@ sequenceDiagram
         S2-->>MW: references page (limit 1000)
         MW->>S2: MW.s2.fetch paper/batch HEAD + refs → ref edges (p95 1000ms)
         S2-->>MW: HEAD metadata + references.paperId
+        opt S2 returned 0 references (E3)
+            MW->>OA: MW.oa.fetch work by arXiv DOI + refs in pages of 50 (p95 TBD, 721ms for 60 refs)
+            OA-->>MW: referenced works + their references (untyped, refSource=openalex)
+        end
         MW->>R: branch.assign / people.rank / timeline / sankey (p95 10ms)
         R-->>MW: branches, people, stakes, sankey
         MW->>B: BE.bundle.store put (only branches mode, refs > 0)
@@ -323,6 +330,7 @@ stateDiagram-v2
 | BE.bundle.store | back-end | mvp | called by MW.graph.build (get before any S2 call; put after a first scrape) | RawBundle \| null; state: absent → stored (kept forever, overwritten on re-scrape) | get TBD — measure with log store_ms (est. ≤ 100 ms); 27 KB gzip per paper (1706.03762), $0 at expected volume | `src/lib/store.ts` |
 | MW.graph.build | middleware | mvp | GET /api/graph/[id] cache miss | Graph + Cache-Control | p95 3,500 ms cold (keyed), ≤ 25 s hard cap, $0 | `src/lib/build.ts` |
 | MW.s2.fetch | middleware | mvp | called by MW.graph.build | JSON | 8 s timeout per call, $0 | `src/lib/s2.ts` |
+| MW.oa.fetch | middleware | mvp | called by MW.graph.build when MW.s2.fetch returns 0 references | RawReference[] + refEdges, refSource=openalex; or null when OpenAlex has none | 8 s timeout per call; 3 calls / 721 ms for 60 refs (live 2026-12-02), $0 | `src/lib/openalex.ts` |
 | MW.branch.assign | middleware | mvp | called by MW.graph.build | branch, parent, lane per node; Branch[] with stakes | < 10 ms, $0 | `src/lib/branch.ts` |
 | MW.people.rank | middleware | mvp | called by MW.graph.build | Person[] with score, stake and math string | < 5 ms, $0 | `src/lib/rank.ts` |
 | MW.timeline.bucket | middleware | mvp | called by MW.graph.build | TimelineBucket[] | < 5 ms, $0 | `src/lib/timeline.ts` |
@@ -360,13 +368,14 @@ Actuals measured 2026-11-28. Front-end rows: local production build (`next build
 | 18 | Infrastructure | Cold start on user path, live | ms | ≤ 1 s | — | seed request with `cold_start:true`: e2e 1 ms in-function; instance boot not separable from logs — TBD with Vercel Observability | | log `cold_start` |
 | 19 | Infrastructure | Monthly cost | $ | $0.00 (≤ $0.30) | $0.00 | TBD | | Vercel usage |
 | 20 | Back-end | Blob get (stored paper, CDN miss), live preview | ms (n = 1, cold) | ≤ 150 ms | 100 ms | 173 ms get; request e2e 223 ms vs 5,320 ms for the first scrape of the same paper (2310.06825, 2026-12-02); miss lookup 75 ms | +23 ms ✗ (n = 1, cold start; re-measure p95 after traffic) | log `store_ms`, `e2e_ms` |
+| 22 | Middleware | OpenAlex fallback (E3), live | calls / ms | ≤ 3 calls, ≤ 2,000 ms for ≤ 100 refs | 3 / 1,000 ms | 3 calls / 721 ms, 58 of 60 refs, 6 branches (2609.00006, 2026-12-02, local run) | ✓ (n = 1) | log `oa_calls`, `oa_ms` |
 | 21 | Back-end | Stored bundle size | gzip KB per paper | ≤ 100 KB | — | 27 KB (1706.03762, 41 refs, 2026-12-01) | ✓ | gzip of `JSON.stringify(raw)` |
 
 **Capacity (Little's law).** 2 S2 calls per cold build at 1 req/s (keyed) → 0.5 builds/s = 1,800/h. Show HN hour: 500 cold builds/h = 28% steady, 56% with 2× bursts (under the 70% flag). Concurrency = 0.14 builds/s × 2.1 s ≈ 0.3 functions in flight. The OG card reads the graph through the CDN, so it adds no S2 calls.
 
 **Degraded mode.** S2 throttled → 503 + Retry-After, no-store → UI "retrying in Ns", one auto-retry, seed links. Batch call throttled only → lanes by citation type, cached 300 s. Both tested (`src/lib/s2.test.ts`, `src/app/api/graph/route.test.ts`, `e2e/paper.spec.ts`).
 
-**Log fields** (`/api/graph`, one JSON line per miss): `route id status source store store_ms saved store_error s2_calls s2_retries s2_ms e2e_ms nodes edges branch_mode rss_mb cold_start cache`.
+**Log fields** (`/api/graph`, one JSON line per miss): `route id status source store store_ms saved store_error ref_source oa_calls oa_ms oa_trace oa_error s2_calls s2_retries s2_ms e2e_ms nodes edges branch_mode rss_mb cold_start cache`.
 
 ## 7. Cost
 
