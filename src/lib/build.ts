@@ -47,6 +47,11 @@ export async function fetchBundle(arxivId: string, policy: RetryPolicy = REQUEST
   return { raw, s2: s2.stats };
 }
 
+/** MW.graph.build from long storage: 0 S2 calls. */
+export function buildStored(raw: RawBundle, arxivId: string): Graph {
+  return buildGraph(raw, arxivId, { source: "stored", s2Calls: 0 });
+}
+
 export async function buildLive(arxivId: string, policy?: RetryPolicy, fetchImpl?: typeof fetch): Promise<BuildResult> {
   const { raw, s2 } = await fetchBundle(arxivId, policy, fetchImpl);
   return { raw, s2, graph: buildGraph(raw, arxivId, { source: "live", s2Calls: s2.calls }) };

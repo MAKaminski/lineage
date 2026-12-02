@@ -2,11 +2,11 @@ import { assignBranches, hhi } from "./branch";
 import { headOf, toNodes } from "./normalize";
 import { rankPeople } from "./rank";
 import { buildSankey } from "./sankey";
-import { Graph, type RawBundle, type Stats } from "./schema";
+import { Graph, type Meta, type RawBundle, type Stats } from "./schema";
 import { bucketTimeline } from "./timeline";
 
 /** Pure core of MW.graph.build: raw S2 bundle → Graph. Same code for fixtures, live and seeds. */
-export function buildGraph(raw: RawBundle, arxivId: string, opts: { source: "fixture" | "live" | "seed"; s2Calls: number }): Graph {
+export function buildGraph(raw: RawBundle, arxivId: string, opts: { source: Meta["source"]; s2Calls: number }): Graph {
   const head = headOf(raw, arxivId);
   const edgeMap = raw.refEdges ? new Map(raw.refEdges.map((e) => [e.id, new Set(e.refs)])) : null;
   const { nodes, branches, edges, crossCitations, mode } = assignBranches(toNodes(raw.references), edgeMap);
