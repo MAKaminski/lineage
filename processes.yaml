@@ -1,5 +1,5 @@
 # Every process ID in docs/SPEC.md appears here exactly once (plus MW.og.render, added by the v2 front-end).
-# status: mvp = built now · deferred = extension rung, not built. Updated 2026-12-01.
+# status: mvp = built now · deferred = extension rung, not built. Updated 2026-12-02.
 processes:
   - id: FE.url.parse
     layer: front-end
@@ -50,7 +50,7 @@ processes:
     status: mvp
     trigger: GET /api/graph/[id] cache miss
     input: arxivId, depth=1
-    processing: "rule: BE.bundle.store get (hit → rules only, 0 S2 calls); miss → MW.s2.fetch ×2 (references; paper/batch for HEAD + ref→ref edges), then branch.assign, people.rank, timeline.bucket, sankey.build"
+    processing: "rule: BE.bundle.store get (hit → rules only, 0 S2 calls); miss → MW.s2.fetch ×2 (references; paper/batch for HEAD + ref→ref edges); 0 references → MW.oa.fetch (E3); then branch.assign, people.rank, timeline.bucket, sankey.build"
     output: Graph + Cache-Control
     fails_as: "404 not in S2 · 429 → 503 + Retry-After (no-store) · timeout → 504"
     accept: contract test on 5 fixtures; zod valid
@@ -67,6 +67,17 @@ processes:
     accept: mocked 429 → retry → success; 429×3 → throws busy
     budget: "8 s timeout per call, $0"
     code: src/lib/s2.ts
+  - id: MW.oa.fetch
+    layer: middleware
+    status: mvp
+    trigger: called by MW.graph.build when MW.s2.fetch returns 0 references
+    input: "arxivId: string (normalized)"
+    processing: "rule: GET OpenAlex /works/doi:10.48550/arXiv.{id}; GET /works?filter=openalex_id:… in pages of 50; map to RawBundle references (untyped, 1 point) + ref→ref edges; flip 'Last, First' names"
+    output: "RawReference[] + refEdges, refSource=openalex; or null when OpenAlex has none"
+    fails_as: "404/5xx/timeout → OpenAlexError; caller keeps the empty S2 graph (200, cached 1 h, not stored), logs oa_error"
+    accept: "unit: paging 60 → 3 calls, order kept, unresolved dropped; arXiv id from DOI or landing page; route: fallback saved, next view stored with refSource kept; OpenAlex down → 200 empty"
+    budget: "8 s timeout per call; 3 calls / 721 ms for 60 refs (live 2026-12-02), $0"
+    code: src/lib/openalex.ts
   - id: MW.branch.assign
     layer: middleware
     status: mvp

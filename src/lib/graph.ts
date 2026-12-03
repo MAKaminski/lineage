@@ -34,10 +34,13 @@ export function buildGraph(raw: RawBundle, arxivId: string, opts: { source: Meta
 
   const warnings: string[] = [];
   const gap = head.referenceCount !== null ? head.referenceCount - nodes.length : null;
-  if (gap) warnings.push(`Semantic Scholar lists ${head.referenceCount} references but returned ${nodes.length} (Δ ${gap}).`);
+  const refSource = raw.refSource ?? "s2";
+  const provider = refSource === "openalex" ? "OpenAlex" : "Semantic Scholar";
+  if (refSource === "openalex") warnings.push("Semantic Scholar has no references for this paper; they come from OpenAlex, which records no citing sentences or citation types.");
+  if (gap) warnings.push(`${provider} lists ${head.referenceCount} references but returned ${nodes.length} (Δ ${gap}).`);
   if (stats.resolved < stats.refs) warnings.push(`${stats.resolved} of ${stats.refs} references resolved.`);
   if (mode === "lanes") warnings.push("Branches unavailable (upstream busy); showing lanes by citation type.");
-  if (nodes.length && nodes.every((n) => n.primary === "untyped")) warnings.push("Semantic Scholar has not labeled this paper's citations yet; all references are untyped.");
+  if (refSource === "s2" && nodes.length && nodes.every((n) => n.primary === "untyped")) warnings.push("Semantic Scholar has not labeled this paper's citations yet; all references are untyped.");
 
   return Graph.parse({
     head,
@@ -49,6 +52,6 @@ export function buildGraph(raw: RawBundle, arxivId: string, opts: { source: Meta
     timeline: bucketTimeline(nodes),
     sankey: buildSankey(nodes),
     stats,
-    meta: { schemaVersion: 1, depth: 1, source: opts.source, branchMode: mode, s2Calls: opts.s2Calls, referenceCountGap: gap, warnings },
+    meta: { schemaVersion: 1, depth: 1, source: opts.source, branchMode: mode, s2Calls: opts.s2Calls, referenceCountGap: gap, warnings, ...(refSource === "openalex" ? { refSource } : {}) },
   });
 }

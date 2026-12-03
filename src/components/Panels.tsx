@@ -1,7 +1,7 @@
 "use client";
 
 import type { Branch, Graph, Node } from "@/lib/schema";
-import { arxivLink, branchColor, s2Link, typeColor } from "@/lib/site";
+import { arxivLink, branchColor, isOpenAlexId, paperLink, typeColor } from "@/lib/site";
 
 export const pct = (x: number) => (x * 100).toFixed(1) + "%";
 export const hashOf = (n: Node) => n.arxivId ?? (n.resolved ? `s2:${n.id.slice(0, 7)}` : "detached");
@@ -80,11 +80,11 @@ export function ShowPanel({ g, n, onCheckout }: { g: Graph; n: Node | undefined;
       <div className="mu">Date:   <span style={{ color: "var(--tx)" }}>{n.year ?? "—"}</span> · <span style={{ color: typeColor(n.primary) }}>{n.primary}</span>{n.influential ? " · influential ★" : ""} · +{n.points} pts</div>
       <h3>{n.title}</h3>
       <div style={{ color: "var(--hunk)" }}>@@ cited by {headShort} @@</div>
-      {n.contexts.length ? n.contexts.map((c, i) => <div className="hunk" key={i}>+ {c}</div>) : <div className="hunk mu">+ (no citing sentence recorded by Semantic Scholar)</div>}
+      {n.contexts.length ? n.contexts.map((c, i) => <div className="hunk" key={i}>+ {c}</div>) : <div className="hunk mu">+ (no citing sentence recorded by {isOpenAlexId(n.id) ? "OpenAlex" : "Semantic Scholar"})</div>}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
-        <button className="btn btn-ac" disabled={!n.arxivId} title={n.arxivId ? "Re-root on this paper" : "Not on arXiv — open on Semantic Scholar instead"} onClick={() => n.arxivId && onCheckout(n.arxivId)}>checkout ↵</button>
+        <button className="btn btn-ac" disabled={!n.arxivId} title={n.arxivId ? "Re-root on this paper" : `Not on arXiv — open on ${isOpenAlexId(n.id) ? "OpenAlex" : "Semantic Scholar"} instead`} onClick={() => n.arxivId && onCheckout(n.arxivId)}>checkout ↵</button>
         {n.arxivId && <a className="btn" href={arxivLink(n.arxivId)} target="_blank" rel="noreferrer">arXiv ↗</a>}
-        <a className="btn" href={s2Link(n.resolved ? n.id : null)} target="_blank" rel="noreferrer">S2 ↗</a>
+        <a className="btn" href={paperLink(n.resolved ? n.id : null)} target="_blank" rel="noreferrer">{isOpenAlexId(n.id) ? "OpenAlex" : "S2"} ↗</a>
       </div>
     </div>
   );

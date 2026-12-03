@@ -16,7 +16,7 @@ Live: https://lineage-graph.vercel.app
 
 ## How it works
 
-- Two [Semantic Scholar](https://www.semanticscholar.org/?utm_source=api) calls per new paper: its references (citing sentences, citation type, influential flag), then which references cite each other.
+- Two [Semantic Scholar](https://www.semanticscholar.org/?utm_source=api) calls per new paper: its references (citing sentences, citation type, influential flag), then which references cite each other. If Semantic Scholar has the paper but no references, they come from [OpenAlex](https://openalex.org) instead (no citing sentences or citation types, so every reference is untyped).
 - Branches: each reference's parent is the most recent earlier reference it cites (influential first). Points = 1 + 2·influential + 1·methodology; stake = branch points ÷ total; HHI = Σ stake².
 - The first view of a paper scrapes Semantic Scholar once and saves the result to long storage (a private Vercel Blob object per paper). Every later view is built from storage with 0 upstream calls, and the Vercel CDN caches the graph for a day. Papers with no parsed references yet are not saved, so they are re-checked hourly. The five seed graphs (`public/seeds/`) are static.
 - One service (Vercel Hobby), no database, $0/day at expected traffic.
@@ -31,7 +31,7 @@ Live: https://lineage-graph.vercel.app
 | `pnpm seeds:build [--live]` | Rebuild seed graphs from `fixtures/min` (or live from Semantic Scholar) |
 | `pnpm lineage <noun> <verb>` | CLI, e.g. `pnpm lineage paper map 2605.15156`, `paper blame`, `paper stakes`, `paper checkout`, `seeds list`; all take `--json` |
 
-Optional env: `BLOB_READ_WRITE_TOKEN` (long storage; set by connecting a Blob store, off when absent), `S2_API_KEY` (Semantic Scholar key; without it the public shared pool is used with retry/backoff). `LINEAGE_API` points the CLI at another deployment.
+Optional env: `OPENALEX_API_KEY` (free at openalex.org/settings/api-key; needed on Vercel for the OpenAlex fallback, whose keyless daily budget is shared across Vercel), `BLOB_READ_WRITE_TOKEN` (long storage; set by connecting a Blob store, off when absent), `S2_API_KEY` (Semantic Scholar key; without it the public shared pool is used with retry/backoff). `LINEAGE_API` points the CLI at another deployment.
 
 ## Layout
 
@@ -39,4 +39,4 @@ Optional env: `BLOB_READ_WRITE_TOKEN` (long storage; set by connecting a Blob st
 
 ---
 
-Data from [Semantic Scholar](https://www.semanticscholar.org/?utm_source=api). Not affiliated with arXiv or Semantic Scholar.
+Data from [Semantic Scholar](https://www.semanticscholar.org/?utm_source=api) and [OpenAlex](https://openalex.org). Not affiliated with arXiv, Semantic Scholar or OpenAlex.

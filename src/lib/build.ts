@@ -1,5 +1,6 @@
 import { buildGraph } from "./graph";
 import { RawBundle, type Graph, type RawReference } from "./schema";
+import { fetchOpenAlexReferences, OpenAlexError } from "./openalex";
 import { s2Client, S2Error, type RetryPolicy, REQUEST_POLICY } from "./s2";
 
 /**
@@ -8,7 +9,13 @@ import { s2Client, S2Error, type RetryPolicy, REQUEST_POLICY } from "./s2";
  *   2. POST /paper/batch [ARXIV:{id}, ...refIds] (HEAD metadata + ref→ref edges)
  * If call 2 is throttled: HEAD via a single GET and lanes mode (no branches).
  */
-export interface BuildResult { graph: Graph; raw: RawBundle; s2: { calls: number; ms: number; retries: number; trace: string[] }; }
+export interface BuildResult {
+  graph: Graph;
+  raw: RawBundle;
+  s2: { calls: number; ms: number; retries: number; trace: string[] };
+  /** OpenAlex fallback (E3); null when S2 supplied the references. */
+  oa: { calls: number; ms: number; trace: string[]; error: string | null } | null;
+}
 
 export async function fetchBundle(arxivId: string, policy: RetryPolicy = REQUEST_POLICY, fetchImpl: typeof fetch = fetch) {
   const s2 = s2Client(policy, fetchImpl);
@@ -31,20 +38,36 @@ export async function fetchBundle(arxivId: string, policy: RetryPolicy = REQUEST
   }
   if (!paper) throw new S2Error("not_found", "Semantic Scholar has not indexed this paper.");
 
+  // E3 (ADR 0003): S2 indexed the paper but has no references → take them from OpenAlex.
+  // An OpenAlex failure keeps the empty S2 result (served, cached 1 h, not stored); it never fails the request.
+  let fallback: { references: RawReference[]; refEdges: RawBundle["refEdges"]; listed: number } | null = null;
+  let oa: BuildResult["oa"] = null;
+  if (references.length === 0) {
+    try {
+      const r = await fetchOpenAlexReferences(arxivId, fetchImpl);
+      oa = { calls: r.stats.calls, ms: r.stats.ms, trace: r.stats.trace, error: null };
+      if (r.refs) fallback = { ...r.refs, listed: r.listed };
+    } catch (e) {
+      const s = e instanceof OpenAlexError ? e.stats : undefined;
+      oa = { calls: s?.calls ?? 0, ms: s?.ms ?? 0, trace: s?.trace ?? [], error: e instanceof OpenAlexError ? `${e.kind}: ${e.message}` : `upstream: ${String(e)}` };
+    }
+  }
+
   const raw = RawBundle.parse({
     paper: {
       paperId: paper.paperId,
       externalIds: paper.externalIds ?? { ArXiv: arxivId },
       title: paper.title,
       year: paper.year ?? null,
-      referenceCount: paper.referenceCount ?? null,
+      referenceCount: fallback ? fallback.listed : (paper.referenceCount ?? null),
       publicationDate: paper.publicationDate ?? null,
       authors: paper.authors ?? [],
     },
-    references,
-    refEdges,
+    references: fallback ? fallback.references : references,
+    refEdges: fallback ? fallback.refEdges : refEdges,
+    ...(fallback ? { refSource: "openalex" } : {}),
   });
-  return { raw, s2: s2.stats };
+  return { raw, s2: s2.stats, oa };
 }
 
 /** MW.graph.build from long storage: 0 S2 calls. */
@@ -53,6 +76,6 @@ export function buildStored(raw: RawBundle, arxivId: string): Graph {
 }
 
 export async function buildLive(arxivId: string, policy?: RetryPolicy, fetchImpl?: typeof fetch): Promise<BuildResult> {
-  const { raw, s2 } = await fetchBundle(arxivId, policy, fetchImpl);
-  return { raw, s2, graph: buildGraph(raw, arxivId, { source: "live", s2Calls: s2.calls }) };
+  const { raw, s2, oa } = await fetchBundle(arxivId, policy, fetchImpl);
+  return { raw, s2, oa, graph: buildGraph(raw, arxivId, { source: "live", s2Calls: s2.calls }) };
 }

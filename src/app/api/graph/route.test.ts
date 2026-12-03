@@ -129,6 +129,31 @@ describe("GET /api/graph/[id] with long storage", () => {
     expect(store.data.size).toBe(0);
   });
 
+  it("S2 0 refs + OpenAlex refs → served, saved with refSource=openalex, next view from storage keeps the stamp", async () => {
+    const store = memoryStore();
+    setStore(store);
+    const oaW = (n: number, refs: number[]) => ({ id: `https://openalex.org/W${n}`, ids: {}, title: `Ref ${n}`, publication_year: 2020 + n, authorships: [], referenced_works: refs.map((r) => `https://openalex.org/W${r}`) });
+    vi.stubGlobal("fetch", vi.fn(async (url: string | URL | Request) => {
+      const u = String(url);
+      if (u.includes("/references")) return json({ data: [] });
+      if (u.includes("/paper/batch")) return json([{ ...BUNDLE.paper, referenceCount: 0 }]);
+      if (u.includes("/works/doi:")) return json({ id: "https://openalex.org/W0", referenced_works: ["https://openalex.org/W1", "https://openalex.org/W2"], referenced_works_count: 2 });
+      return json({ results: [oaW(1, []), oaW(2, [1])] });
+    }));
+    const r = await call("2601.00001");
+    expect(r.status).toBe(200);
+    expect(r.headers.get("cache-control")).toBe(CACHE_OK);
+    const first = Graph.parse(await r.json());
+    expect(first.meta.refSource).toBe("openalex");
+    expect(first.stats.refs).toBe(2);
+    expect(store.data.get("2601.00001")?.refSource).toBe("openalex");
+    vi.stubGlobal("fetch", vi.fn(() => { throw new Error("no upstream on a stored paper"); }));
+    const second = Graph.parse(await (await call("2601.00001")).json());
+    expect(second.meta.source).toBe("stored");
+    expect(second.meta.refSource).toBe("openalex");
+    expect(second.nodes).toEqual(first.nodes);
+  });
+
   it("storage down → still scrapes and returns 200", async () => {
     const broken: BundleStore = { name: "blob", get: async () => { throw new Error("blob 500"); }, put: async () => { throw new Error("blob 500"); } };
     setStore(broken);

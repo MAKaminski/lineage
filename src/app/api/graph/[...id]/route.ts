@@ -47,7 +47,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   }
 
   try {
-    const { graph, raw, s2 } = await buildLive(p.id);
+    const { graph, raw, s2, oa } = await buildLive(p.id);
     // First scrape of this paper: save it. Not kept, so the next view re-scrapes:
     //  - lanes mode (ref edges missing: batch call throttled)
     //  - zero references (S2 indexed the paper but hasn't parsed its bibliography yet, e.g. 2609.00006 on 2026-12-01)
@@ -56,7 +56,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     if (graph.meta.branchMode === "branches" && !empty) {
       saved = await store.put(p.id, raw).then(() => store.name !== "off", (e: unknown) => { log({ store_error: "put", detail: String(e) }); return false; });
     }
-    log({ status: 200, source: "live", store: store.name, store_ms: storeMs, saved, s2_calls: s2.calls, s2_retries: s2.retries, s2_ms: Math.round(s2.ms), s2_trace: s2.trace.join(" "), nodes: graph.nodes.length, edges: graph.edges.length, branch_mode: graph.meta.branchMode });
+    log({ status: 200, source: "live", store: store.name, store_ms: storeMs, saved, s2_calls: s2.calls, s2_retries: s2.retries, s2_ms: Math.round(s2.ms), s2_trace: s2.trace.join(" "), ...(oa ? { ref_source: raw.refSource ?? "s2", oa_calls: oa.calls, oa_ms: Math.round(oa.ms), oa_trace: oa.trace.join(" "), oa_error: oa.error } : {}), nodes: graph.nodes.length, edges: graph.edges.length, branch_mode: graph.meta.branchMode });
     return Response.json(graph, { headers: { "cache-control": graph.meta.branchMode === "lanes" ? CACHE_LANES : empty ? CACHE_EMPTY : CACHE_OK } });
   } catch (e) {
     if (e instanceof S2Error) {

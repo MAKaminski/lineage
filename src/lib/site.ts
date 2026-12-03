@@ -4,10 +4,15 @@ export const SITE = {
   repo: "https://github.com/MAKaminski/lineage",
 };
 
-export const s2Link = (paperId?: string | null) =>
-  paperId && !paperId.startsWith("unresolved:")
-    ? `https://www.semanticscholar.org/paper/${paperId}?utm_source=api`
-    : "https://www.semanticscholar.org/?utm_source=api";
+/** OpenAlex work ids ("W123…") come from the E3 fallback (ADR 0003); everything else is a Semantic Scholar id. */
+export const isOpenAlexId = (id?: string | null) => !!id && /^W\d+$/.test(id);
+
+export const paperLink = (paperId?: string | null) =>
+  isOpenAlexId(paperId)
+    ? `https://openalex.org/works/${paperId}`
+    : paperId && !paperId.startsWith("unresolved:")
+      ? `https://www.semanticscholar.org/paper/${paperId}?utm_source=api`
+      : "https://www.semanticscholar.org/?utm_source=api";
 
 export const arxivLink = (id: string) => `https://arxiv.org/abs/${id}`;
 

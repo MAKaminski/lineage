@@ -92,6 +92,10 @@ export const Stats = z.object({
 });
 export type Stats = z.infer<typeof Stats>;
 
+/** Reference list provider: Semantic Scholar, or OpenAlex when S2 has none (ADR 0003, E3). */
+export const RefSource = z.enum(["s2", "openalex"]);
+export type RefSource = z.infer<typeof RefSource>;
+
 export const Meta = z.object({
   schemaVersion: z.literal(1),
   depth: z.literal(1),
@@ -100,6 +104,7 @@ export const Meta = z.object({
   s2Calls: z.number().int(),
   referenceCountGap: z.number().int().nullable(),
   warnings: z.array(z.string()),
+  refSource: RefSource.optional(),
 });
 export type Meta = z.infer<typeof Meta>;
 
@@ -156,5 +161,7 @@ export const RawBundle = z.object({
   references: z.array(RawReference),
   /** ref → refs it cites (s2 paperIds). null = batch call failed → lanes mode. */
   refEdges: z.array(z.object({ id: z.string(), refs: z.array(z.string()) })).nullable(),
+  /** Where the references came from. Absent = Semantic Scholar (all bundles before ADR 0003). */
+  refSource: RefSource.optional(),
 });
 export type RawBundle = z.infer<typeof RawBundle>;
