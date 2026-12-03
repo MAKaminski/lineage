@@ -2,7 +2,7 @@
 
 `git log --graph` for research papers. One serverless route builds a graph from Semantic Scholar, keeps the scrape in long storage (private Vercel Blob), the Vercel CDN caches the graph for a day, and three views render the same JSON. No database, no LLM on the request path, one service (Vercel) plus one free upstream API (Semantic Scholar), with OpenAlex as a fallback when Semantic Scholar has no references for a paper.
 
-Decisions: [`.claude/decisions/0001-lineage-mvp-build.md`](.claude/decisions/0001-lineage-mvp-build.md), [`0002-long-storage.md`](.claude/decisions/0002-long-storage.md), [`0003-openalex-fallback.md`](.claude/decisions/0003-openalex-fallback.md), [`0004-author-timeline.md`](.claude/decisions/0004-author-timeline.md). Process map: [`processes.yaml`](processes.yaml). Registry: [`src/commands.ts`](src/commands.ts). Tables marked *generated* come from `pnpm arch`; `pnpm arch --check` fails on drift.
+Decisions: [`.claude/decisions/0001-lineage-mvp-build.md`](.claude/decisions/0001-lineage-mvp-build.md), [`0002-long-storage.md`](.claude/decisions/0002-long-storage.md), [`0003-openalex-fallback.md`](.claude/decisions/0003-openalex-fallback.md), [`0004-author-timeline.md`](.claude/decisions/0004-author-timeline.md), [`0005-no-rate-limit-rule.md`](.claude/decisions/0005-no-rate-limit-rule.md). Process map: [`processes.yaml`](processes.yaml). Registry: [`src/commands.ts`](src/commands.ts). Tables marked *generated* come from `pnpm arch`; `pnpm arch --check` fails on drift.
 
 ## 1. Interface contract
 
@@ -119,7 +119,7 @@ flowchart LR
         api["/api/graph/[id] [Node fn, Fluid, 25 s cap]"]
         og["/api/og/[id] [Node fn, next/og]"]
         aapi["/api/author/search + /api/author/[id] [Node fn, 1 d CDN]"]
-        fw["Vercel Firewall rate rule 30/min/IP (pending)"]
+        fw["Vercel platform DDoS mitigation [automatic, free; no rate-limit rule, ADR 0005]"]
     end
     subgraph AI["Middleware — AI"]
         rules["Tier 0 rules: branch.assign, people.rank, timeline, sankey [<10 ms, $0]"]
