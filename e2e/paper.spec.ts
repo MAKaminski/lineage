@@ -140,7 +140,7 @@ test.describe("routes", () => {
     await page.goto("/");
     await expect(page.locator(".seedrow")).toHaveCount(5);
     await expect(page.getByText("lineage-graph.vercel.app").first()).toBeVisible();
-    await page.getByLabel("arXiv URL or id").first().fill("26O5.15156");
+    await page.getByLabel("arXiv URL, id or author name").first().fill("26O5.15156");
     await page.keyboard.press("Enter");
     await expect(page.locator("#cmd-err")).toContainText("not an arXiv id");
     expect(errors).toEqual([]);

@@ -2,7 +2,7 @@
 
 `git log --graph` for research papers. One serverless route builds a graph from Semantic Scholar, keeps the scrape in long storage (private Vercel Blob), the Vercel CDN caches the graph for a day, and three views render the same JSON. No database, no LLM on the request path, one service (Vercel) plus one free upstream API (Semantic Scholar), with OpenAlex as a fallback when Semantic Scholar has no references for a paper.
 
-Decisions: [`.claude/decisions/0001-lineage-mvp-build.md`](.claude/decisions/0001-lineage-mvp-build.md), [`0002-long-storage.md`](.claude/decisions/0002-long-storage.md), [`0003-openalex-fallback.md`](.claude/decisions/0003-openalex-fallback.md). Process map: [`processes.yaml`](processes.yaml). Registry: [`src/commands.ts`](src/commands.ts). Tables marked *generated* come from `pnpm arch`; `pnpm arch --check` fails on drift.
+Decisions: [`.claude/decisions/0001-lineage-mvp-build.md`](.claude/decisions/0001-lineage-mvp-build.md), [`0002-long-storage.md`](.claude/decisions/0002-long-storage.md), [`0003-openalex-fallback.md`](.claude/decisions/0003-openalex-fallback.md), [`0004-author-timeline.md`](.claude/decisions/0004-author-timeline.md). Process map: [`processes.yaml`](processes.yaml). Registry: [`src/commands.ts`](src/commands.ts). Tables marked *generated* come from `pnpm arch`; `pnpm arch --check` fails on drift.
 
 ## 1. Interface contract
 
@@ -25,6 +25,10 @@ Decisions: [`.claude/decisions/0001-lineage-mvp-build.md`](.claude/decisions/000
 | `/abs/[id]?tab=stakes` | Paper view: `stakes` | Tab, key `3` | None | same payload |
 | `/pdf/[id]` | 308 → `/abs/[id]` | URL swap on a PDF link | None | — |
 | `/about` | Method, limits, CLI table | Footer, ⌘K | None | static |
+| `/author?q=[name]` | Author search: candidate picker (one match → timeline) | Name typed in the command bar or ⌘K | None | `GET /api/author/search?q=` |
+| `/author/[id]` | Author timeline: year strip + works by year; arXiv works link to `/abs/[id]` | Candidate picker, CLI | None | `GET /api/author/[id]` |
+| `/api/author/search` | JSON `AuthorCandidate[]` | UI, CLI | None | OpenAlex (1 call) |
+| `/api/author/[id]` | JSON `AuthorTimeline` | UI, CLI | None | OpenAlex (2+ calls) |
 | `/api/graph/[id]` | JSON `Graph` | UI, CLI | None | Blob long storage; on first view Semantic Scholar (2 calls), then saved |
 | `/api/og/[id]` | 1200×630 PNG share card | OG tags, ⌘K | None | `/api/graph/[id]` via CDN |
 
@@ -38,6 +42,8 @@ States per paper view: **loading** (clone log), **ready**, **partial** (banner: 
 | `lineage paper blame` | `<arxivId>` `--top` `--json` | Rank the people this paper's lineage traces back to | Person[] | 0 ok · 1 bad input · 2 upstream | `GET /api/graph/[id]` |
 | `lineage paper stakes` | `<arxivId>` `--json` | Share of influence by idea branch, with HHI | Branch[] | 0 ok · 1 bad input · 2 upstream | `GET /api/graph/[id]` |
 | `lineage paper checkout` | `<arxivId>` `--print` | Open a paper's lineage; in the UI, re-root on the selected commit | { url: string } | 0 ok · 1 bad input · 2 upstream | `GET /api/graph/[id]` |
+| `lineage author search` | `<name>` `--json` | Find people by name (names are ambiguous; pick by institution or ORCID) | AuthorCandidate[] | 0 ok · 1 bad input · 2 upstream | `GET /api/author/search?q=` |
+| `lineage author timeline` | `<authorId>` `--arxiv` `--json` | Every work of one author by year; arXiv papers link to their lineage | AuthorTimeline | 0 ok · 1 bad input · 2 upstream | `GET /api/author/[id]` |
 | `lineage seeds list` | `--json` | List the five pre-built demo graphs | Seed[] | 0 ok · 1 bad input · 2 upstream | `GET /seeds/index.json` |
 <!-- /gen:cli -->
 
@@ -49,6 +55,7 @@ States per paper view: **loading** (clone log), **ready**, **partial** (banner: 
 | blame — who the lineage traces back to | /abs/[id]?tab=blame | `2` | `GET /api/graph/[id]` | clone-log skeleton | MW.people.rank, FE.paper.render |
 | stakes — cap table of ideas | /abs/[id]?tab=stakes | `3` | `GET /api/graph/[id]` | clone-log skeleton | MW.branch.assign, FE.paper.render |
 | Checkout (re-root on a paper) | /abs/[id] | `Enter` | `GET /api/graph/[id]` | clone-log skeleton | FE.url.parse, MW.graph.build, FE.paper.render |
+| Find an author | /author?q=[name] | ⌘K | `GET /api/author/search?q=` | new tab / toast | FE.url.parse, MW.author.search |
 | Seeds: the memory lineage | / | ⌘K | `GET /seeds/index.json` | new tab / toast | BE.seed.build |
 | Replay history | /abs/[id] | `r` | `none` | instant (in payload) | FE.paper.render |
 | Next commit | /abs/[id] | `j` | `none` | instant (in payload) | FE.paper.render |
@@ -73,6 +80,9 @@ flowchart TD
     bm(["Bookmarklet on arxiv.org"]) --> abs
     pdf["/pdf/[id]"] -->|308 redirect| abs
     landing -->|Enter on pasted URL| abs["/abs/[id] log --graph"]
+    landing -->|Enter on a name| asearch["/author?q= candidates"]
+    asearch -->|one match or click| author["/author/[id] timeline"]
+    author -->|click lineage on an arXiv work| abs
     landing -->|click seed row| abs
     abs -->|key 2 or click blame| blame["/abs/[id]?tab=blame"]
     abs -->|key 3 or click stakes| stakes["/abs/[id]?tab=stakes"]
@@ -85,6 +95,9 @@ flowchart TD
     abs -->|footer| about["/about"]
     cli(["lineage"]) --> paper["paper"]
     cli --> seedsn["seeds"]
+    cli --> authorn["author"]
+    authorn --> asrch["search"]
+    authorn --> atl["timeline"]
     paper --> map["map"]
     paper --> blamec["blame"]
     paper --> stakesc["stakes"]
@@ -105,6 +118,7 @@ flowchart LR
     subgraph MW["Middleware"]
         api["/api/graph/[id] [Node fn, Fluid, 25 s cap]"]
         og["/api/og/[id] [Node fn, next/og]"]
+        aapi["/api/author/search + /api/author/[id] [Node fn, 1 d CDN]"]
         fw["Vercel Firewall rate rule 30/min/IP (pending)"]
     end
     subgraph AI["Middleware — AI"]
@@ -122,7 +136,7 @@ flowchart LR
         gh["GitHub Actions CI"]
     end
     s2[("Semantic Scholar Graph API [keyless shared pool → 1 req/s key]")]
-    oax[("OpenAlex API [keyless, fallback only: S2 has 0 refs]")]
+    oax[("OpenAlex API [keyed: reference fallback when S2 has 0 refs + author timelines]")]
     reg --> ui
     reg --> pal
     reg --> cli
@@ -133,6 +147,9 @@ flowchart LR
     api -->|BE.bundle.store get / put| blob
     api -->|miss only| s2
     api -->|MW.oa.fetch, S2 returned 0 refs| oax
+    ui --> aapi
+    cli --> aapi
+    aapi -->|MW.author.search / MW.author.timeline| oax
     api --> rules
     api --> seeds
     ui --> seeds
@@ -152,6 +169,7 @@ flowchart LR
 | Graph build | `/api/graph`, `build.ts`, `s2.ts`, `openalex.ts`, `store.ts`, `graph.ts` + rule steps | Blob `bundles/v1/{id}.json` (RawBundle); CDN-cached `Graph` | none |
 | Seeds | `scripts/seeds-build.ts`, `fixtures-min.ts` | `public/seeds/*`, `fixtures/min/*` | none |
 | Share card | `/api/og` | CDN-cached PNG | none |
+| Author timeline (ADR 0004) | `/author`, `/author/[id]`, `AuthorView`, `AuthorLoader`, `authors.ts`, `/api/author/*` | none (CDN-cached `AuthorTimeline`, 1 d) | none: Tier 0 rules |
 | CLI + palette | `bin/lineage.ts`, `Palette`, `Providers` | none | none |
 
 **Pattern table (minimal and repetitive).** One data shape (`Graph`, zod) serves UI, CLI, OG and seeds. One fetch path (`/api/graph` through the CDN). One registry for every verb. One rendering pattern (SVG + CSS variables). Error responses share one `ApiError` shape and one cache policy table (D11).
@@ -326,11 +344,14 @@ stateDiagram-v2
 |---|---|---|---|---|---|---|
 | FE.url.parse | front-end | mvp | paste-box submit, command bar, or /abs/[id] load | normalized arxivId → navigate to /abs/[id] | < 1 ms, $0 | `src/lib/parse.ts` |
 | FE.paper.render | front-end | mvp | Graph payload received | SVG views; UI state loading → ready \| partial \| empty \| error | INP ≤ 200 ms, LCP ≤ 2.5 s, $0 | `src/components/PaperView.tsx` |
+| FE.author.render | front-end | mvp | AuthorTimeline payload received | /author/[id] view; states loading → ready \| error (retry); /author?q= candidate picker | INP ≤ 200 ms, $0 | `src/components/AuthorView.tsx` |
 | BE.seed.build | back-end | mvp | pnpm seeds:build (manual, local) | public/seeds/{id}.json + index.json; draft → built → verified → published | ≤ 60 s total, $0 | `scripts/seeds-build.ts` |
 | BE.bundle.store | back-end | mvp | called by MW.graph.build (get before any S2 call; put after a first scrape) | RawBundle \| null; state: absent → stored (kept forever, overwritten on re-scrape) | get TBD — measure with log store_ms (est. ≤ 100 ms); 27 KB gzip per paper (1706.03762), $0 at expected volume | `src/lib/store.ts` |
 | MW.graph.build | middleware | mvp | GET /api/graph/[id] cache miss | Graph + Cache-Control | p95 3,500 ms cold (keyed), ≤ 25 s hard cap, $0 | `src/lib/build.ts` |
 | MW.s2.fetch | middleware | mvp | called by MW.graph.build | JSON | 8 s timeout per call, $0 | `src/lib/s2.ts` |
 | MW.oa.fetch | middleware | mvp | called by MW.graph.build when MW.s2.fetch returns 0 references | RawReference[] + refEdges, refSource=openalex; or null when OpenAlex has none | 8 s timeout per call; 3 calls / 721 ms for 60 refs (live 2026-12-02), $0 | `src/lib/openalex.ts` |
+| MW.author.search | middleware | mvp | GET /api/author/search?q= (command bar or ⌘K with a name; lineage author search) | AuthorCandidate[] (one match → UI goes straight to the timeline) | 1 call, ≤ 1,000 ms, $0 (keyed OpenAlex) | `src/lib/authors.ts` |
+| MW.author.timeline | middleware | mvp | GET /api/author/[id] (/author/[id]; lineage author timeline) | AuthorTimeline (newest first; totals tie: Σ years.count = stats.works) | 2 calls, 279 ms live for 11 works (local, 2026-12-03), $0 | `src/lib/authors.ts` |
 | MW.branch.assign | middleware | mvp | called by MW.graph.build | branch, parent, lane per node; Branch[] with stakes | < 10 ms, $0 | `src/lib/branch.ts` |
 | MW.people.rank | middleware | mvp | called by MW.graph.build | Person[] with score, stake and math string | < 5 ms, $0 | `src/lib/rank.ts` |
 | MW.timeline.bucket | middleware | mvp | called by MW.graph.build | TimelineBucket[] | < 5 ms, $0 | `src/lib/timeline.ts` |

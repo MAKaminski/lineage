@@ -165,3 +165,45 @@ export const RawBundle = z.object({
   refSource: RefSource.optional(),
 });
 export type RawBundle = z.infer<typeof RawBundle>;
+
+/* ---------- Author timeline (ADR 0004): one person's works, from OpenAlex ---------- */
+
+export const WorkType = z.enum(["article", "preprint", "conference", "thesis", "book", "other"]);
+export type WorkType = z.infer<typeof WorkType>;
+
+/** One candidate for a typed name. Names are ambiguous, so search returns a short list. */
+export const AuthorCandidate = z.object({
+  id: z.string(), // OpenAlex author id, "A123…"
+  name: z.string(),
+  works: z.number().int(),
+  citedBy: z.number().int(),
+  orcid: z.string().nullable(),
+  institution: z.string().nullable(),
+});
+export type AuthorCandidate = z.infer<typeof AuthorCandidate>;
+
+export const AuthorWork = z.object({
+  id: z.string(), // OpenAlex work id, "W123…"
+  title: z.string(),
+  year: z.number().int().nullable(),
+  date: z.string().nullable(),
+  type: WorkType,
+  venue: z.string().nullable(),
+  arxivId: z.string().nullable(), // links to /abs/[id] (the lineage graph)
+  doi: z.string().nullable(),
+  url: z.string().nullable(), // best landing page when there is no arXiv id
+  citedBy: z.number().int(),
+  authorCount: z.number().int(),
+  position: z.number().int().nullable(), // 1-based author position of this person, null if not listed
+  coauthors: z.array(z.string()), // up to 3, this person excluded
+});
+export type AuthorWork = z.infer<typeof AuthorWork>;
+
+export const AuthorTimeline = z.object({
+  author: AuthorCandidate,
+  works: z.array(AuthorWork), // newest first
+  years: z.array(z.object({ year: z.number().int(), count: z.number().int(), byType: z.record(WorkType, z.number().int()) })),
+  stats: z.object({ works: z.number().int(), onArxiv: z.number().int(), citedBy: z.number().int(), firstYear: z.number().int().nullable(), lastYear: z.number().int().nullable(), coauthors: z.number().int() }),
+  meta: z.object({ schemaVersion: z.literal(1), source: z.literal("openalex"), truncated: z.boolean(), calls: z.number().int() }),
+});
+export type AuthorTimeline = z.infer<typeof AuthorTimeline>;

@@ -15,7 +15,7 @@ export interface CommandFlag {
 
 export interface Command {
   id: string;
-  noun: "paper" | "seeds" | "view" | "app";
+  noun: "paper" | "author" | "seeds" | "view" | "app";
   verb: string;
   title: string;
   help: string;
@@ -72,6 +72,24 @@ export const commands: Command[] = [
     flags: [{ name: "print", type: "boolean", help: "Print the URL instead of opening a browser" }],
     route: "/abs/[id]", endpoint: "GET /api/graph/[id]",
     processes: ["FE.url.parse", "MW.graph.build", "FE.paper.render"], returns: "{ url: string }",
+  },
+  // ---- author (ADR 0004): a person's works on a timeline ----
+  {
+    id: "author.search", noun: "author", verb: "search", title: "Find an author",
+    help: "Find people by name (names are ambiguous; pick by institution or ORCID)",
+    surfaces: ["cli", "palette"],
+    arg: { name: "name", help: "Author name as it appears on papers" }, flags: [json],
+    route: "/author?q=[name]", endpoint: "GET /api/author/search?q=",
+    processes: ["FE.url.parse", "MW.author.search"], returns: "AuthorCandidate[]",
+  },
+  {
+    id: "author.timeline", noun: "author", verb: "timeline", title: "Author timeline",
+    help: "Every work of one author by year; arXiv papers link to their lineage",
+    surfaces: ["cli"],
+    arg: { name: "authorId", help: "OpenAlex author id (A…) or a name with exactly one match" },
+    flags: [{ name: "arxiv", type: "boolean", help: "Only works with an arXiv id" }, json],
+    route: "/author/[id]", endpoint: "GET /api/author/[id]",
+    processes: ["MW.author.timeline", "FE.author.render"], returns: "AuthorTimeline",
   },
   {
     id: "seeds.list", noun: "seeds", verb: "list", title: "Seeds: the memory lineage",
