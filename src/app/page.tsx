@@ -52,9 +52,29 @@ export default function Landing() {
               or drag to your bookmarks bar:{" "}
               <a href={BOOKMARKLET} className="btn" style={{ minHeight: 30, padding: "4px 10px" }} title="Click on any arxiv.org page to open its lineage">◆ View lineage</a>
             </p>
+            <p className="mono" style={{ fontSize: 12.5, margin: "12px 0 0" }}>
+              <a href="#tour" style={{ color: "var(--ac)" }}>▶ watch the one-minute tour</a>
+            </p>
           </div>
           <HeroGraph />
         </div>
+
+        <section id="tour" aria-labelledby="tour-h" style={{ marginTop: 56 }}>
+          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 12 }}>
+            <h2 id="tour-h" style={{ fontSize: 20, margin: 0, fontWeight: 600 }}>The one-minute tour</h2>
+            <span className="mono mu" style={{ fontSize: 12.5 }}>sound on · captions available</span>
+          </div>
+          <div className="panel" style={{ padding: 8, borderRadius: 14, boxShadow: "0 30px 80px rgba(0,0,0,.35)" }}>
+            <video controls playsInline preload="none" poster="/video/lineage-explainer-poster.jpg" width={1920} height={1080} style={{ width: "100%", height: "auto", display: "block", borderRadius: 8, background: "#000" }} aria-label="Lineage in one minute: paste a paper, watch its idea branches, blame, stakes, and an author timeline">
+              <source src="/video/lineage-explainer.mp4" type="video/mp4" />
+              <track kind="captions" src="/video/lineage-explainer.vtt" srcLang="en" label="English" />
+              Your browser can&apos;t play this video. <a href="/video/lineage-explainer.mp4">Download it (2.5 MB)</a>.
+            </video>
+          </div>
+          <p className="mono mu" style={{ fontSize: 12.5, margin: "10px 0 0" }}>
+            Recorded on the live site: Attention Is All You Need, then Ashish Vaswani&apos;s timeline, then Image Transformer. Narration and music generated for this video.
+          </p>
+        </section>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 1, background: "var(--line)", border: "1px solid var(--line)", borderRadius: 12, overflow: "hidden", marginTop: 56 }}>
           {FEATURES.map(([k, c, d]) => (
