@@ -4,38 +4,85 @@
 pnpm i && pnpm dev   # → http://localhost:3000
 ```
 
-**`git log --graph` for research papers.** Paste an arXiv link, or swap the host in any paper URL:
+**`git log --graph` for research papers.** Find your favorite papers and see what went into making them: which earlier ideas merged into the method, who those ideas came from, and how much each one counts.
 
 ```
-arxiv.org/abs/2605.15156  →  lineage-graph.vercel.app/abs/2605.15156
+arxiv.org/abs/1706.03762  →  lineage-graph.vercel.app/abs/1706.03762
 ```
 
-You get the idea branches that merged into the paper (`log --graph`), the people the lineage traces back to (`blame`), and how much of the paper each branch owns (`stakes`). Type an author's name instead and you get their works on a timeline; every arXiv paper on it opens its own lineage. Every number is a rule step you can check; there is no AI model anywhere on the request path.
+Swap the host in any arXiv link, paste it into the command bar, or type a researcher's name. Live at **https://lineage-graph.vercel.app**. Free, open source, and there is no AI model anywhere on the request path: every number is a rule you can check.
 
-Live: https://lineage-graph.vercel.app
+[![The one-minute tour: Attention Is All You Need, its blame and stakes, then Ashish Vaswani's timeline](public/video/lineage-explainer-poster.jpg)](https://lineage-graph.vercel.app/#tour)
 
-## How it works
+▶ [Watch the one-minute tour](https://lineage-graph.vercel.app/#tour) (sound on; captions available) · [download the MP4](public/video/lineage-explainer.mp4)
 
-- Two [Semantic Scholar](https://www.semanticscholar.org/?utm_source=api) calls per new paper: its references (citing sentences, citation type, influential flag), then which references cite each other. If Semantic Scholar has the paper but no references, they come from [OpenAlex](https://openalex.org) instead (no citing sentences or citation types, so every reference is untyped).
-- Branches: each reference's parent is the most recent earlier reference it cites (influential first). Points = 1 + 2·influential + 1·methodology; stake = branch points ÷ total; HHI = Σ stake².
-- The first view of a paper scrapes Semantic Scholar once and saves the result to long storage (a private Vercel Blob object per paper). Every later view is built from storage with 0 upstream calls, and the Vercel CDN caches the graph for a day. Papers with no parsed references yet are not saved, so they are re-checked hourly. The five seed graphs (`public/seeds/`) are static.
-- One service (Vercel Hobby), no database, $0/day at expected traffic.
+## Try it
 
-## Commands
+| Link | What you'll see |
+|---|---|
+| [Attention Is All You Need](https://lineage-graph.vercel.app/abs/1706.03762) | 41 references in 5 idea branches; the neural machine translation branch owns 61% of the paper |
+| [LoRA](https://lineage-graph.vercel.app/abs/2106.09685) | Changing weights cheaply, and where that idea came from |
+| [MeMo: Memory as a Model](https://lineage-graph.vercel.app/abs/2605.15156) | A brand-new paper whose ancestry is the story |
+| [Ashish Vaswani](https://lineage-graph.vercel.app/author/A5103024730) | 60 works from 2006 to 2026 on one timeline; 27 on arXiv, each opening its own lineage |
+| [Any author](https://lineage-graph.vercel.app/author?q=Yejin%20Choi) | Type a full name in the command bar; ambiguous names show a short pick list |
+
+## The four views
+
+| View | Shortcut | Answers |
+|---|---|---|
+| `log --graph` | `1` | Which lines of work merged into this paper, on a time axis. `r` replays it year by year |
+| `blame` | `2` | Who the lineage traces back to, ranked, with each person's arithmetic shown |
+| `stakes` | `3` | A cap table of ideas: what share of the paper each branch owns, plus how concentrated it is (HHI) |
+| `checkout` | `Enter` | Re-root on any ancestor and keep walking back |
+| author timeline | type a name | Every work by year, coloured by type (journal, preprint, conference, thesis, book) |
+
+Everything is reachable from the keyboard: `⌘K` opens the palette with the same commands as the CLI.
+
+## How the numbers work
+
+- **References**: two [Semantic Scholar](https://www.semanticscholar.org/?utm_source=api) calls per new paper: its references (citing sentences, citation type, influential flag), then which references cite each other. When Semantic Scholar has the paper but no references, they come from [OpenAlex](https://openalex.org) (untyped, no citing sentences).
+- **Branches**: each reference's parent is the most recent earlier reference it cites, influential first. The parent chains are the idea branches.
+- **Points** per reference = 1 + 2 if influential + 1 if cited for methodology. **Stake** = branch points ÷ total points. **HHI** = Σ stake² (1.0 = one branch owns everything).
+- **Blame** credits each reference's points to its authors; the formula is printed next to every name.
+- **Authors** come from OpenAlex: one merged profile per person with ORCID, work types and venues. Works with an arXiv id link to their own lineage.
+
+Full method and known limits (untyped citations, unresolved references, depth 1): [/about](https://lineage-graph.vercel.app/about).
+
+## Fast and free to run
+
+- The first view of a paper scrapes Semantic Scholar once and stores the result (one private Vercel Blob object per paper, ~27 KB gzip). Every later view is rebuilt from storage by rules in ~5 ms, with 0 upstream calls. The CDN caches each graph for a day.
+- Measured 2026-12-02: a stored paper served in 223 ms end to end vs 5,320 ms for its first scrape.
+- One Vercel Hobby project, no database, $0/day at expected traffic.
+
+## CLI
+
+```bash
+pnpm lineage paper map 1706.03762          # the graph as text
+pnpm lineage paper blame 1706.03762        # ranked people with their math
+pnpm lineage paper stakes 1706.03762       # branch shares and HHI
+pnpm lineage author search "Ashish Vaswani"
+pnpm lineage author timeline A5103024730
+```
+
+Every command takes `--json` and returns the same schema as the API route it calls. `LINEAGE_API` points the CLI at another deployment.
+
+## Develop
 
 | Command | Does |
 |---|---|
 | `pnpm dev` / `pnpm build` / `pnpm start` | Next.js app |
-| `pnpm test:unit` | Vitest: rule steps, S2 client, API contract, CLI registry |
+| `pnpm test:unit` | Vitest: rule steps, API clients, API contract, CLI registry |
 | `pnpm test:e2e` | Playwright on the 5 seeds (needs `pnpm build`) |
 | `pnpm seeds:build [--live]` | Rebuild seed graphs from `fixtures/min` (or live from Semantic Scholar) |
-| `pnpm lineage <noun> <verb>` | CLI, e.g. `pnpm lineage paper map 2605.15156`, `paper blame`, `paper stakes`, `paper checkout`, `author search "<name>"`, `author timeline <id>`, `seeds list`; all take `--json` |
+| `pnpm arch` | Regenerate the command tables in `ARCHITECTURE.md` from the registry |
 
-Optional env: `OPENALEX_API_KEY` (free at openalex.org/settings/api-key; needed on Vercel for the OpenAlex fallback, whose keyless daily budget is shared across Vercel), `BLOB_READ_WRITE_TOKEN` (long storage; set by connecting a Blob store, off when absent), `S2_API_KEY` (Semantic Scholar key; without it the public shared pool is used with retry/backoff). `LINEAGE_API` points the CLI at another deployment.
+Optional env: `S2_API_KEY` (Semantic Scholar; without it the shared public pool is used with retry and backoff), `OPENALEX_API_KEY` (free at openalex.org/settings/api-key; needed on Vercel for the OpenAlex fallback and author timelines), `BLOB_READ_WRITE_TOKEN` or a connected Blob store (long storage; off when absent).
 
-## Layout
+`src/commands.ts` is the one registry for CLI commands, ⌘K entries and shortcuts. `processes.yaml` maps every process ID to its code. [`ARCHITECTURE.md`](ARCHITECTURE.md) has the ERD, five-layer architecture, sequence diagrams and operating envelope; decisions are in [`.claude/decisions/`](.claude/decisions/).
 
-`src/commands.ts` is the one registry for CLI commands, ⌘K entries and shortcuts. `processes.yaml` maps every process ID to its code. `ARCHITECTURE.md` has the ERD, five-layer architecture, sequence diagrams and the operating envelope.
+## The tour video
+
+Recorded from the live site with Playwright (`scripts/video/`), so it can be re-cut when the UI changes: `record.mjs` drives the browser scene by scene, `music.py` synthesizes the music bed from scratch (no samples), and `compose.py` muxes it with ffmpeg. The narration is the [Piper](https://github.com/OHF-Voice/piper1-gpl) "joe" voice, whose training data is CC0.
 
 ---
 
