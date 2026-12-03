@@ -37,3 +37,8 @@ export function looksLikeName(raw: string): boolean {
   const s = (raw ?? "").trim();
   return s.length >= 3 && s.length <= 120 && /\p{L}/u.test(s) && !/\d/.test(s) && !/[/:?#@]/.test(s);
 }
+
+/** ⌘K only: at least two words. A single word ("blame", "theme") is a command there, not a person. */
+export function looksLikeFullName(raw: string): boolean {
+  return looksLikeName(raw) && /\S\s+\S/.test(raw.trim());
+}

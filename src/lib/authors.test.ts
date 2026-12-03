@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildTimeline, fetchTimeline, isAuthorId, searchAuthors, toCandidate, toWork, workTypeOf } from "./authors";
-import { looksLikeName } from "./parse";
+import { looksLikeFullName, looksLikeName } from "./parse";
 import { AuthorTimeline } from "./schema";
 import { shownDate } from "@/components/AuthorView";
 import { GET as searchGET } from "@/app/api/author/search/route";
@@ -24,6 +24,10 @@ afterEach(() => vi.unstubAllGlobals());
 describe("FE.url.parse author branch", () => {
   it.each(["Guillermo Navas-Palencia", "Yejin Choi", "José Hernández-Orallo", "Le Bras"])("%s reads as a name", (s) => expect(looksLikeName(s)).toBe(true));
   it.each(["2605.15156", "arxiv.org/abs/2605.15156", "ab", "26O5.15156", "https://example.org"])("%s does not", (s) => expect(looksLikeName(s)).toBe(false));
+  it("⌘K needs two words, so single-word commands (blame, theme, stakes) never become author searches", () => {
+    for (const cmd of ["blame", "theme", "stakes", "replay"]) expect(looksLikeFullName(cmd)).toBe(false);
+    expect(looksLikeFullName("Yejin Choi")).toBe(true);
+  });
 });
 
 describe("MW.author.timeline rule steps", () => {

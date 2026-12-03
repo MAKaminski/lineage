@@ -4,7 +4,7 @@ import { Command } from "cmdk";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { paletteCommands } from "@/commands";
-import { looksLikeName, parseArxiv } from "@/lib/parse";
+import { looksLikeFullName, parseArxiv } from "@/lib/parse";
 import { useCommands } from "./Providers";
 
 const GROUPS: Record<string, string> = { paper: "PAPER", author: "AUTHOR", view: "THIS VIEW", seeds: "SEEDS", app: "APP" };
@@ -36,13 +36,6 @@ export function Palette({ onClose }: { onClose: () => void }) {
                 ))}
               </Command.Group>
             )}
-            {!parsed.ok && looksLikeName(q) && (
-              <Command.Group heading="AUTHOR">
-                <Command.Item value={`author ${q}`} onSelect={() => go(() => router.push(`/author?q=${encodeURIComponent(q.trim())}`))}>
-                  <span>lineage author search {q.trim()}</span><span className="mu">↵</span>
-                </Command.Item>
-              </Command.Group>
-            )}
             {groups.map(([g, cs]) => (
               <Command.Group key={g} heading={GROUPS[g]}>
                 {cs.map((c) => (
@@ -61,6 +54,13 @@ export function Palette({ onClose }: { onClose: () => void }) {
                 ))}
               </Command.Group>
             ))}
+            {!parsed.ok && looksLikeFullName(q) && (
+              <Command.Group heading="AUTHOR">
+                <Command.Item value={`author ${q}`} onSelect={() => go(() => router.push(`/author?q=${encodeURIComponent(q.trim())}`))}>
+                  <span>lineage author search {q.trim()}</span><span className="mu">↵</span>
+                </Command.Item>
+              </Command.Group>
+            )}
           </Command.List>
         </Command>
       </div>
