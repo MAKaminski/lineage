@@ -23,7 +23,7 @@ function help(cmd?: Command): string {
     return [`lineage ${cmd.noun} ${cmd.verb}${cmd.arg ? ` <${cmd.arg.name}>` : ""}`, "", cmd.help, cmd.arg ? `\n  <${cmd.arg.name}>`.padEnd(25) + cmd.arg.help : "", flags.length ? "\nFlags:\n" + flags.join("\n") : "", `\nCalls: ${cmd.endpoint}${cmd.returns ? ` · --json returns ${cmd.returns}` : ""}`].filter(Boolean).join("\n");
   }
   const rows = cliCommands.map((x) => `  ${`${x.noun} ${x.verb}${x.arg ? ` <${x.arg.name}>` : ""}`.padEnd(30)}${x.help}`);
-  return ["lineage — git log --graph for research papers", "", "Usage: lineage <noun> <verb> [flags]", "", "Commands:", ...rows, "", "Global: --help · --json · env LINEAGE_API (default https://lineage-graph.vercel.app)", "Exit codes: 0 ok · 1 bad input · 2 upstream fail", "Data from Semantic Scholar (https://www.semanticscholar.org/?utm_source=api)"].join("\n");
+  return ["lineage — git log --graph for research papers", "", "Usage: lineage <noun> <verb> [flags]", "", "Commands:", ...rows, "", "Global: --help · --json · env LINEAGE_API (default https://lineage-graph.vercel.app)", "Exit codes: 0 ok · 1 bad input · 2 upstream fail", "Data from Semantic Scholar (https://www.semanticscholar.org/?utm_source=api) and OpenAlex (https://openalex.org)"].join("\n");
 }
 
 function parseFlags(argv: string[], cmd: Command) {
@@ -47,7 +47,7 @@ async function getJson(path: string): Promise<{ text: string; data: unknown }> {
   let r: Response;
   try { r = await fetch(API + path, { signal: AbortSignal.timeout(30_000) }); } catch (e) { throw new UpstreamError(`could not reach ${API}: ${String(e)}`); }
   const text = await r.text();
-  if (r.status === 404) throw new UserError("Semantic Scholar hasn't indexed this paper yet (new papers can lag a few days).");
+  if (r.status === 404) throw new UserError(path.startsWith("/api/author") ? "OpenAlex has no author with this id." : "Semantic Scholar hasn't indexed this paper yet (new papers can lag a few days).");
   if (r.status === 400) throw new UserError(JSON.parse(text).message ?? "bad request");
   if (!r.ok) throw new UpstreamError(`upstream ${r.status}: ${(() => { try { return JSON.parse(text).message; } catch { return text.slice(0, 120); } })()}`);
   return { text, data: JSON.parse(text) };
@@ -64,6 +64,7 @@ async function run(cmd: Command, flags: Record<string, string | boolean>, pos: s
     for (const s of data as { arxivId: string; title: string; year: number }[]) out(`${c("32", "*")} ${c("33", s.arxivId.padEnd(11))} ${s.title} ${c("2", `(${s.year})`)}`);
     return;
   }
+  if (cmd.noun === "author") return runAuthor(cmd, flags, pos);
   const raw = pos[0];
   if (!raw) throw new UserError(`missing <arxivId>. Try: lineage ${cmd.noun} ${cmd.verb} 2605.15156`);
   const p = parseArxiv(raw);
@@ -103,6 +104,42 @@ async function run(cmd: Command, flags: Record<string, string | boolean>, pos: s
     for (const b of g.branches) out(`  ${b.name.padEnd(18)} ${String(b.points).padStart(4)} / ${g.stats.totalPoints} pts  ${(b.stake * 100).toFixed(1).padStart(5)}%  ${"█".repeat(Math.round(b.stake * 40))}`);
     out(`  HHI ${g.stats.hhi.toFixed(2)}`);
   }
+}
+
+type Cand = { id: string; name: string; works: number; citedBy: number; orcid: string | null; institution: string | null };
+type TL = { author: Cand; works: { year: number | null; date: string | null; type: string; title: string; venue: string | null; arxivId: string | null; citedBy: number; authorCount: number; position: number | null }[]; stats: { works: number; onArxiv: number; citedBy: number; firstYear: number | null; lastYear: number | null } };
+const WT_COL: Record<string, string> = { article: "34", preprint: "32", conference: "35", thesis: "33", book: "36", other: "90" };
+
+/** lineage author search <name> · lineage author timeline <A…|name> (ADR 0004). */
+async function runAuthor(cmd: Command, flags: Record<string, string | boolean>, pos: string[]) {
+  const arg = pos.join(" ").trim();
+  if (!arg) throw new UserError(`missing <${cmd.arg?.name}>. Try: lineage author ${cmd.verb} "Guillermo Navas-Palencia"`);
+  let id = /^a\d+$/i.test(arg) ? arg.toUpperCase() : null;
+  if (!id) {
+    if (arg.length < 3) throw new UserError("type a name of at least 3 characters");
+    const { text, data } = await getJson(`/api/author/search?q=${encodeURIComponent(arg)}`);
+    const cands = data as Cand[];
+    if (cmd.verb === "search") {
+      if (flags.json) return out(text.trim());
+      if (!cands.length) return out("no author found");
+      for (const x of cands) out(`${c("33", x.id.padEnd(12))} ${x.name.padEnd(28)} ${c("2", [x.institution, `${x.works} works`, x.orcid ? `ORCID ${x.orcid}` : null].filter(Boolean).join(" · "))}`);
+      return out(c("2", `next: lineage author timeline <id>`));
+    }
+    if (cands.length !== 1) throw new UserError(cands.length ? `${cands.length} people match "${arg}"; run lineage author search "${arg}" and pass an id` : `no author found for "${arg}"`);
+    id = cands[0].id;
+  } else if (cmd.verb === "search") throw new UserError("search takes a name; for an id use lineage author timeline");
+  const { text, data } = await getJson(`/api/author/${id}`);
+  const t = data as TL;
+  const works = flags.arxiv ? t.works.filter((w) => w.arxivId) : t.works;
+  if (flags.json) return out(flags.arxiv ? JSON.stringify({ ...t, works }) : text.trim());
+  out(`${c("1", t.author.name)} · ${t.stats.works} works ${t.stats.firstYear ?? "?"}–${t.stats.lastYear ?? "?"} · ${t.stats.onArxiv} on arXiv · cited ${t.stats.citedBy}`);
+  let year: number | null | undefined;
+  for (const w of works) {
+    if (w.year !== year) { year = w.year; out(c("2", `  ${w.year ?? "undated"}`)); }
+    const title = w.title.length > 56 ? w.title.slice(0, 55) + "…" : w.title;
+    out(`  ${c(WT_COL[w.type] ?? "37", "*")} ${c(WT_COL[w.type] ?? "37", w.type.padEnd(10))} ${title.padEnd(57)} ${w.arxivId ? c("33", w.arxivId) : c("2", (w.venue ?? "").slice(0, 24))}`);
+  }
+  out(`open in browser: ${API}/author/${t.author.id}`);
 }
 
 async function main(argv: string[]) {

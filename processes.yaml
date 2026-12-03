@@ -23,6 +23,17 @@ processes:
     accept: "Playwright: 5 seeds — replay, hover-trace, checkout, theme, ⌘K, 0 console errors"
     budget: "INP ≤ 200 ms, LCP ≤ 2.5 s, $0"
     code: src/components/PaperView.tsx
+  - id: FE.author.render
+    layer: front-end
+    status: mvp
+    trigger: AuthorTimeline payload received
+    input: AuthorTimeline
+    processing: "rule: year strip (one dot per work, coloured by type, click a year to filter), type filter chips, git-log rows grouped by year; arXiv works link to /abs/[id]"
+    output: "/author/[id] view; states loading → ready | error (retry); /author?q= candidate picker"
+    fails_as: error line with retry
+    accept: "Playwright (local, live OpenAlex 2026-12-03): name typed on / → /author/A5070608999, 11 rows, 4 lineage links, no horizontal scroll at 390 px, 0 console errors"
+    budget: "INP ≤ 200 ms, $0"
+    code: src/components/AuthorView.tsx
   - id: BE.seed.build
     layer: back-end
     status: mvp
@@ -78,6 +89,28 @@ processes:
     accept: "unit: paging 60 → 3 calls, order kept, unresolved dropped; arXiv id from DOI or landing page; route: fallback saved, next view stored with refSource kept; OpenAlex down → 200 empty"
     budget: "8 s timeout per call; 3 calls / 721 ms for 60 refs (live 2026-12-02), $0"
     code: src/lib/openalex.ts
+  - id: MW.author.search
+    layer: middleware
+    status: mvp
+    trigger: "GET /api/author/search?q= (command bar or ⌘K with a name; lineage author search)"
+    input: "q: string, 3–120 chars, reads as a name (FE.url.parse looksLikeName)"
+    processing: "rule: OpenAlex GET /authors?search=q, top 5; map to AuthorCandidate (name flipped from 'Last, First', ORCID, last institution)"
+    output: "AuthorCandidate[] (one match → UI goes straight to the timeline)"
+    fails_as: "bad q → 400; OpenAlex 429/5xx → 503 no-store; timeout → 504"
+    accept: "unit + route tests: 1 call, 200 cached 1 d, short q 400"
+    budget: "1 call, ≤ 1,000 ms, $0 (keyed OpenAlex)"
+    code: src/lib/authors.ts
+  - id: MW.author.timeline
+    layer: middleware
+    status: mvp
+    trigger: "GET /api/author/[id] (/author/[id]; lineage author timeline)"
+    input: "id: OpenAlex author id ^A\\d+$"
+    processing: "rule: OpenAlex author record + works filter=author.id, sort date desc, cursor pages of 200 (cap 600); per work: type chip, venue, arXiv id (DOI or any arxiv.org location), author position, 3 co-authors; per-year counts by type"
+    output: "AuthorTimeline (newest first; totals tie: Σ years.count = stats.works)"
+    fails_as: "bad id 400; unknown 404 (cached 1 h); OpenAlex down 503 no-store; > 600 works → meta.truncated"
+    accept: "unit: type mapping, position, arXiv id from secondary location, totals tie, cursor paging; route: 200/400/404/503"
+    budget: "2 calls, 279 ms live for 11 works (local, 2026-12-03), $0"
+    code: src/lib/authors.ts
   - id: MW.branch.assign
     layer: middleware
     status: mvp

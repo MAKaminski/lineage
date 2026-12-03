@@ -10,7 +10,7 @@ pnpm i && pnpm dev   # → http://localhost:3000
 arxiv.org/abs/2605.15156  →  lineage-graph.vercel.app/abs/2605.15156
 ```
 
-You get the idea branches that merged into the paper (`log --graph`), the people the lineage traces back to (`blame`), and how much of the paper each branch owns (`stakes`). Every number is a rule step you can check; there is no AI model anywhere on the request path.
+You get the idea branches that merged into the paper (`log --graph`), the people the lineage traces back to (`blame`), and how much of the paper each branch owns (`stakes`). Type an author's name instead and you get their works on a timeline; every arXiv paper on it opens its own lineage. Every number is a rule step you can check; there is no AI model anywhere on the request path.
 
 Live: https://lineage-graph.vercel.app
 
@@ -29,7 +29,7 @@ Live: https://lineage-graph.vercel.app
 | `pnpm test:unit` | Vitest: rule steps, S2 client, API contract, CLI registry |
 | `pnpm test:e2e` | Playwright on the 5 seeds (needs `pnpm build`) |
 | `pnpm seeds:build [--live]` | Rebuild seed graphs from `fixtures/min` (or live from Semantic Scholar) |
-| `pnpm lineage <noun> <verb>` | CLI, e.g. `pnpm lineage paper map 2605.15156`, `paper blame`, `paper stakes`, `paper checkout`, `seeds list`; all take `--json` |
+| `pnpm lineage <noun> <verb>` | CLI, e.g. `pnpm lineage paper map 2605.15156`, `paper blame`, `paper stakes`, `paper checkout`, `author search "<name>"`, `author timeline <id>`, `seeds list`; all take `--json` |
 
 Optional env: `OPENALEX_API_KEY` (free at openalex.org/settings/api-key; needed on Vercel for the OpenAlex fallback, whose keyless daily budget is shared across Vercel), `BLOB_READ_WRITE_TOKEN` (long storage; set by connecting a Blob store, off when absent), `S2_API_KEY` (Semantic Scholar key; without it the public shared pool is used with retry/backoff). `LINEAGE_API` points the CLI at another deployment.
 

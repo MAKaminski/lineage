@@ -24,6 +24,20 @@ const TIMEOUT_MS = 8000;
 const WORK_FIELDS = "id,ids,title,display_name,publication_year,referenced_works,referenced_works_count";
 const REF_FIELDS = "id,ids,title,display_name,publication_year,cited_by_count,authorships,referenced_works,locations";
 
+const AUTHOR_CANDIDATES = 5;
+const AUTHOR_WORK_CAP = 600; // 3 pages; prolific authors are marked truncated
+const AUTHOR_FIELDS = "id,display_name,works_count,cited_by_count,orcid,last_known_institutions";
+const AUTHOR_WORK_FIELDS = "id,ids,title,display_name,publication_year,publication_date,type,primary_location,locations,cited_by_count,authorships";
+
+export interface OAAuthor {
+  id: string;
+  display_name?: string | null;
+  works_count?: number | null;
+  cited_by_count?: number | null;
+  orcid?: string | null;
+  last_known_institutions?: { display_name?: string | null }[] | null;
+}
+
 export class OpenAlexError extends Error {
   /** Calls made before the failure, so the caller can log them. */
   stats?: OAStats;
@@ -32,7 +46,7 @@ export class OpenAlexError extends Error {
 
 export interface OAStats { calls: number; ms: number; trace: string[] }
 
-interface OAWork {
+export interface OAWork {
   id: string;
   ids?: { doi?: string | null } | null;
   title?: string | null;
@@ -43,6 +57,9 @@ interface OAWork {
   referenced_works?: string[] | null;
   referenced_works_count?: number | null;
   locations?: { landing_page_url?: string | null }[] | null;
+  publication_date?: string | null;
+  type?: string | null;
+  primary_location?: { landing_page_url?: string | null; source?: { display_name?: string | null } | null } | null;
 }
 
 /** "https://openalex.org/W123" → "W123". */
@@ -116,6 +133,20 @@ export function oaClient(fetchImpl: typeof fetch = fetch) {
     stats,
     /** The paper's OpenAlex record, by its arXiv DOI (works for new- and old-style ids). */
     work: (arxivId: string) => get<OAWork>(`/works/doi:10.48550/arXiv.${encodeURIComponent(arxivId)}?select=${WORK_FIELDS}`, "oa-work"),
+    /** Author search by name (ADR 0004). Best matches first. */
+    authors: (q: string) => get<{ results?: OAAuthor[] }>(`/authors?search=${encodeURIComponent(q)}&per-page=${AUTHOR_CANDIDATES}&select=${AUTHOR_FIELDS}`, "oa-authors").then((r) => r.results ?? []),
+    author: (id: string) => get<OAAuthor>(`/authors/${encodeURIComponent(id)}?select=${AUTHOR_FIELDS}`, "oa-author"),
+    /** All works of one author, newest first, cursor-paged 200 at a time up to `cap`. */
+    async authorWorks(id: string, cap = AUTHOR_WORK_CAP): Promise<{ works: OAWork[]; truncated: boolean }> {
+      const works: OAWork[] = [];
+      let cursor: string | null = "*";
+      while (cursor && works.length < cap) {
+        const page: { results?: OAWork[]; meta?: { next_cursor?: string | null } } = await get(`/works?filter=author.id:${encodeURIComponent(id)}&sort=publication_date:desc&per-page=200&cursor=${encodeURIComponent(cursor)}&select=${AUTHOR_WORK_FIELDS}`, "oa-works");
+        works.push(...(page.results ?? []));
+        cursor = page.meta?.next_cursor ?? null;
+      }
+      return { works: works.slice(0, cap), truncated: !!cursor || works.length > cap };
+    },
     /** Referenced works in pages of 50, order preserved. Ids OpenAlex no longer resolves are dropped. */
     async works(ids: string[]): Promise<OAWork[]> {
       const byId = new Map<string, OAWork>();

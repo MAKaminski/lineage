@@ -24,10 +24,21 @@ export function parseArxiv(raw: string): ParseResult {
   if (n) return { ok: true, id: n[1] };
   const l = s.match(LEGACY);
   if (l) return { ok: true, id: l[1] };
-  return { ok: false, error: `"${raw.trim()}" is not an arXiv id. Try 2605.15156 or an arxiv.org link.` };
+  return { ok: false, error: `"${raw.trim()}" is not an arXiv id. Try 2605.15156, an arxiv.org link, or an author name.` };
 }
 
 /** Route-safe: legacy ids contain "/", so the URL segment may arrive split. */
 export function idFromSegments(segments: string | string[]): string {
   return Array.isArray(segments) ? segments.map(decodeURIComponent).join("/") : decodeURIComponent(segments);
+}
+
+/** FE.url.parse, author branch (ADR 0004): input that is not an arXiv id but reads like a person's name. */
+export function looksLikeName(raw: string): boolean {
+  const s = (raw ?? "").trim();
+  return s.length >= 3 && s.length <= 120 && /\p{L}/u.test(s) && !/\d/.test(s) && !/[/:?#@]/.test(s);
+}
+
+/** ⌘K only: at least two words. A single word ("blame", "theme") is a command there, not a person. */
+export function looksLikeFullName(raw: string): boolean {
+  return looksLikeName(raw) && /\S\s+\S/.test(raw.trim());
 }
