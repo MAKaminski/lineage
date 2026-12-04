@@ -19,7 +19,7 @@ Decisions: [`.claude/decisions/0001-lineage-mvp-build.md`](.claude/decisions/000
 ### Route map
 | Route | Screen | Reached from | Auth | Data |
 |---|---|---|---|---|
-| `/` | Landing (hero, 35-second tour video `#tour`, seeds) | Direct, Show HN | None | `src/data/seeds.ts` (static); `public/video/lineage-explainer.*` (static, 1.7 MB, `preload="none"` so LCP is unaffected) |
+| `/` | Landing (hero, 35-second tour `#tour`, seeds) | Direct, Show HN | None | `src/data/seeds.ts` (static); tour = YouTube `g1RFML4PwVg` behind a click-to-load poster (`TourVideo`; no YouTube request until play, so LCP is the local JPEG) |
 | `/abs/[id]` | Paper view: `log --graph` | URL swap, paste box, seed row, checkout, ⌘K | None | Seeds: static props · others: `GET /api/graph/[id]` |
 | `/abs/[id]?tab=blame` | Paper view: `blame` | Tab, key `2` | None | same payload |
 | `/abs/[id]?tab=stakes` | Paper view: `stakes` | Tab, key `3` | None | same payload |
@@ -31,6 +31,8 @@ Decisions: [`.claude/decisions/0001-lineage-mvp-build.md`](.claude/decisions/000
 | `/api/author/[id]` | JSON `AuthorTimeline` | UI, CLI | None | OpenAlex (2+ calls) |
 | `/api/graph/[id]` | JSON `Graph` | UI, CLI | None | Blob long storage; on first view Semantic Scholar (2 calls), then saved |
 | `/api/og/[id]` | 1200×630 PNG share card | OG tags, ⌘K | None | `/api/graph/[id]` via CDN |
+| `/mcp` | Remote MCP server (streamable HTTP, stateless): 5 tools + the `ui://lineage/paper.html` MCP App view (ADR 0006) | Claude custom connector, Claude Code, any MCP client | None | `serveGraph` (same path as `/api/graph`), OpenAlex for author tools |
+| `/mcp/app-with-deps.js` | MCP Apps bridge (copied from `@modelcontextprotocol/ext-apps` at build, CORS `*`, 1 d cache) | The in-chat view | None | static |
 
 States per paper view: **loading** (clone log), **ready**, **partial** (banner: "N of M references resolved"; lanes-mode banner; untyped banner), **empty** (S2 404 → seed links), **error** (503 → "retrying in Ns", one auto-retry, then manual; bad id → inline message).
 
@@ -56,6 +58,7 @@ States per paper view: **loading** (clone log), **ready**, **partial** (banner: 
 | stakes — cap table of ideas | /abs/[id]?tab=stakes | `3` | `GET /api/graph/[id]` | clone-log skeleton | MW.branch.assign, FE.paper.render |
 | Checkout (re-root on a paper) | /abs/[id] | `Enter` | `GET /api/graph/[id]` | clone-log skeleton | FE.url.parse, MW.graph.build, FE.paper.render |
 | Find an author | /author?q=[name] | ⌘K | `GET /api/author/search?q=` | new tab / toast | FE.url.parse, MW.author.search |
+| Author timeline | /author/[id] | ⌘K | `GET /api/author/[id]` | new tab / toast | MW.author.timeline, FE.author.render |
 | Seeds: the memory lineage | / | ⌘K | `GET /seeds/index.json` | new tab / toast | BE.seed.build |
 | Replay history | /abs/[id] | `r` | `none` | instant (in payload) | FE.paper.render |
 | Next commit | /abs/[id] | `j` | `none` | instant (in payload) | FE.paper.render |
@@ -115,11 +118,13 @@ flowchart LR
         pal["⌘K palette: cmdk [lazy, 15 KB gz]"]
         cli["CLI lineage [Node 24 type-stripping, 77 ms start]"]
         reg["commands.ts registry"]
+        view["MCP App view ui://lineage/paper.html [inline in Claude chat, ~8 KB HTML + 542 KB bridge]"]
     end
     subgraph MW["Middleware"]
         api["/api/graph/[id] [Node fn, Fluid, 25 s cap]"]
         og["/api/og/[id] [Node fn, next/og]"]
         aapi["/api/author/search + /api/author/[id] [Node fn, 1 d CDN]"]
+        mcp["/mcp MCP server [Node fn, mcp-handler, stateless, 30 s cap]"]
         fw["Vercel platform DDoS mitigation [automatic, free; no rate-limit rule, ADR 0005]"]
     end
     subgraph AI["Middleware — AI"]
@@ -141,6 +146,11 @@ flowchart LR
     reg --> ui
     reg --> pal
     reg --> cli
+    reg --> mcp
+    mcp -->|serveGraph: seed → Blob → live| api
+    mcp -->|author_* tools| oax
+    mcp -->|resources/read| view
+    view -->|tools/call paper_map on click| mcp
     ui --> fw --> cdn
     cli --> fw
     cdn -->|miss| api
@@ -172,8 +182,9 @@ flowchart LR
 | Share card | `/api/og` | CDN-cached PNG | none |
 | Author timeline (ADR 0004) | `/author`, `/author/[id]`, `AuthorView`, `AuthorLoader`, `authors.ts`, `/api/author/*` | none (CDN-cached `AuthorTimeline`, 1 d) | none: Tier 0 rules |
 | CLI + palette | `bin/lineage.ts`, `Palette`, `Providers` | none | none |
+| MCP server + in-chat view (ADR 0006) | `/mcp` route, `serve-graph.ts` (shared with `/api/graph`), `mcp/paper.ts` (view model + model text), `mcp/view.ts`, `svg.ts` | none (reads `Graph`) | none: Tier 0 rules. The host's model chooses the tool; Lineage runs no model |
 
-**Pattern table (minimal and repetitive).** One data shape (`Graph`, zod) serves UI, CLI, OG and seeds. One fetch path (`/api/graph` through the CDN). One registry for every verb. One rendering pattern (SVG + CSS variables). Error responses share one `ApiError` shape and one cache policy table (D11).
+**Pattern table (minimal and repetitive).** One data shape (`Graph`, zod) serves UI, CLI, OG and seeds. One fetch path (`/api/graph` through the CDN). One registry for every verb (CLI, ⌘K, MCP tools). One rendering pattern (SVG + CSS variables). Error responses share one `ApiError` shape and one cache policy table (D11).
 
 ## 3. Back-end ERD: the `Graph` JSON model (derived from `src/lib/schema.ts`; no database)
 
@@ -345,6 +356,9 @@ stateDiagram-v2
 |---|---|---|---|---|---|---|
 | FE.url.parse | front-end | mvp | paste-box submit, command bar, or /abs/[id] load | normalized arxivId → navigate to /abs/[id] | < 1 ms, $0 | `src/lib/parse.ts` |
 | FE.paper.render | front-end | mvp | Graph payload received | SVG views; UI state loading → ready \| partial \| empty \| error | INP ≤ 200 ms, LCP ≤ 2.5 s, $0 | `src/components/PaperView.tsx` |
+| FE.paper.svg | front-end | mvp | an MCP paper_* tool builds its view model | SVG string (~10 KB) inside PaperViewModel.svg | < 5 ms, $0 | `src/lib/svg.ts` |
+| FE.paper.view | front-end | mvp | Claude (or any MCP Apps host) renders the ui://lineage/paper.html resource for a paper_* tool result | inline view; states loading → ready \| error (tool isError text) | first paint after tool result ≤ 200 ms (bridge cached 1 d), $0 | `src/mcp/view.ts` |
+| MW.mcp.serve | middleware | mvp | POST /mcp (MCP streamable HTTP, stateless) | CallToolResult {content: text, structuredContent} or {isError, text} | seed/stored paper p95 ≤ 300 ms; first scrape ≤ 6 s; $0 | `src/app/mcp/route.ts` |
 | FE.author.render | front-end | mvp | AuthorTimeline payload received | /author/[id] view; states loading → ready \| error (retry); /author?q= candidate picker | INP ≤ 200 ms, $0 | `src/components/AuthorView.tsx` |
 | BE.seed.build | back-end | mvp | pnpm seeds:build (manual, local) | public/seeds/{id}.json + index.json; draft → built → verified → published | ≤ 60 s total, $0 | `scripts/seeds-build.ts` |
 | BE.bundle.store | back-end | mvp | called by MW.graph.build (get before any S2 call; put after a first scrape) | RawBundle \| null; state: absent → stored (kept forever, overwritten on re-scrape) | get TBD — measure with log store_ms (est. ≤ 100 ms); 27 KB gzip per paper (1706.03762), $0 at expected volume | `src/lib/store.ts` |

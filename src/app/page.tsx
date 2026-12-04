@@ -3,6 +3,7 @@ import { seedIndex } from "@/data/seeds";
 import { CommandBar, Footer, ThemeButton } from "@/components/Shell";
 import { PaletteHint } from "@/components/PaletteHint";
 import { SITE } from "@/lib/site";
+import { TourVideo, TOUR_YOUTUBE_URL } from "@/components/TourVideo";
 
 const SHOWS: Record<string, string> = {
   "1706.03762": "the root: a dense blame",
@@ -62,14 +63,10 @@ export default function Landing() {
         <section id="tour" aria-labelledby="tour-h" style={{ marginTop: 56 }}>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 12 }}>
             <h2 id="tour-h" style={{ fontSize: 20, margin: 0, fontWeight: 600 }}>The 35-second tour</h2>
-            <span className="mono mu" style={{ fontSize: 12.5 }}>sound on · captions available</span>
+            <span className="mono mu" style={{ fontSize: 12.5 }}>sound on · captions on · <a href={TOUR_YOUTUBE_URL} style={{ color: "var(--ac)" }}>watch on YouTube</a></span>
           </div>
           <div className="panel" style={{ padding: 8, borderRadius: 14, boxShadow: "0 30px 80px rgba(0,0,0,.35)" }}>
-            <video controls playsInline preload="none" poster="/video/lineage-explainer-poster.jpg" width={1920} height={1080} style={{ width: "100%", height: "auto", display: "block", borderRadius: 8, background: "#000" }} aria-label="Lineage in one minute: paste a paper, watch its idea branches, blame, stakes, and an author timeline">
-              <source src="/video/lineage-explainer.mp4" type="video/mp4" />
-              <track kind="captions" src="/video/lineage-explainer.vtt" srcLang="en" label="English" />
-              Your browser can&apos;t play this video. <a href="/video/lineage-explainer.mp4">Download it (2.5 MB)</a>.
-            </video>
+            <TourVideo />
           </div>
           <p className="mono mu" style={{ fontSize: 12.5, margin: "10px 0 0" }}>
             Recorded on the live site: Attention Is All You Need, then Ashish Vaswani&apos;s timeline, then Image Transformer. Narration and music generated for this video.

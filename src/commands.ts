@@ -1,10 +1,10 @@
 /**
- * The one command registry. CLI commands, ⌘K palette entries, keyboard shortcuts,
+ * The one command registry. CLI commands, ⌘K palette entries, keyboard shortcuts, MCP tools (/mcp),
  * route stubs and the ARCHITECTURE.md interface tables are all generated from this list.
  * Grammar: `lineage <noun> <verb> [flags]`.
  */
 
-export type Surface = "cli" | "palette" | "shortcut";
+export type Surface = "cli" | "palette" | "shortcut" | "mcp";
 
 export interface CommandFlag {
   name: string;
@@ -41,7 +41,7 @@ export const commands: Command[] = [
   {
     id: "paper.map", noun: "paper", verb: "map", title: "Map a paper (log --graph)",
     help: "Build the lineage graph of an arXiv paper",
-    surfaces: ["cli", "palette", "shortcut"], shortcut: "1",
+    surfaces: ["cli", "palette", "shortcut", "mcp"], shortcut: "1",
     arg: { name: "arxivId", help: "arXiv id or arxiv.org URL" },
     flags: [{ name: "all", type: "boolean", help: "List every reference, not just the top 12" }, json],
     route: "/abs/[id]?tab=graph", endpoint: "GET /api/graph/[id]",
@@ -50,7 +50,7 @@ export const commands: Command[] = [
   {
     id: "paper.blame", noun: "paper", verb: "blame", title: "blame — who the lineage traces back to",
     help: "Rank the people this paper's lineage traces back to",
-    surfaces: ["cli", "palette", "shortcut"], shortcut: "2",
+    surfaces: ["cli", "palette", "shortcut", "mcp"], shortcut: "2",
     arg: { name: "arxivId", help: "arXiv id or arxiv.org URL" },
     flags: [{ name: "top", type: "number", help: "How many people", default: 10 }, json],
     route: "/abs/[id]?tab=blame", endpoint: "GET /api/graph/[id]",
@@ -59,7 +59,7 @@ export const commands: Command[] = [
   {
     id: "paper.stakes", noun: "paper", verb: "stakes", title: "stakes — cap table of ideas",
     help: "Share of influence by idea branch, with HHI",
-    surfaces: ["cli", "palette", "shortcut"], shortcut: "3",
+    surfaces: ["cli", "palette", "shortcut", "mcp"], shortcut: "3",
     arg: { name: "arxivId", help: "arXiv id or arxiv.org URL" }, flags: [json],
     route: "/abs/[id]?tab=stakes", endpoint: "GET /api/graph/[id]",
     processes: ["MW.branch.assign", "FE.paper.render"], returns: "Branch[]",
@@ -77,7 +77,7 @@ export const commands: Command[] = [
   {
     id: "author.search", noun: "author", verb: "search", title: "Find an author",
     help: "Find people by name (names are ambiguous; pick by institution or ORCID)",
-    surfaces: ["cli", "palette"],
+    surfaces: ["cli", "palette", "mcp"],
     arg: { name: "name", help: "Author name as it appears on papers" }, flags: [json],
     route: "/author?q=[name]", endpoint: "GET /api/author/search?q=",
     processes: ["FE.url.parse", "MW.author.search"], returns: "AuthorCandidate[]",
@@ -85,7 +85,7 @@ export const commands: Command[] = [
   {
     id: "author.timeline", noun: "author", verb: "timeline", title: "Author timeline",
     help: "Every work of one author by year; arXiv papers link to their lineage",
-    surfaces: ["cli"],
+    surfaces: ["cli", "mcp"],
     arg: { name: "authorId", help: "OpenAlex author id (A…) or a name with exactly one match" },
     flags: [{ name: "arxiv", type: "boolean", help: "Only works with an arXiv id" }, json],
     route: "/author/[id]", endpoint: "GET /api/author/[id]",
@@ -115,6 +115,9 @@ export const commands: Command[] = [
 ];
 
 export const cliCommands = commands.filter((c) => c.surfaces.includes("cli"));
+/** MCP tools: one per command, named <noun>_<verb>. */
+export const mcpCommands = commands.filter((c) => c.surfaces.includes("mcp"));
+export const mcpToolName = (c: Command) => `${c.noun}_${c.verb}`;
 export const paletteCommands = commands.filter((c) => c.surfaces.includes("palette"));
 export const byId = (id: string) => {
   const c = commands.find((x) => x.id === id);

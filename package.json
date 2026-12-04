@@ -11,8 +11,8 @@
     "lineage": "./bin/lineage.ts"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/mcp-assets.mjs && next dev",
+    "build": "node scripts/mcp-assets.mjs && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
@@ -25,6 +25,8 @@
     "arch": "tsx scripts/arch-tables.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@modelcontextprotocol/server": "2.4.0",
     "@vercel/analytics": "^2.0.1",
     "@vercel/blob": "^2.9.0",
     "@vercel/speed-insights": "^2.1.1",
@@ -32,6 +34,7 @@
     "d3-scale": "^4.0.3",
     "d3-shape": "^3.2.1",
     "geist": "^1.9.2",
+    "mcp-handler": "2.5.0",
     "next": "16.4.6",
     "next-themes": "^0.4.6",
     "react": "19.3.1",
@@ -39,6 +42,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
     "@playwright/test": "^1.65.1",
     "@types/d3-scale": "^4.0.9",
     "@types/d3-shape": "^3.2.0",
