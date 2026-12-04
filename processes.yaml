@@ -23,6 +23,39 @@ processes:
     accept: "Playwright: 5 seeds — replay, hover-trace, checkout, theme, ⌘K, 0 console errors"
     budget: "INP ≤ 200 ms, LCP ≤ 2.5 s, $0"
     code: src/components/PaperView.tsx
+  - id: FE.paper.svg
+    layer: front-end
+    status: mvp
+    trigger: an MCP paper_* tool builds its view model
+    input: Graph
+    processing: "rule: layoutGraph (same as GitGraph.tsx) → static SVG string with CSS variables; nodes with an arXiv id carry data-arxiv"
+    output: "SVG string (~10 KB) inside PaperViewModel.svg"
+    fails_as: "n/a (pure function of a valid Graph)"
+    accept: "vitest src/lib/svg.test.ts: escaped text, one data-arxiv per plotted arXiv node, one path group per branch"
+    budget: "< 5 ms, $0"
+    code: src/lib/svg.ts
+  - id: FE.paper.view
+    layer: front-end
+    status: mvp
+    trigger: Claude (or any MCP Apps host) renders the ui://lineage/paper.html resource for a paper_* tool result
+    input: "PaperViewModel (tool result structuredContent), host context (theme, fonts)"
+    processing: "rule: tabs log --graph / blame / stakes, stats strip; click a node → tools/call paper_map in place (back stack); Open in Lineage → ui/open-link"
+    output: "inline view; states loading → ready | error (tool isError text)"
+    fails_as: "error line in the view; the model still has the text content"
+    accept: "Simulated MCP Apps host (Playwright, 2026-12-04): ui/initialize → tool-result → size-changed; click re-roots to 1705.04304; openLink returns the lineage URL. Not yet tested inside Claude Desktop"
+    budget: "first paint after tool result ≤ 200 ms (bridge cached 1 d), $0"
+    code: src/mcp/view.ts
+  - id: MW.mcp.serve
+    layer: middleware
+    status: mvp
+    trigger: "POST /mcp (MCP streamable HTTP, stateless)"
+    input: "tools/call paper_map|paper_blame|paper_stakes {arxivId} · author_search {name} · author_timeline {author, arxivOnly?} · resources/read ui://lineage/paper.html"
+    processing: "rule: tools generated from commands.ts (surface mcp); paper tools call serveGraph (seed → Blob → live, same as /api/graph) and return paperText + PaperViewModel; author tools call OpenAlex"
+    output: "CallToolResult {content: text, structuredContent} or {isError, text}"
+    fails_as: "isError with the ApiError message (bad id, not found, busy + retryAfter)"
+    accept: "vitest src/app/mcp/route.test.ts (5 tests: tools/list = registry, seed map with 0 fetches and < 30 KB, stakes sum to 1, bad id isError, resource MIME + CSP)"
+    budget: "seed/stored paper p95 ≤ 300 ms; first scrape ≤ 6 s; $0"
+    code: src/app/mcp/route.ts
   - id: FE.author.render
     layer: front-end
     status: mvp

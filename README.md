@@ -12,9 +12,25 @@ arxiv.org/abs/1706.03762  →  lineage-graph.vercel.app/abs/1706.03762
 
 Swap the host in any arXiv link, paste it into the command bar, or type a researcher's name. Live at **https://lineage-graph.vercel.app**. Free, open source, and there is no AI model anywhere on the request path: every number is a rule you can check.
 
-[![The 35-second tour: Attention Is All You Need, its blame and stakes, then Ashish Vaswani's timeline](public/video/lineage-explainer-poster.jpg)](https://lineage-graph.vercel.app/#tour)
+[![The 35-second tour: Attention Is All You Need, its blame and stakes, then Ashish Vaswani's timeline](public/video/lineage-explainer-poster.jpg)](https://youtu.be/g1RFML4PwVg)
 
-▶ [Watch the 35-second tour](https://lineage-graph.vercel.app/#tour) (sound on; captions available) · [download the MP4](public/video/lineage-explainer.mp4)
+▶ [Watch the 35-second tour on YouTube](https://youtu.be/g1RFML4PwVg) (sound on; captions available) · [download the MP4](public/video/lineage-explainer.mp4)
+
+## Use it in Claude (MCP)
+
+Lineage is also a remote MCP server: **`https://lineage-graph.vercel.app/mcp`** (no sign-in, read-only).
+
+In Claude (web, desktop or Cowork): **Settings → Connectors → Add custom connector**, paste the URL, then ask *"map the lineage of arXiv 1706.03762"*. In Claude Code: `claude mcp add --transport http lineage https://lineage-graph.vercel.app/mcp`.
+
+| Tool | Returns |
+|---|---|
+| `paper_map` | The idea branches as an **interactive graph drawn right in the chat** (an MCP App), plus the ASCII graph for the model |
+| `paper_blame` | The same view opened on blame: who the lineage traces back to |
+| `paper_stakes` | The same view opened on stakes: each branch's share and the HHI |
+| `author_search` | OpenAlex author ids for a name |
+| `author_timeline` | A researcher's works by year, with arXiv ids to feed back into `paper_map` |
+
+In clients that support MCP Apps, the graph renders inline with the three tabs; click any ancestor to open its own lineage in place, or "Open in Lineage ↗" for the full site. Other clients get the same facts as text.
 
 ## Try it
 
@@ -78,7 +94,7 @@ Every command takes `--json` and returns the same schema as the API route it cal
 
 Optional env: `S2_API_KEY` (Semantic Scholar; without it the shared public pool is used with retry and backoff), `OPENALEX_API_KEY` (free at openalex.org/settings/api-key; needed on Vercel for the OpenAlex fallback and author timelines), `BLOB_READ_WRITE_TOKEN` or a connected Blob store (long storage; off when absent).
 
-`src/commands.ts` is the one registry for CLI commands, ⌘K entries and shortcuts. `processes.yaml` maps every process ID to its code. [`ARCHITECTURE.md`](ARCHITECTURE.md) has the ERD, five-layer architecture, sequence diagrams and operating envelope; decisions are in [`.claude/decisions/`](.claude/decisions/).
+`src/commands.ts` is the one registry for CLI commands, ⌘K entries, shortcuts and MCP tools. `processes.yaml` maps every process ID to its code. [`ARCHITECTURE.md`](ARCHITECTURE.md) has the ERD, five-layer architecture, sequence diagrams and operating envelope; decisions are in [`.claude/decisions/`](.claude/decisions/).
 
 ## The tour video
 

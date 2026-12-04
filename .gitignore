@@ -27,3 +27,6 @@ next-env.d.ts
 /.solofounder/
 /CLAUDE.md
 /scripts/live-probe.ts.local
+
+# MCP Apps bridge, copied from node_modules at build (scripts/mcp-assets.mjs)
+/public/mcp/
