@@ -19,7 +19,7 @@ Decisions: [`.claude/decisions/0001-lineage-mvp-build.md`](.claude/decisions/000
 ### Route map
 | Route | Screen | Reached from | Auth | Data |
 |---|---|---|---|---|
-| `/` | Landing (hero, one-minute tour video `#tour`, seeds) | Direct, Show HN | None | `src/data/seeds.ts` (static); `public/video/lineage-explainer.*` (static, 2.5 MB, `preload="none"` so LCP is unaffected) |
+| `/` | Landing (hero, 35-second tour video `#tour`, seeds) | Direct, Show HN | None | `src/data/seeds.ts` (static); `public/video/lineage-explainer.*` (static, 1.7 MB, `preload="none"` so LCP is unaffected) |
 | `/abs/[id]` | Paper view: `log --graph` | URL swap, paste box, seed row, checkout, ⌘K | None | Seeds: static props · others: `GET /api/graph/[id]` |
 | `/abs/[id]?tab=blame` | Paper view: `blame` | Tab, key `2` | None | same payload |
 | `/abs/[id]?tab=stakes` | Paper view: `stakes` | Tab, key `3` | None | same payload |
@@ -84,7 +84,7 @@ flowchart TD
     asearch -->|one match or click| author["/author/[id] timeline"]
     author -->|click lineage on an arXiv work| abs
     landing -->|click seed row| abs
-    landing -->|click watch the one-minute tour| tour["/#tour video (static MP4 + captions)"]
+    landing -->|click watch the 35-second tour| tour["/#tour video (static MP4 + captions)"]
     abs -->|key 2 or click blame| blame["/abs/[id]?tab=blame"]
     abs -->|key 3 or click stakes| stakes["/abs/[id]?tab=stakes"]
     blame -->|key 1| abs

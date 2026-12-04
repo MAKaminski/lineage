@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 const BASE = process.env.BASE || 'https://lineage-graph.vercel.app';
 const script = JSON.parse(fs.readFileSync('script.json', 'utf8'));
 const dur = Object.fromEntries(script.map((s) => [s.id, parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', `vo_${s.id}.wav`]).toString())]));
-const PAD = 0.9;
+const PAD = parseFloat(process.env.PAD || '0.55');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const CURSOR = `
@@ -66,20 +66,22 @@ async function clickLoc(page, loc) { await moveTo(page, loc); await sleep(180); 
     cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {});
   });
   // Show the intro card before frames start.
-  await page.evaluate(card('Every paper has a commit history.', 'See the ideas that went into any arXiv paper, who they came from, and how much each one counts.', ''));
+  await page.evaluate(card('Every paper you love is built on dozens you&#39;ve never read.', '', ''));
   await sleep(700);
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90, maxWidth: 1920, maxHeight: 1080, everyNthFrame: 1 });
 
   const scenes = [];
-  const scene = async (id, fn) => {
+  const scene = async (id, fn, hold = 0) => {  // hold: minimum seconds on screen, for animations longer than the line
     const t0 = Date.now() / 1000; scenes.push({ id, t: t0 });
     await fn();
-    const left = t0 + dur[id] + PAD - Date.now() / 1000;
+    const left = t0 + Math.max(dur[id] + PAD, hold) - Date.now() / 1000;
     if (left > 0) await sleep(left * 1000); else console.error(`scene ${id} overran by ${(-left).toFixed(2)}s`);
   };
 
   await scene('intro', async () => {
-    await sleep((dur.intro - 0.2) * 1000);
+    await sleep(2300);
+    await page.evaluate(() => { const t = document.querySelector('#__card div:nth-child(2)'); t.style.transition = 'opacity 250ms'; t.style.opacity = '0'; setTimeout(() => { t.innerHTML = 'What if you could <span style="color:var(--ac,#7cc4ff)">see them</span>?'; t.style.opacity = '1'; }, 260); });
+    await sleep((dur.intro - 2.3 + 0.2) * 1000);
     await page.evaluate(() => { const o = document.getElementById('__card'); o.style.opacity = '0'; setTimeout(() => o.remove(), 650); });
   });
 
@@ -100,7 +102,7 @@ async function clickLoc(page, loc) { await moveTo(page, loc); await sleep(180); 
     await page.mouse.move(640, 470, { steps: 20 });
     await sleep(300);
     await page.keyboard.press('r');
-  });
+  }, 7.6);  // the year-by-year replay runs ~6.5 s; let the branches finish merging into the paper
 
   await scene('blame', async () => { await clickLoc(page, page.getByRole('tab', { name: /blame/i })); await sleep(1600); await page.mouse.move(700, 470, { steps: 30 }); });
   await scene('stakes', async () => { await clickLoc(page, page.getByRole('tab', { name: /stakes/i })); await sleep(1600); await page.mouse.move(640, 420, { steps: 30 }); });
@@ -133,7 +135,7 @@ async function clickLoc(page, loc) { await moveTo(page, loc); await sleep(180); 
   });
 
   await scene('outro', async () => {
-    await page.evaluate(card('Find your favorite papers, and what went into making them.', 'Free · open source · no AI guessing: every number is a rule you can check.', 'lineage-graph.vercel.app'));
+    await page.evaluate(card('Find your favorite papers, and everything that went into making them.', 'Free · open source', 'lineage-graph.vercel.app'));
   });
 
   await cdp.send('Page.stopScreencast');

@@ -12,9 +12,9 @@ arxiv.org/abs/1706.03762  →  lineage-graph.vercel.app/abs/1706.03762
 
 Swap the host in any arXiv link, paste it into the command bar, or type a researcher's name. Live at **https://lineage-graph.vercel.app**. Free, open source, and there is no AI model anywhere on the request path: every number is a rule you can check.
 
-[![The one-minute tour: Attention Is All You Need, its blame and stakes, then Ashish Vaswani's timeline](public/video/lineage-explainer-poster.jpg)](https://lineage-graph.vercel.app/#tour)
+[![The 35-second tour: Attention Is All You Need, its blame and stakes, then Ashish Vaswani's timeline](public/video/lineage-explainer-poster.jpg)](https://lineage-graph.vercel.app/#tour)
 
-▶ [Watch the one-minute tour](https://lineage-graph.vercel.app/#tour) (sound on; captions available) · [download the MP4](public/video/lineage-explainer.mp4)
+▶ [Watch the 35-second tour](https://lineage-graph.vercel.app/#tour) (sound on; captions available) · [download the MP4](public/video/lineage-explainer.mp4)
 
 ## Try it
 
@@ -82,7 +82,7 @@ Optional env: `S2_API_KEY` (Semantic Scholar; without it the shared public pool 
 
 ## The tour video
 
-Recorded from the live site with Playwright (`scripts/video/`), so it can be re-cut when the UI changes: `record.mjs` drives the browser scene by scene, `music.py` synthesizes the music bed from scratch (no samples), and `compose.py` muxes it with ffmpeg. The narration is the [Piper](https://github.com/OHF-Voice/piper1-gpl) "joe" voice, whose training data is CC0.
+Recorded from the live site with Playwright (`scripts/video/`), so it can be re-cut when the UI changes: `record.mjs` drives the browser scene by scene, `music.py` synthesizes the music bed from scratch (no samples), and `compose.py` muxes it with ffmpeg. The narration is the [Kokoro](https://github.com/hexgrad/kokoro) v1.0 "af_heart" voice (Apache-2.0); the music is cut to the scenes, with a riser into "Meet Lineage" and a held chord on the end card.
 
 ---
 
