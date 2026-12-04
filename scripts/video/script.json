@@ -1,10 +1,10 @@
 [
- {"id":"intro","say":"Every paper is built on other papers. Lineage shows you exactly which ones.","cap":"Every paper is built on other papers. Lineage shows you exactly which ones."},
- {"id":"paste","say":"Paste any archive link. Or just swap archive dot org for lineage, right in the address bar.","cap":"Paste any arXiv link. Or just swap arxiv.org for lineage, right in the address bar."},
- {"id":"graph","say":"Here's Attention Is All You Need. Each line is a branch of ideas, merging over the years into the paper you're reading.","cap":"Here's Attention Is All You Need. Each line is a branch of ideas, merging over the years into the paper you're reading."},
- {"id":"blame","say":"Blame shows the people those ideas trace back to. Ranked, with the math right on screen.","cap":"Blame shows the people those ideas trace back to. Ranked, with the math right on screen."},
- {"id":"stakes","say":"Stakes weighs every branch. How much of the new method each line of earlier work really owns.","cap":"Stakes weighs every branch: how much of the new method each line of earlier work really owns."},
- {"id":"author","say":"Type a researcher's name, like Ashish Vaswani, and get everything they've written, on one timeline.","cap":"Type a researcher's name, like Ashish Vaswani, and get everything they've written, on one timeline."},
- {"id":"walk","say":"Click any paper, and you're inside its lineage. Keep walking back as far as you like.","cap":"Click any paper, and you're inside its lineage. Keep walking back as far as you like."},
- {"id":"outro","say":"Find your favorite papers, and what went into making them. Lineage. Free, open source, and every number is a rule you can check.","cap":"Find your favorite papers, and what went into making them. Lineage: free, open source, and every number is a rule you can check."}
+ {"id":"intro","say":"Every paper you love is built on dozens you've never read. What if you could see them?","cap":"Every paper you love is built on dozens you've never read. What if you could see them?"},
+ {"id":"paste","say":"Meet Lineage. Drop in any archive link.","cap":"Meet Lineage. Drop in any arXiv link."},
+ {"id":"graph","say":"And watch its history grow. Every branch is a line of ideas, merging into the paper.","cap":"And watch its history grow. Every branch is a line of ideas, merging into the paper."},
+ {"id":"blame","say":"See exactly who those ideas came from.","cap":"See exactly who those ideas came from."},
+ {"id":"stakes","say":"And how much each one really counts.","cap":"And how much each one really counts."},
+ {"id":"author","say":"Or type a name. Ashish Vaswani. Twenty years of work, on one timeline.","cap":"Or type a name. Ashish Vaswani: twenty years of work, on one timeline."},
+ {"id":"walk","say":"Click any paper, and keep digging.","cap":"Click any paper, and keep digging."},
+ {"id":"outro","say":"Lineage. Find your favorite papers, and everything that went into making them.","cap":"Lineage. Find your favorite papers, and everything that went into making them."}
 ]
