@@ -10,6 +10,7 @@ import { GitGraph } from "./GitGraph";
 import { Blame, CommitLog, MiniStakes, RefFlow, ShowPanel, Stakes, StatTicker } from "./Panels";
 import { useCommands } from "./Providers";
 import { Footer, Header } from "./Shell";
+import { idLabel, nodeKey, pathOfKey } from "@/lib/parse";
 
 export type Tab = "graph" | "blame" | "stakes";
 const TABS: [Tab, string, string][] = [["graph", "log --graph", "paper.map"], ["blame", "blame", "paper.blame"], ["stakes", "stakes", "paper.stakes"]];
@@ -49,7 +50,7 @@ export function PaperView({ g, initialTab = "graph" }: { g: Graph; initialTab?: 
     window.history.replaceState(null, "", u);
   }, []);
 
-  const checkout = useCallback((arxivId: string) => router.push(`/abs/${arxivId}`), [router]);
+  const checkout = useCallback((key: string) => router.push(pathOfKey(key)), [router]);
   const node = g.nodes.find((n) => n.id === sel);
 
   const replay = useCallback(() => {
@@ -89,7 +90,7 @@ export function PaperView({ g, initialTab = "graph" }: { g: Graph; initialTab?: 
     "paper.map": () => setTab("graph"),
     "paper.blame": () => setTab("blame"),
     "paper.stakes": () => setTab("stakes"),
-    "paper.checkout": () => { if (node?.arxivId) checkout(node.arxivId); else toast("This commit is not on arXiv"); },
+    "paper.checkout": () => { const k = node && nodeKey(node); if (k) checkout(k); else toast("This commit has no Semantic Scholar record to open"); },
     "view.replay": replay,
     "view.next": () => move(1),
     "view.prev": () => move(-1),
@@ -102,10 +103,10 @@ export function PaperView({ g, initialTab = "graph" }: { g: Graph; initialTab?: 
     "view.filter": () => setFilter((f) => { const n = FILTERS[(FILTERS.indexOf(f) + 1) % FILTERS.length]; toast(`filter: ${n ?? "all"}`); return n; }),
     "view.ascii": () => copy(toAscii(g), "ASCII graph copied"),
     "view.share": () => copy(window.location.href, "Link copied"),
-    "view.card": () => window.open(`/api/og/${g.head.arxivId}`, "_blank", "noopener"),
+    "view.card": () => window.open(`/api/og/${g.head.key}`, "_blank", "noopener"),
     "view.export": () => {
       const url = URL.createObjectURL(new Blob([JSON.stringify(g, null, 1)], { type: "application/json" }));
-      const a = Object.assign(document.createElement("a"), { href: url, download: `lineage-${g.head.arxivId.replace("/", "_")}.json` });
+      const a = Object.assign(document.createElement("a"), { href: url, download: `lineage-${g.head.key.replace(/[/:]/g, "_")}.json` });
       a.click();
       URL.revokeObjectURL(url);
     },
@@ -117,7 +118,7 @@ export function PaperView({ g, initialTab = "graph" }: { g: Graph; initialTab?: 
 
   return (
     <div ref={rootRef} data-paper-view style={{ minHeight: "100vh" }}>
-      <Header initial={`arxiv.org/abs/${g.head.arxivId}`}>
+      <Header initial={g.head.arxivId ? `arxiv.org/abs/${g.head.arxivId}` : g.head.key}>
         <button className="btn" onClick={() => run("view.ascii")}>Copy ASCII graph</button>
         <button className="btn" onClick={() => run("view.card")}>Share card</button>
       </Header>
@@ -125,7 +126,7 @@ export function PaperView({ g, initialTab = "graph" }: { g: Graph; initialTab?: 
       <section className="titlebar">
         <div style={{ maxWidth: 860 }}>
           <div className="mono mu" style={{ fontSize: 12.5 }}>
-            <span className="headtag">HEAD</span> {g.head.arxivId} · {date} · {g.head.authors.length} authors
+            <span className="headtag">HEAD</span> {idLabel(g.head)} · {date} · {g.head.authors.length} authors
             {g.meta.source === "seed" && <> · <span style={{ color: "var(--hash)" }}>pre-built seed</span></>}
           </div>
           <h1 className="h1">{g.head.title}</h1>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { Graph } from "@/lib/schema";
+import { pathOfKey } from "@/lib/parse";
 import { PaperView } from "./PaperView";
 import { Empty, GenericError, Loading, UpstreamError } from "./States";
 
@@ -29,6 +30,10 @@ export function PaperLoader({ id }: { id: string }) {
     fetchGraph(id).then((next) => { if (alive) setS(next); });
     return () => { alive = false; };
   }, [id, attempt]);
+  // A DOI resolves server-side to an arXiv or S2 key: show the canonical URL without a reload (OPP-2.1).
+  useEffect(() => {
+    if (s.k === "ready" && s.g.head.key !== id) window.history.replaceState(null, "", pathOfKey(s.g.head.key) + window.location.search);
+  }, [s, id]);
   const retry = useCallback(() => { setS({ k: "loading" }); setAttempt((a) => a + 1); }, []);
 
   if (s.k === "loading") return <Loading id={id} />;

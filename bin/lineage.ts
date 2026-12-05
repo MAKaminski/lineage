@@ -6,7 +6,7 @@
  */
 import { execFile } from "node:child_process";
 import { cliCommands, type Command } from "../src/commands.ts";
-import { parseArxiv } from "../src/lib/parse.ts";
+import { parsePaper, pathOfKey } from "../src/lib/parse.ts";
 import { mergesText } from "../src/lib/merges-text.ts";
 import { parseRepo } from "../src/lib/repo.ts";
 
@@ -55,7 +55,7 @@ async function getJson(path: string): Promise<{ text: string; data: unknown }> {
   return { text, data: JSON.parse(text) };
 }
 
-type G = { head: { title: string; year: number | null; arxivId: string }; stats: { refs: number; resolved: number; hhi: number; totalPoints: number }; nodes: { title: string; short: string; year: number | null; primary: string; influential: boolean; points: number; branch: string }[]; people: { name: string; score: number; papers: number; paperShorts: string[]; math: string; stake: number }[]; branches: { name: string; points: number; stake: number; nodes: string[] }[] };
+type G = { head: { title: string; year: number | null; arxivId: string | null; key?: string }; stats: { refs: number; resolved: number; hhi: number; totalPoints: number }; nodes: { title: string; short: string; year: number | null; primary: string; influential: boolean; points: number; branch: string }[]; people: { name: string; score: number; papers: number; paperShorts: string[]; math: string; stake: number }[]; branches: { name: string; points: number; stake: number; nodes: string[] }[] };
 
 const TYPE_COL: Record<string, string> = { methodology: "34", result: "33", background: "37", untyped: "90" };
 
@@ -69,10 +69,10 @@ async function run(cmd: Command, flags: Record<string, string | boolean>, pos: s
   if (cmd.noun === "author") return runAuthor(cmd, flags, pos);
   if (cmd.noun === "repo") return runRepo(flags, pos);
   const raw = pos[0];
-  if (!raw) throw new UserError(`missing <arxivId>. Try: lineage ${cmd.noun} ${cmd.verb} 2605.15156`);
-  const p = parseArxiv(raw);
+  if (!raw) throw new UserError(`missing <paper>. Try: lineage ${cmd.noun} ${cmd.verb} 2605.15156 (or doi:10.x/y, s2:<id>)`);
+  const p = parsePaper(raw);
   if (!p.ok) throw new UserError(p.error);
-  const url = `${API}/abs/${p.id}`;
+  let url = `${API}${p.path}`;
 
   if (cmd.verb === "checkout") {
     if (flags.print) return out(url);
@@ -82,8 +82,9 @@ async function run(cmd: Command, flags: Record<string, string | boolean>, pos: s
     return;
   }
 
-  const { text, data } = await getJson(`/api/graph/${p.id}`);
+  const { text, data } = await getJson(`/api/graph/${p.key}`);
   const g = data as G;
+  if (g.head?.key) url = `${API}${pathOfKey(g.head.key)}`; // a DOI resolves to /abs or /paper
   if (cmd.verb === "map") {
     if (flags.json) return out(text.trim());
     out(`${c("1", g.head.title)} (${g.head.year ?? "?"}) · ${g.stats.refs} references, ${g.stats.resolved} resolved`);

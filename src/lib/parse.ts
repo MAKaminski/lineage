@@ -27,6 +27,47 @@ export function parseArxiv(raw: string): ParseResult {
   return { ok: false, error: `"${raw.trim()}" is not an arXiv id. Try 2605.15156, an arxiv.org link, or an author name.` };
 }
 
+/* ---------- OPP-2.1 (issue #10): any resolved paper, by arXiv id, DOI or Semantic Scholar id ---------- */
+
+export type PaperKind = "arxiv" | "doi" | "s2";
+/** key: arXiv id ("1706.03762"), "s2:<40-hex>", or "doi:<doi>" (input only: the server resolves it to one of the other two). */
+export type PaperRef = { ok: true; kind: PaperKind; id: string; key: string; path: string } | { ok: false; error: string };
+
+const DOI = /^10\.\d{4,9}\/\S+$/;
+const S2ID = /^[0-9a-f]{40}$/;
+const ARXIV_DOI = /^10\.48550\/arxiv\.(.+)$/i;
+
+/** Route for a paper key: /abs/{arxiv}, /paper/{s2Id} or /doi/{doi}. */
+export function pathOfKey(key: string): string {
+  if (key.startsWith("s2:")) return `/paper/${key.slice(3)}`;
+  if (key.startsWith("doi:")) return `/doi/${key.slice(4)}`;
+  return `/abs/${key}`;
+}
+
+const ref = (kind: PaperKind, id: string): PaperRef => {
+  const key = kind === "arxiv" ? id : `${kind}:${id}`;
+  return { ok: true, kind, id, key, path: pathOfKey(key) };
+};
+
+/** FE.url.parse: arXiv first (unchanged), then DOI (bare, doi:, doi.org, /doi/ route), then S2 id (bare, s2:, semanticscholar.org, /paper/ route). */
+export function parsePaper(raw: string): PaperRef {
+  const a = parseArxiv(raw);
+  let s = (raw ?? "").trim();
+  if (!s) return { ok: false, error: a.ok ? "" : a.error };
+  // a DOI path segment can look like a legacy arXiv id, so DOIs are checked before trusting the arXiv parse
+  const doiCand = decodeURIComponent(s.replace(/^https?:\/\//i, "").replace(/^(dx\.)?doi\.org\//i, "").replace(/^[^/]*\/doi\//i, "").replace(/^doi:\s*/i, "")).replace(/[?#].*$/, "").replace(/[.,;]+$/, "");
+  if (DOI.test(doiCand)) {
+    const ax = doiCand.match(ARXIV_DOI);
+    if (ax) { const p = parseArxiv(ax[1]); if (p.ok) return ref("arxiv", p.id); }
+    return ref("doi", doiCand.toLowerCase());
+  }
+  if (a.ok) return ref("arxiv", a.id);
+  s = s.replace(/^https?:\/\//i, "").replace(/[?#].*$/, "").replace(/\/+$/, "").replace(/^s2:\s*/i, "");
+  const last = s.split("/").pop() ?? "";
+  if (S2ID.test(last.toLowerCase()) && (s === last || /semanticscholar\.org\/paper\//i.test(s) || /\/paper\//.test(s))) return ref("s2", last.toLowerCase());
+  return { ok: false, error: `"${raw.trim()}" is not an arXiv id, DOI or Semantic Scholar id. Try 2605.15156, 10.1162/neco.1997.9.8.1735, or an author name.` };
+}
+
 /** Route-safe: legacy ids contain "/", so the URL segment may arrive split. */
 export function idFromSegments(segments: string | string[]): string {
   return Array.isArray(segments) ? segments.map(decodeURIComponent).join("/") : decodeURIComponent(segments);
@@ -42,3 +83,12 @@ export function looksLikeName(raw: string): boolean {
 export function looksLikeFullName(raw: string): boolean {
   return looksLikeName(raw) && /\S\s+\S/.test(raw.trim());
 }
+
+/** Short id for display: the arXiv id, else "s2:" + the first 7 hex of the S2 paperId. */
+export const idLabel = (h: { arxivId: string | null; s2PaperId: string }) => h.arxivId ?? `s2:${h.s2PaperId.slice(0, 7)}`;
+/** Where the id comes from, for prose: "arXiv 1706.03762" or "Semantic Scholar 2e9d221…". */
+export const sourceLabel = (h: { arxivId: string | null; s2PaperId: string }) => (h.arxivId ? `arXiv ${h.arxivId}` : `Semantic Scholar ${h.s2PaperId.slice(0, 7)}…`);
+
+/** Checkout key for a reference: its arXiv id, else its Semantic Scholar id (OPP-2.1); null for OpenAlex-only or detached refs. */
+export const nodeKey = (n: { arxivId: string | null; id: string; resolved: boolean }): string | null =>
+  n.arxivId ?? (n.resolved && S2ID.test(n.id) ? `s2:${n.id}` : null);

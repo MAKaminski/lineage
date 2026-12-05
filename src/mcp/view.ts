@@ -81,7 +81,7 @@ function render() {
       vm.branches.map((b) => '<div class="row mono"><span style="color:' + col(b.color) + '">●</span><span>' + esc(b.name) + '</span><span class="mu">' + b.points + " pts · " + b.count + ' refs</span><span class="r">' + pct(b.stake) + "</span></div>").join("");
   }
   root.innerHTML =
-    '<div class="top"><div><div class="kick mono"><b>HEAD</b> ' + esc(vm.arxivId) + " · " + (vm.year ?? "") + "</div><h1>" + esc(vm.title) + '</h1><div class="au">' + esc(vm.authors) + "</div></div>" +
+    '<div class="top"><div><div class="kick mono"><b>HEAD</b> ' + esc(vm.arxivId || vm.key) + " · " + (vm.year ?? "") + "</div><h1>" + esc(vm.title) + '</h1><div class="au">' + esc(vm.authors) + "</div></div>" +
     '<div class="tabs" role="tablist">' + [["graph", "log --graph"], ["blame", "blame"], ["stakes", "stakes"]].map(([t, l]) => '<button class="tab" role="tab" data-tab="' + t + '" aria-selected="' + (vm.tab === t) + '">' + l + "</button>").join("") + "</div></div>" +
     '<div class="stats mono">' + tiles.map(([k, v]) => '<div class="st"><div class="k">' + k + '</div><div class="v">' + v + "</div></div>").join("") + "</div>" +
     '<div class="pane">' + pane + "</div>" +

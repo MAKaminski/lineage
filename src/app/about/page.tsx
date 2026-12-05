@@ -25,7 +25,7 @@ export default function About() {
           <li>Some references don&apos;t resolve to a Semantic Scholar paper; they appear as <b>detached</b> and are counted in the stats. Lines that are not citations at all (checklist questions, figure text, single words) score 0 and are folded as &quot;lines skipped&quot;.</li>
           <li>When Semantic Scholar has a paper but no references for it, they come from <a href="https://openalex.org">OpenAlex</a>. OpenAlex records no citing sentences or citation types, so those graphs are all <b>untyped</b> (1 point per reference); branches still form from how the references cite each other.</li>
           <li>Very new papers can take a few days to be indexed.</li>
-          <li>Depth is one hop: the paper&apos;s own references.</li>
+          <li>Depth is one hop: the paper&apos;s own references. Any reference Semantic Scholar resolves can be checked out, on arXiv or not: papers not on arXiv open at <code>/paper/&lt;Semantic Scholar id&gt;</code>, and a DOI works too (<code>/doi/10.1162/neco.1997.9.8.1735</code>).</li>
         </ul>
         <h2>CLI</h2>
         <pre className="mono panel" style={{ padding: 14, fontSize: 12.5, overflowX: "auto" }}>{cliCommands.map((c) => `lineage ${c.noun} ${c.verb}${c.arg ? ` <${c.arg.name}>` : ""}`.padEnd(38) + c.help).join("\n")}</pre>
