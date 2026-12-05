@@ -1,6 +1,7 @@
 import { assignBranches, hhi } from "./branch";
 import { headOf, pointsOf, toNodes } from "./normalize";
 import { rankPeople } from "./rank";
+import { annotatePeople, assignMerges, mergeBases } from "./merge";
 import { buildSankey } from "./sankey";
 import { Graph, type Meta, type RawBundle, type Stats } from "./schema";
 import { bucketTimeline } from "./timeline";
@@ -34,6 +35,9 @@ export function buildGraph(raw: RawBundle, arxivId: string, opts: { source: Meta
     crossCitations,
   };
 
+  const { merges } = assignMerges(nodes, edgeMap);
+  const convergence = mode === "lanes" ? [] : mergeBases(nodes, branches, merges);
+
   const warnings: string[] = [];
   const gap = head.referenceCount !== null ? head.referenceCount - nodes.length : null;
   const refSource = raw.refSource ?? "s2";
@@ -42,15 +46,17 @@ export function buildGraph(raw: RawBundle, arxivId: string, opts: { source: Meta
   if (junk.length) warnings.push(`${junk.length} listed line${junk.length === 1 ? " is" : "s are"} not citations (checklist or figure text) and score 0.`);
   if (gap) warnings.push(`${provider} lists ${head.referenceCount} references but returned ${nodes.length} (Δ ${gap}).`);
   if (stats.resolved < stats.refs) warnings.push(`${stats.resolved} of ${stats.refs} references resolved.`);
-  if (mode === "lanes") warnings.push("Branches unavailable (upstream busy); showing lanes by citation type.");
+  if (mode === "lanes") warnings.push("Branches unavailable (upstream busy); showing lanes by citation type. Merges need the citation links, so none are drawn.");
   if (refSource === "s2" && nodes.length && nodes.every((n) => n.primary === "untyped")) warnings.push("Semantic Scholar has not labeled this paper's citations yet; all references are untyped.");
 
   return Graph.parse({
     head,
     nodes,
     edges,
+    merges,
+    convergence,
     branches,
-    people: rankPeople(nodes, head.authors, totalPoints),
+    people: annotatePeople(rankPeople(nodes, head.authors, totalPoints), nodes, convergence),
     headAuthors: head.authors,
     timeline: bucketTimeline(nodes),
     sankey: buildSankey(nodes),

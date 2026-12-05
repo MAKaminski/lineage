@@ -14,6 +14,7 @@ export default function About() {
         <h2>Branches</h2>
         <p>Two calls to Semantic Scholar per new paper: its references (with the citing sentences, citation type and an &quot;influential&quot; flag), then which of those references cite each other. Each reference&apos;s <i>parent</i> is the most recent earlier reference it cites, influential ones first. Parent chains form branches; a fork only becomes its own branch when it carries at least 6% of the points. The six biggest branches are named after their highest-scoring paper; the rest share <code>misc/</code>.</p>
         <p>Some papers cite many works that rarely cite each other, so most references land in <code>misc/</code>. When <code>misc/</code> holds more than 35% of the points, its papers first join a named branch that shares a distinctive title word, then papers sharing a word form <b>topic branches</b> named <code>~word/</code> (at least two papers each, up to six branches in all). The <code>~</code> marks a topic grouping by title, not a chain of citations; anything left stays in <code>misc/</code>.</p>
+        <p>Merges: every other earlier reference a paper cites is drawn as a merge; the merge-base is the most recent shared ancestor.</p>
         <h2>Papers behind a repo</h2>
         <p>Paste <code>owner/repo</code> or a GitHub URL. Lineage reads the README, <code>CITATION.cff</code> and up to 24 doc files from the repository, collects arXiv links, <code>arXiv:</code> tags and BibTeX <code>eprint</code> fields with plain pattern matching, and maps up to 8 of those papers. DOIs that are not on arXiv are listed but not mapped. If GitHub&apos;s API is rate-limited, only the README and <code>CITATION.cff</code> are read, and the page says so.</p>
         <h2>Points, blame and stakes</h2>
@@ -21,7 +22,7 @@ export default function About() {
         <h2>Limits</h2>
         <ul>
           <li>New papers often have no citation types yet. Those references show as <b>untyped</b> (no guessing: a keyword classifier scored worse than always saying &quot;background&quot;).</li>
-          <li>Some references don&apos;t resolve to a Semantic Scholar paper; they appear as <b>detached</b> and are counted in the stats.</li>
+          <li>Some references don&apos;t resolve to a Semantic Scholar paper; they appear as <b>detached</b> and are counted in the stats. Lines that are not citations at all (checklist questions, figure text, single words) score 0 and are folded as &quot;lines skipped&quot;.</li>
           <li>When Semantic Scholar has a paper but no references for it, they come from <a href="https://openalex.org">OpenAlex</a>. OpenAlex records no citing sentences or citation types, so those graphs are all <b>untyped</b> (1 point per reference); branches still form from how the references cite each other.</li>
           <li>Very new papers can take a few days to be indexed.</li>
           <li>Depth is one hop: the paper&apos;s own references.</li>

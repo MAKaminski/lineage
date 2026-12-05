@@ -7,6 +7,7 @@
 import { execFile } from "node:child_process";
 import { cliCommands, type Command } from "../src/commands.ts";
 import { parseArxiv } from "../src/lib/parse.ts";
+import { mergesText } from "../src/lib/merges-text.ts";
 import { parseRepo } from "../src/lib/repo.ts";
 
 const API = (process.env.LINEAGE_API ?? "https://lineage-graph.vercel.app").replace(/\/$/, "");
@@ -101,6 +102,10 @@ async function run(cmd: Command, flags: Record<string, string | boolean>, pos: s
     if (flags.json) return out(JSON.stringify(people));
     out(`  #  ${"AUTHOR".padEnd(24)} ${"PAPERS".padEnd(26)} ${"MATH".padEnd(34)} SCORE`);
     people.forEach((x, i) => out(`${String(i + 1).padStart(3)}  ${x.name.slice(0, 24).padEnd(24)} ${x.paperShorts.slice(0, 2).join(", ").slice(0, 26).padEnd(26)} ${x.math.split(" = ")[0].slice(0, 34).padEnd(34)} ${String(x.score).padStart(5)}`));
+  } else if (cmd.verb === "merges") {
+    const gm = data as Parameters<typeof mergesText>[0];
+    if (flags.json) return out(JSON.stringify(gm.convergence ?? []));
+    for (const l of mergesText({ ...gm, convergence: gm.convergence ?? [], merges: gm.merges ?? [] })) out(l);
   } else if (cmd.verb === "stakes") {
     if (flags.json) return out(JSON.stringify(g.branches));
     for (const b of g.branches) out(`  ${b.name.padEnd(18)} ${String(b.points).padStart(4)} / ${g.stats.totalPoints} pts  ${(b.stake * 100).toFixed(1).padStart(5)}%  ${"█".repeat(Math.round(b.stake * 40))}`);

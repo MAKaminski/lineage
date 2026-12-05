@@ -148,12 +148,27 @@ export function Blame({ g }: { g: Graph }) {
           <span style={{ width: 180, fontFamily: "var(--font-geist-sans)", fontSize: 14, fontWeight: 500 }} title={p.paperShorts.join(", ")}>{p.name}</span>
           <Tag b={bmap.get(p.branch)} branchId={p.branch} />
           <span className="track"><span style={{ display: "block", height: "100%", width: `${(p.score / max) * 100}%`, background: branchColor(bmap.get(p.branch)?.color ?? -1) }} /></span>
-          <span className="mu" style={{ width: 210, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={p.math}>{p.math}</span>
+          <span className="mu" style={{ width: 170, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={p.math}>{p.math}</span>
+          <BlameChips g={g} p={p} />
           <span style={{ width: 56, textAlign: "right", fontWeight: 600 }}>{pct(p.stake)}</span>
         </div>
       ))}
       <div className="peoplerow mu" style={{ fontSize: 12 }}>HEAD: {g.headAuthors.map((a) => a.name).join(", ")}</div>
     </div>
+  );
+}
+
+/** issue #9: how many branches a person spans, and where their top two converge */
+function BlameChips({ g, p }: { g: Graph; p: Graph["people"][number] }) {
+  const named = (p.branches ?? []).filter((b) => b !== "misc");
+  if (named.length < 2) return <span style={{ width: 260, flex: "none" }} />;
+  const base = p.mergeBase ? g.nodes.find((n) => n.id === p.mergeBase) : null;
+  const chip = { fontSize: 11, padding: "1px 6px", border: "1px solid var(--line)", borderRadius: 10, whiteSpace: "nowrap" as const };
+  return (
+    <span className="mono mu" style={{ width: 260, flex: "none", display: "flex", gap: 4, overflow: "hidden" }} data-blame-chips>
+      <span style={chip} title={named.map((b) => b + "/").join(", ")}>{named.length} branches</span>
+      <span style={chip} title={base ? `${named[0]}/ and ${named[1]}/ both trace back to ${base.title} (${base.year ?? "?"})` : `${named[0]}/ and ${named[1]}/ share no ancestor in this reference list`}>{base ? `merge-base: ${base.short}` : "independent at depth 1"}</span>
+    </span>
   );
 }
 

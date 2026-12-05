@@ -26,6 +26,7 @@ export function PaperView({ g, initialTab = "graph" }: { g: Graph; initialTab?: 
   const skipped = useMemo(() => g.nodes.filter((n) => n.kind === "notCitation"), [g]);
   const [sel, setSel] = useState<string | null>(() => [...g.nodes].sort((a, b) => b.points - a.points || (b.citationCount ?? 0) - (a.citationCount ?? 0))[0]?.id ?? null);
   const [hov, setHov] = useState<string | null>(null);
+  const [showMerges, setShowMerges] = useState(() => g.merges.length > 0 && g.merges.length <= 60);
   const [filter, setFilter] = useState<Primary | null>(null);
   const years = useMemo(() => [...new Set(g.nodes.filter((n) => n.plotted).map((n) => n.year as number))].sort((a, b) => a - b), [g]);
   const stops = useMemo(() => replayStops(years), [years]);
@@ -93,6 +94,11 @@ export function PaperView({ g, initialTab = "graph" }: { g: Graph; initialTab?: 
     "view.next": () => move(1),
     "view.prev": () => move(-1),
     "view.open": () => { if (node) window.open(node.arxivId ? arxivLink(node.arxivId) : paperLink(node.resolved ? node.id : null), "_blank", "noopener"); },
+    "view.merges": () => {
+      if (g.meta.branchMode === "lanes") return toast("Merges need the citation links, which are unavailable in lanes mode");
+      if (!g.merges.length) return toast("No cross-branch citations — every branch is independent at depth 1");
+      setShowMerges((v) => { toast(v ? "merges hidden" : `${g.merges.length} merges shown`); return !v; });
+    },
     "view.filter": () => setFilter((f) => { const n = FILTERS[(FILTERS.indexOf(f) + 1) % FILTERS.length]; toast(`filter: ${n ?? "all"}`); return n; }),
     "view.ascii": () => copy(toAscii(g), "ASCII graph copied"),
     "view.share": () => copy(window.location.href, "Link copied"),
@@ -146,9 +152,12 @@ export function PaperView({ g, initialTab = "graph" }: { g: Graph; initialTab?: 
           {tab === "graph" && (
             <>
               <div className="panel graph">
-                <GitGraph g={g} sel={sel} hov={hov} cutYear={cut} filter={filter} onPick={setSel} onHover={setHov} onCheckout={checkout} />
+                <GitGraph g={g} sel={sel} hov={hov} cutYear={cut} filter={filter} showMerges={showMerges} onPick={setSel} onHover={setHov} onCheckout={checkout} />
                 <div className="toolbar">
                   <button className="btn btn-ac" onClick={replay} style={{ minHeight: 36 }}>▶ Replay history</button>
+                  <button className="btn" style={{ minHeight: 36 }} aria-pressed={showMerges} data-merge-toggle disabled={g.meta.branchMode === "lanes" || !g.merges.length}
+                    title={g.meta.branchMode === "lanes" ? "Merges need the citation links, which are unavailable in lanes mode" : !g.merges.length ? "No cross-branch citations — every branch is independent at depth 1" : "Every other earlier reference a paper cites, drawn dashed (m)"}
+                    onClick={() => run("view.merges")}>{showMerges ? "hide" : "show"} {g.merges.length} merges <span className="mu">m</span></button>
                   {stops.map((y) => (
                     <button key={y} className="yr" aria-pressed={cut !== null && cut >= y && (stops[stops.indexOf(y) + 1] === undefined || cut < stops[stops.indexOf(y) + 1])} onClick={() => { clearInterval(timer.current); setCut(y); }}>{y}</button>
                   ))}

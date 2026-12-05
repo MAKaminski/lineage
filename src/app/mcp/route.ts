@@ -3,6 +3,7 @@ import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
 import { byId, mcpToolName } from "@/commands";
 import { fetchTimeline, isAuthorId, OpenAlexError, searchAuthors } from "@/lib/authors";
+import { mergesText } from "@/lib/merges-text";
 import { parseRepo, RepoError } from "@/lib/repo";
 import { buildRepoPapers } from "@/lib/repo-papers";
 import type { AuthorTimeline, RepoPapers } from "@/lib/schema";
@@ -68,6 +69,19 @@ const handler = (req: Request) => {
       paperTool("paper.map", "graph");
       paperTool("paper.blame", "blame");
       paperTool("paper.stakes", "stakes");
+
+      // ---- paper_merges (issue #9): text only, the table is the answer ----
+      const mg = byId("paper.merges");
+      server.registerTool(
+        mcpToolName(mg),
+        { title: mg.title, description: `${mg.help}. Every number is a rule: a merge is an in-set citation that is not the parent link; the merge-base is the most recent reference both branches reach.`, inputSchema: arxivArg, annotations: READ_ONLY },
+        async ({ arxivId }) => {
+          const r = await serveGraph(arxivId.trim(), null, `mcp.${mcpToolName(mg)}`);
+          if (!r.ok) return fail(`${r.error.message}${r.error.retryAfter ? ` Retry in ${r.error.retryAfter}s.` : ""}`);
+          const g = r.graph;
+          return { content: [{ type: "text", text: [`${g.head.title} (${g.head.year ?? "?"}), arXiv ${g.head.arxivId}`, "", ...mergesText(g), "", `Full view: ${SITE.url}/abs/${g.head.arxivId} (press m for merge edges)`].join("\n") }], structuredContent: { convergence: g.convergence } };
+        },
+      );
 
       // ---- author_search ----
       const search = byId("author.search");

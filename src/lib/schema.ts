@@ -68,6 +68,10 @@ export const Person = z.object({
   branch: z.string(),
   stake: z.number(),
   math: z.string(),
+  /** Every branch this person scores on, most points first (issue #9) */
+  branches: z.array(z.string()).optional(),
+  /** Merge-base node id of the person's top two named branches; null = independent at depth 1 */
+  mergeBase: z.string().nullable().optional(),
 });
 export type Person = z.infer<typeof Person>;
 
@@ -114,10 +118,19 @@ export const Meta = z.object({
 });
 export type Meta = z.infer<typeof Meta>;
 
+/** MW.merge.assign: an in-set citation that is not the parent link (target not newer than source) */
+export const Merge = z.object({ source: z.string(), target: z.string(), crossBranch: z.boolean() });
+export type Merge = z.infer<typeof Merge>;
+/** MW.merge.base: per named-branch pair, the most recent node both reach; null = independent at depth 1 */
+export const Convergence = z.object({ a: z.string(), b: z.string(), mergeBase: z.string().nullable(), shared: z.number().int() });
+export type Convergence = z.infer<typeof Convergence>;
+
 export const Graph = z.object({
   head: Head,
   nodes: z.array(Node),
   edges: z.array(z.object({ source: z.string(), target: z.string() })), // parent links
+  merges: z.array(Merge).default([]),
+  convergence: z.array(Convergence).default([]),
   branches: z.array(Branch),
   people: z.array(Person),
   headAuthors: z.array(Author),

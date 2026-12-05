@@ -156,3 +156,26 @@ test.describe("routes", () => {
     await expect(page.getByText("lineage paper map <arxivId>")).toBeVisible();
   });
 });
+
+test("merges (issue #9): m toggles dashed merge edges; hovering a branch marks its merge-bases; blame chips", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/abs/1706.03762");
+  await page.locator("[data-paper-view][data-ready]").waitFor();
+  await expect(page.locator("[data-merge-toggle]")).toContainText("show 141 merges");
+  await expect(page.locator("[data-merges]")).toHaveCount(0); // default off above 60
+  await page.keyboard.press("m");
+  await expect(page.locator("[data-merges]")).toHaveAttribute("data-merges", "141");
+  await page.getByText("deep-residual/", { exact: true }).first().hover();
+  await expect.poll(async () => page.locator("[data-merge-base]").count()).toBeGreaterThan(0);
+  await page.keyboard.press("m");
+  await expect(page.locator("[data-merges]")).toHaveCount(0);
+  await page.keyboard.press("2");
+  await expect(page.locator("[data-blame-chips]").first()).toContainText("merge-base:");
+  expect(errors).toEqual([]);
+});
+
+test("junk rule (issue #10): 2202.05262 folds 15 non-citation lines", async ({ page }) => {
+  await page.goto("/abs/2202.05262");
+  await page.locator("[data-paper-view][data-ready]").waitFor();
+  await expect(page.locator("[data-skipped]")).toHaveAttribute("data-skipped", "15");
+});
