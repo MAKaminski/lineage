@@ -7,6 +7,7 @@
 import { execFile } from "node:child_process";
 import { cliCommands, type Command } from "../src/commands.ts";
 import { parseArxiv } from "../src/lib/parse.ts";
+import { parseRepo } from "../src/lib/repo.ts";
 
 const API = (process.env.LINEAGE_API ?? "https://lineage-graph.vercel.app").replace(/\/$/, "");
 const out = (s: string) => process.stdout.write(s + "\n");
@@ -47,7 +48,7 @@ async function getJson(path: string): Promise<{ text: string; data: unknown }> {
   let r: Response;
   try { r = await fetch(API + path, { signal: AbortSignal.timeout(30_000) }); } catch (e) { throw new UpstreamError(`could not reach ${API}: ${String(e)}`); }
   const text = await r.text();
-  if (r.status === 404) throw new UserError(path.startsWith("/api/author") ? "OpenAlex has no author with this id." : "Semantic Scholar hasn't indexed this paper yet (new papers can lag a few days).");
+  if (r.status === 404) throw new UserError(path.startsWith("/api/author") ? "OpenAlex has no author with this id." : path.startsWith("/api/repo") ? JSON.parse(text).message ?? "GitHub has no such public repository." : "Semantic Scholar hasn't indexed this paper yet (new papers can lag a few days).");
   if (r.status === 400) throw new UserError(JSON.parse(text).message ?? "bad request");
   if (!r.ok) throw new UpstreamError(`upstream ${r.status}: ${(() => { try { return JSON.parse(text).message; } catch { return text.slice(0, 120); } })()}`);
   return { text, data: JSON.parse(text) };
@@ -65,6 +66,7 @@ async function run(cmd: Command, flags: Record<string, string | boolean>, pos: s
     return;
   }
   if (cmd.noun === "author") return runAuthor(cmd, flags, pos);
+  if (cmd.noun === "repo") return runRepo(flags, pos);
   const raw = pos[0];
   if (!raw) throw new UserError(`missing <arxivId>. Try: lineage ${cmd.noun} ${cmd.verb} 2605.15156`);
   const p = parseArxiv(raw);
@@ -104,6 +106,27 @@ async function run(cmd: Command, flags: Record<string, string | boolean>, pos: s
     for (const b of g.branches) out(`  ${b.name.padEnd(18)} ${String(b.points).padStart(4)} / ${g.stats.totalPoints} pts  ${(b.stake * 100).toFixed(1).padStart(5)}%  ${"█".repeat(Math.round(b.stake * 40))}`);
     out(`  HHI ${g.stats.hhi.toFixed(2)}`);
   }
+}
+
+type RP = { repo: { fullName: string; description: string | null; stars: number | null }; papers: { arxivId: string; foundIn: string; status: string; message: string | null; title: string | null; year: number | null; refs: number | null; branches: { name: string; stake: number }[] }[]; arxivIdsFound: number; dois: string[]; filesRead: number; warnings: string[] };
+
+/** lineage repo map <owner/name> (ADR 0007): the papers behind a repo, each with its top idea branches. */
+async function runRepo(flags: Record<string, string | boolean>, pos: string[]) {
+  const ref = parseRepo(pos[0] ?? "");
+  if (!ref) throw new UserError(`expected <owner/name>. Try: lineage repo map moov-io/watchman`);
+  const { text, data } = await getJson(`/api/repo/${ref.owner}/${ref.name}`);
+  if (flags.json) return out(text.trim());
+  const r = data as RP;
+  out(`${c("1", r.repo.fullName)}${r.repo.stars !== null ? c("2", ` ★ ${r.repo.stars}`) : ""}${r.repo.description ? ` · ${r.repo.description}` : ""}`);
+  if (!r.papers.length) out(`  this repo cites no arXiv papers (${r.filesRead} doc files read)`);
+  for (const p of r.papers) {
+    if (p.status !== "ok") { out(`  ${c("33", p.arxivId.padEnd(11))} ${c("2", `${p.message ?? p.status}  (${p.foundIn})`)}`); continue; }
+    out(`  ${c("33", p.arxivId.padEnd(11))} ${(p.title ?? "").slice(0, 60)} ${c("2", `(${p.year ?? "?"}) · ${p.refs} refs · ${p.foundIn}`)}`);
+    out(`  ${" ".repeat(11)} ${p.branches.map((b) => `${b.name} ${(b.stake * 100).toFixed(0)}%`).join("  ")}`);
+  }
+  if (r.dois.length) out(c("2", `  + ${r.dois.length} DOI${r.dois.length > 1 ? "s" : ""} not on arXiv (not mapped)`));
+  for (const w of r.warnings) err(c("33", `  ! ${w}`));
+  out(`open in browser: ${API}/repo/${r.repo.fullName}`);
 }
 
 type Cand = { id: string; name: string; works: number; citedBy: number; orcid: string | null; institution: string | null };

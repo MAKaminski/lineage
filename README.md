@@ -29,6 +29,7 @@ In Claude (web, desktop or Cowork): **Settings → Connectors → Add custom con
 | `paper_stakes` | The same view opened on stakes: each branch's share and the HHI |
 | `author_search` | OpenAlex author ids for a name |
 | `author_timeline` | A researcher's works by year, with arXiv ids to feed back into `paper_map` |
+| `repo_map` | The arXiv papers a GitHub repo cites, each with its largest idea branches |
 
 In clients that support MCP Apps, the graph renders inline with the three tabs; click any ancestor to open its own lineage in place, or "Open in Lineage ↗" for the full site. Other clients get the same facts as text.
 
@@ -41,8 +42,10 @@ In clients that support MCP Apps, the graph renders inline with the three tabs; 
 | [MeMo: Memory as a Model](https://lineage-graph.vercel.app/abs/2605.15156) | A brand-new paper whose ancestry is the story |
 | [Ashish Vaswani](https://lineage-graph.vercel.app/author/A5103024730) | 60 works from 2006 to 2026 on one timeline; 27 on arXiv, each opening its own lineage |
 | [Any author](https://lineage-graph.vercel.app/author?q=Yejin%20Choi) | Type a full name in the command bar; ambiguous names show a short pick list |
+| [optbinning](https://lineage-graph.vercel.app/repo/guillermo-navas-palencia/optbinning) | The papers behind a Python library: optimal binning and counterfactual scorecards, each as its own lineage |
+| [watchman](https://lineage-graph.vercel.app/repo/moov-io/watchman) | A Go sanctions-screening service whose matching paper is cited only in its `docs/` |
 
-## The four views
+## The views
 
 | View | Shortcut | Answers |
 |---|---|---|
@@ -51,18 +54,27 @@ In clients that support MCP Apps, the graph renders inline with the three tabs; 
 | `stakes` | `3` | A cap table of ideas: what share of the paper each branch owns, plus how concentrated it is (HHI) |
 | `checkout` | `Enter` | Re-root on any ancestor and keep walking back |
 | author timeline | type a name | Every work by year, coloured by type (journal, preprint, conference, thesis, book) |
+| repo | type `owner/repo` | The papers behind the code: every arXiv paper the repo's README, CITATION.cff and docs cite, each with its lineage |
 
 Everything is reachable from the keyboard: `⌘K` opens the palette with the same commands as the CLI.
 
 ## How the numbers work
 
 - **References**: two [Semantic Scholar](https://www.semanticscholar.org/?utm_source=api) calls per new paper: its references (citing sentences, citation type, influential flag), then which references cite each other. When Semantic Scholar has the paper but no references, they come from [OpenAlex](https://openalex.org) (untyped, no citing sentences).
-- **Branches**: each reference's parent is the most recent earlier reference it cites, influential first. The parent chains are the idea branches.
+- **Branches**: each reference's parent is the most recent earlier reference it cites, influential first. The parent chains are the idea branches. When citations between references are too sparse (over 35% of points left in `misc/`), the leftovers are grouped by a shared title word into `~word/` topic branches, marked as topics rather than citation chains.
 - **Points** per reference = 1 + 2 if influential + 1 if cited for methodology. **Stake** = branch points ÷ total points. **HHI** = Σ stake² (1.0 = one branch owns everything).
 - **Blame** credits each reference's points to its authors; the formula is printed next to every name.
 - **Authors** come from OpenAlex: one merged profile per person with ORCID, work types and venues. Works with an arXiv id link to their own lineage.
 
 Full method and known limits (untyped citations, unresolved references, depth 1): [/about](https://lineage-graph.vercel.app/about).
+
+## Papers behind a repo
+
+Paste `owner/repo` (or any github.com URL) into the command bar. Lineage reads the README, `CITATION.cff` and up to 24 doc files, finds every arXiv link, `arXiv:` tag and BibTeX `eprint`, and maps up to 8 of those papers. DOIs that are not on arXiv are listed but not mapped. Maintainers can copy a README badge from the page:
+
+```markdown
+[![lineage](https://img.shields.io/badge/lineage-2_papers-3ddc97)](https://lineage-graph.vercel.app/repo/OWNER/REPO)
+```
 
 ## Fast and free to run
 
@@ -78,6 +90,7 @@ pnpm lineage paper blame 1706.03762        # ranked people with their math
 pnpm lineage paper stakes 1706.03762       # branch shares and HHI
 pnpm lineage author search "Ashish Vaswani"
 pnpm lineage author timeline A5103024730
+pnpm lineage repo map moov-io/watchman     # the papers behind a GitHub repo
 ```
 
 Every command takes `--json` and returns the same schema as the API route it calls. `LINEAGE_API` points the CLI at another deployment.
