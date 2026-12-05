@@ -1,3 +1,4 @@
+import { classifyRef } from "./classify";
 import type { Author, Node, Primary, RawBundle, RawReference } from "./schema";
 
 export const AUTHOR_CAP = 10; // D7
@@ -56,7 +57,8 @@ export function toNodes(refs: RawReference[]): Node[] {
     const primary = primaryOf(intents);
     const all = authorsOf(p?.authors);
     const title = p?.title?.trim() || "(untitled reference)";
-    const year = typeof p?.year === "number" ? p.year : null;
+    const junk = classifyRef(p?.title, { resolved, authorCount: all.length }) === "notCitation";
+    const year = !junk && typeof p?.year === "number" ? p.year : null;
     return {
       id: resolved ? (p!.paperId as string) : `unresolved:${i}`,
       resolved,
@@ -71,11 +73,12 @@ export function toNodes(refs: RawReference[]): Node[] {
       influential,
       contexts: [...new Set((r.contexts ?? []).map((c) => c.trim()).filter(Boolean))].slice(0, CONTEXT_CAP).map((c) => (c.length > CONTEXT_CHARS ? c.slice(0, CONTEXT_CHARS - 1) + "…" : c)),
       citationCount: typeof p?.citationCount === "number" ? p.citationCount : null,
-      points: pointsOf(influential, primary),
+      points: junk ? 0 : pointsOf(influential, primary),
       branch: "misc",
       parent: null,
       lane: 0,
       plotted: resolved && year !== null,
+      ...(junk ? { kind: "notCitation" as const } : {}),
     };
   });
 }

@@ -30,7 +30,7 @@
   "arxivId": "2106.09685",
   "title": "LoRA: Low-Rank Adaptation of Large Language Models",
   "year": 2021,
-  "refs": 65,
+  "refs": 62,
   "branches": [
    "prefix-tuning/",
    "learning/",
@@ -44,7 +44,7 @@
   "arxivId": "2202.05262",
   "title": "Locating and Editing Factual Associations in GPT",
   "year": 2022,
-  "refs": 59,
+  "refs": 44,
   "branches": [
    "direct/",
    "editing/",
@@ -57,7 +57,7 @@
   "arxivId": "2605.15156",
   "title": "MeMo: Memory as a Model",
   "year": 2026,
-  "refs": 81,
+  "refs": 79,
   "branches": [
    "from-rag-to-me/",
    "attention/",

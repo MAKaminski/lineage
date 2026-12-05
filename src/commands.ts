@@ -65,6 +65,14 @@ export const commands: Command[] = [
     processes: ["MW.branch.assign", "FE.paper.render"], returns: "Branch[]",
   },
   {
+    id: "paper.merges", noun: "paper", verb: "merges", title: "merges — where idea branches converge",
+    help: "Per branch pair, the most recent shared ancestor (merge-base), or independent at depth 1",
+    surfaces: ["cli", "palette", "mcp"],
+    arg: { name: "arxivId", help: "arXiv id or arxiv.org URL" }, flags: [json],
+    route: "/abs/[id]?tab=graph", endpoint: "GET /api/graph/[id]",
+    processes: ["MW.merge.assign", "MW.merge.base", "FE.paper.render"], returns: "Convergence[]",
+  },
+  {
     id: "paper.checkout", noun: "paper", verb: "checkout", title: "Checkout (re-root on a paper)",
     help: "Open a paper's lineage; in the UI, re-root on the selected commit",
     surfaces: ["cli", "palette", "shortcut"], shortcut: "Enter",
@@ -112,6 +120,7 @@ export const commands: Command[] = [
   { id: "view.prev", noun: "view", verb: "prev", title: "Previous commit", help: "Move selection up", surfaces: ["shortcut"], shortcut: "k", route: "/abs/[id]", endpoint: "none", processes: ["FE.paper.render"] },
   { id: "view.open", noun: "view", verb: "open", title: "Open on arXiv / Semantic Scholar / OpenAlex", help: "Open the selected commit in a new tab", surfaces: ["palette", "shortcut"], shortcut: "o", route: "/abs/[id]", endpoint: "external link", processes: [] },
   { id: "view.filter", noun: "view", verb: "filter", title: "Cycle citation-type filter", help: "Show all / methodology / result / background / untyped", surfaces: ["palette", "shortcut"], shortcut: "f", route: "/abs/[id]", endpoint: "none", processes: ["FE.paper.render"] },
+  { id: "view.merges", noun: "view", verb: "merges", title: "Toggle merge edges", help: "Show every other earlier reference a paper cites as a dashed merge", surfaces: ["palette", "shortcut"], shortcut: "m", route: "/abs/[id]", endpoint: "none", processes: ["FE.paper.render"] },
   { id: "view.ascii", noun: "view", verb: "ascii", title: "Copy ASCII graph", help: "Copy the graph as text for Slack, HN or GitHub", surfaces: ["palette", "shortcut"], shortcut: "a", route: "/abs/[id]", endpoint: "none", processes: [] },
   { id: "view.share", noun: "view", verb: "share", title: "Copy share link", help: "Copy this paper's lineage URL", surfaces: ["palette", "shortcut"], shortcut: "s", route: "/abs/[id]", endpoint: "none", processes: [] },
   { id: "view.card", noun: "view", verb: "card", title: "Open share card", help: "Open the social image for this paper", surfaces: ["palette"], route: "/abs/[id]", endpoint: "GET /api/og/[id]", processes: ["MW.og.render"] },

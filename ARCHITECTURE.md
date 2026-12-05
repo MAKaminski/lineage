@@ -45,6 +45,7 @@ States per paper view: **loading** (clone log), **ready**, **partial** (banner: 
 | `lineage paper map` | `<arxivId>` `--all` `--json` | Build the lineage graph of an arXiv paper | Graph | 0 ok · 1 bad input · 2 upstream | `GET /api/graph/[id]` |
 | `lineage paper blame` | `<arxivId>` `--top` `--json` | Rank the people this paper's lineage traces back to | Person[] | 0 ok · 1 bad input · 2 upstream | `GET /api/graph/[id]` |
 | `lineage paper stakes` | `<arxivId>` `--json` | Share of influence by idea branch, with HHI | Branch[] | 0 ok · 1 bad input · 2 upstream | `GET /api/graph/[id]` |
+| `lineage paper merges` | `<arxivId>` `--json` | Per branch pair, the most recent shared ancestor (merge-base), or independent at depth 1 | Convergence[] | 0 ok · 1 bad input · 2 upstream | `GET /api/graph/[id]` |
 | `lineage paper checkout` | `<arxivId>` `--print` | Open a paper's lineage; in the UI, re-root on the selected commit | { url: string } | 0 ok · 1 bad input · 2 upstream | `GET /api/graph/[id]` |
 | `lineage author search` | `<name>` `--json` | Find people by name (names are ambiguous; pick by institution or ORCID) | AuthorCandidate[] | 0 ok · 1 bad input · 2 upstream | `GET /api/author/search?q=` |
 | `lineage author timeline` | `<authorId>` `--arxiv` `--json` | Every work of one author by year; arXiv papers link to their lineage | AuthorTimeline | 0 ok · 1 bad input · 2 upstream | `GET /api/author/[id]` |
@@ -59,6 +60,7 @@ States per paper view: **loading** (clone log), **ready**, **partial** (banner: 
 | Map a paper (log --graph) | /abs/[id]?tab=graph | `1` | `GET /api/graph/[id]` | clone-log skeleton | FE.url.parse, MW.graph.build, FE.paper.render |
 | blame — who the lineage traces back to | /abs/[id]?tab=blame | `2` | `GET /api/graph/[id]` | clone-log skeleton | MW.people.rank, FE.paper.render |
 | stakes — cap table of ideas | /abs/[id]?tab=stakes | `3` | `GET /api/graph/[id]` | clone-log skeleton | MW.branch.assign, FE.paper.render |
+| merges — where idea branches converge | /abs/[id]?tab=graph | ⌘K | `GET /api/graph/[id]` | clone-log skeleton | MW.merge.assign, MW.merge.base, FE.paper.render |
 | Checkout (re-root on a paper) | /abs/[id] | `Enter` | `GET /api/graph/[id]` | clone-log skeleton | FE.url.parse, MW.graph.build, FE.paper.render |
 | Find an author | /author?q=[name] | ⌘K | `GET /api/author/search?q=` | new tab / toast | FE.url.parse, MW.author.search |
 | Author timeline | /author/[id] | ⌘K | `GET /api/author/[id]` | new tab / toast | MW.author.timeline, FE.author.render |
@@ -69,6 +71,7 @@ States per paper view: **loading** (clone log), **ready**, **partial** (banner: 
 | Previous commit | /abs/[id] | `k` | `none` | instant (in payload) | FE.paper.render |
 | Open on arXiv / Semantic Scholar / OpenAlex | /abs/[id] | `o` | `external link` | new tab / toast | — |
 | Cycle citation-type filter | /abs/[id] | `f` | `none` | instant (in payload) | FE.paper.render |
+| Toggle merge edges | /abs/[id] | `m` | `none` | instant (in payload) | FE.paper.render |
 | Copy ASCII graph | /abs/[id] | `a` | `none` | instant (in payload) | — |
 | Copy share link | /abs/[id] | `s` | `none` | instant (in payload) | — |
 | Open share card | /abs/[id] | ⌘K | `GET /api/og/[id]` | new tab / toast | MW.og.render |
@@ -137,7 +140,7 @@ flowchart LR
         fw["Vercel platform DDoS mitigation [automatic, free; no rate-limit rule, ADR 0005]"]
     end
     subgraph AI["Middleware — AI"]
-        rules["Tier 0 rules: branch.assign, people.rank, timeline, sankey [<10 ms, $0]"]
+        rules["Tier 0 rules: ref.classify, branch.assign, merge.assign, merge.base, people.rank, timeline, sankey [<15 ms, $0]"]
         ollama["Tier 1 Ollama 8B Q4 [~5-6 GB], E5 offline only (not built)"]
     end
     subgraph BE["Back-end (no database)"]
@@ -208,6 +211,10 @@ flowchart LR
 erDiagram
     HEAD ||--o{ NODE : "cites (one hop)"
     NODE |o--o{ NODE : "parent (builds on)"
+    NODE ||--o{ MERGE : "source (cites)"
+    NODE ||--o{ MERGE : "target (cited)"
+    BRANCH ||--o{ CONVERGENCE : "pair a / b"
+    NODE |o--o{ CONVERGENCE : "merge-base"
     BRANCH ||--o{ NODE : contains
     NODE ||--o{ AUTHORSHIP : has
     PERSON ||--o{ AUTHORSHIP : writes
@@ -231,6 +238,18 @@ erDiagram
         string branch FK
         string parent FK
         int lane
+        string kind "notCitation (MW.ref.classify) or absent"
+    }
+    MERGE {
+        string source FK
+        string target FK
+        boolean crossBranch
+    }
+    CONVERGENCE {
+        string a FK
+        string b FK
+        string mergeBase FK "null = independent at depth 1"
+        int shared
     }
     BRANCH {
         string id PK
@@ -245,6 +264,8 @@ erDiagram
         int score
         float stake
         string math
+        string branches "every branch scored on"
+        string mergeBase FK "top two branches"
     }
     AUTHORSHIP {
         string paperId FK
@@ -291,7 +312,7 @@ sequenceDiagram
             MW->>OA: MW.oa.fetch work by arXiv DOI + refs in pages of 50 (p95 TBD, 721ms for 60 refs)
             OA-->>MW: referenced works + their references (untyped, refSource=openalex)
         end
-        MW->>R: branch.assign / people.rank / timeline / sankey (p95 10ms)
+        MW->>R: ref.classify / branch.assign / merge.assign / merge.base / people.rank / timeline / sankey (p95 15ms)
         R-->>MW: branches, people, stakes, sankey
         MW->>B: BE.bundle.store put (only branches mode, refs > 0)
         MW-->>CDN: Graph + s-maxage=86400 (p95 2100ms total, budget 3500ms)
@@ -414,8 +435,11 @@ stateDiagram-v2
 | MW.repo.papers | middleware | mvp | GET /api/repo/[owner]/[name] · MCP repo_map {repo} · lineage repo map <owner/name> | RepoPapers {repo, papers[], arxivIdsFound, dois[], filesRead, warnings[]}; CDN 1 d, or 5 min when partial | warm ≤ 300 ms (CDN); cold ≈ 0.5 s scan + ~3 s per unstored paper, capped at 40 s; GitHub API 2 calls per cold repo (60/h unauthenticated per IP, 5,000/h with GITHUB_TOKEN); $0 | `src/lib/repo.ts, src/lib/repo-papers.ts` |
 | MW.author.search | middleware | mvp | GET /api/author/search?q= (command bar or ⌘K with a name; lineage author search) | AuthorCandidate[] (one match → UI goes straight to the timeline) | 1 call, ≤ 1,000 ms, $0 (keyed OpenAlex) | `src/lib/authors.ts` |
 | MW.author.timeline | middleware | mvp | GET /api/author/[id] (/author/[id]; lineage author timeline) | AuthorTimeline (newest first; totals tie: Σ years.count = stats.works) | 2 calls, 279 ms live for 11 works (local, 2026-12-03), $0 | `src/lib/authors.ts` |
+| MW.ref.classify | middleware | mvp | called by MW.graph.build (inside toNodes) | Node.kind = notCitation, points 0, year null; meta.skipped {notCitation, pointsRemoved}; stats.refs counts citations only | < 1 ms, $0 | `src/lib/classify.ts` |
 | MW.branch.assign | middleware | mvp | called by MW.graph.build | branch, parent, lane per node; Branch[] with stakes and kind (chain \| topic) | < 10 ms, $0 | `src/lib/branch.ts` |
-| MW.people.rank | middleware | mvp | called by MW.graph.build | Person[] with score, stake and math string | < 5 ms, $0 | `src/lib/rank.ts` |
+| MW.merge.assign | middleware | mvp | called by MW.graph.build after MW.branch.assign | Graph.merges[] | < 5 ms, $0; payload +1.3–2.2 KB gzip per seed | `src/lib/merge.ts` |
+| MW.merge.base | middleware | mvp | called by MW.graph.build after MW.merge.assign | Graph.convergence[] {a, b, mergeBase\|null, shared} | < 5 ms, $0 | `src/lib/merge.ts` |
+| MW.people.rank | middleware | mvp | called by MW.graph.build | Person[] with score, stake, math string, branches[] and mergeBase | < 5 ms, $0 | `src/lib/rank.ts` |
 | MW.timeline.bucket | middleware | mvp | called by MW.graph.build | TimelineBucket[] | < 5 ms, $0 | `src/lib/timeline.ts` |
 | MW.sankey.build | middleware | mvp | called by MW.graph.build | SankeyEdge[]; gap vs referenceCount in meta | < 5 ms, $0 | `src/lib/sankey.ts` |
 | MW.og.render | middleware | mvp | GET /api/og/[id] | PNG 1200×630, s-maxage 30 d | ≤ 1.5 s, $0 | `src/app/api/og/[id]/route.tsx` |

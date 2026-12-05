@@ -1,12 +1,14 @@
 import type { Node, SankeyEdge } from "./schema";
 
-/** MW.sankey.build — listed → resolved/unresolved → primary type → influential/not. Conserves by construction. */
+/** MW.sankey.build — listed → resolved/unresolved/not a citation → primary type → influential/not. Conserves by construction. */
 export function buildSankey(nodes: Node[]): SankeyEdge[] {
   const out: SankeyEdge[] = [];
   const add = (from: string, to: string, value: number) => { if (value > 0) out.push({ from, to, value }); };
   const resolved = nodes.filter((n) => n.resolved);
   add("listed", "resolved", resolved.length);
-  add("listed", "unresolved", nodes.length - resolved.length);
+  const junk = nodes.filter((n) => n.kind === "notCitation").length;
+  add("listed", "unresolved", nodes.length - resolved.length - junk);
+  add("listed", "not a citation", junk);
   for (const p of ["methodology", "result", "background", "untyped"] as const) {
     const ns = resolved.filter((n) => n.primary === p);
     add("resolved", p, ns.length);
@@ -24,6 +26,6 @@ export function sankeyImbalance(edges: SankeyEdge[]): Record<string, number> {
     bal[e.from] = (bal[e.from] ?? 0) - e.value;
   }
   const sources = new Set(["listed"]);
-  const sinks = new Set(["influential", "not influential", "unresolved"]);
+  const sinks = new Set(["influential", "not influential", "unresolved", "not a citation"]);
   return Object.fromEntries(Object.entries(bal).filter(([k]) => !sources.has(k) && !sinks.has(k)));
 }

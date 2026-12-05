@@ -11,17 +11,21 @@ interface Props {
   hov: string | null; // hovered branch id
   cutYear: number | null; // null = show everything incl. HEAD
   filter: Primary | null;
+  showMerges: boolean;
   onPick: (id: string) => void;
   onHover: (branch: string | null) => void;
   onCheckout: (id: string) => void;
 }
 
-export function GitGraph({ g, sel, hov, cutYear, filter, onPick, onHover, onCheckout }: Props) {
+export function GitGraph({ g, sel, hov, cutYear, filter, showMerges, onPick, onHover, onCheckout }: Props) {
   const L = useMemo(() => layoutGraph(g), [g]);
   const color = useMemo(() => new Map(g.branches.map((b) => [b.id, branchColor(b.color)])), [g]);
   const revealW = cutYear === null ? L.width : L.xOf(cutYear) + 24;
   const headShown = cutYear === null;
   const nodes = g.nodes.filter((n) => n.plotted);
+  const plottedIds = new Set(nodes.map((n) => n.id));
+  const merges = showMerges ? g.merges.filter((m) => plottedIds.has(m.source) && plottedIds.has(m.target)) : [];
+  const bases = hov ? [...new Set(g.convergence.filter((c) => c.mergeBase && (c.a === hov || c.b === hov)).map((c) => c.mergeBase as string))].filter((id) => plottedIds.has(id)) : [];
   const desc = `Git-style lineage graph: ${g.stats.branches} idea branches${g.stats.oldest ? ` from ${g.stats.oldest}` : ""} merging into ${g.head.title} at HEAD.`;
 
   return (
@@ -51,6 +55,17 @@ export function GitGraph({ g, sel, hov, cutYear, filter, onPick, onHover, onChec
           );
         })}
       </g>
+      {merges.length > 0 && (
+        <g clipPath="url(#reveal)" fill="none" data-merges={merges.length} pointerEvents="none">
+          {merges.map((m) => {
+            const a = L.nodes.get(m.source)!, b = L.nodes.get(m.target)!;
+            const src = g.nodes.find((n) => n.id === m.source)!;
+            const dim = hov && hov !== src.branch && hov !== g.nodes.find((n) => n.id === m.target)!.branch;
+            const mx = (a.x + b.x) / 2;
+            return <path key={m.source + ">" + m.target} d={`M${b.x},${b.y} C${mx},${b.y} ${mx},${a.y} ${a.x},${a.y}`} stroke={color.get(src.branch)} strokeWidth={1} strokeOpacity={dim ? 0.05 : m.crossBranch ? 0.45 : 0.25} strokeDasharray="2 4" />;
+          })}
+        </g>
+      )}
       {nodes.map((n) => {
         const p = L.nodes.get(n.id)!;
         const shown = cutYear === null || (n.year as number) <= cutYear;
@@ -73,6 +88,15 @@ export function GitGraph({ g, sel, hov, cutYear, filter, onPick, onHover, onChec
             {on && <circle cx={p.x} cy={p.y} r={18} fill={c} fillOpacity={0.16} />}
             <circle cx={p.x} cy={p.y} r={p.r} fill={on ? c : "var(--panel)"} stroke={c} strokeWidth={n.branch === "misc" ? 1.5 : 2.5} />
             {p.label && <text x={p.x} y={p.y - 14} textAnchor="middle" fontSize="12.5" fontWeight="600" style={{ fill: "var(--tx)", paintOrder: "stroke", stroke: "var(--panel)", strokeWidth: 3 }}>{p.label}</text>}
+          </g>
+        );
+      })}
+      {bases.map((id) => {
+        const p = L.nodes.get(id)!;
+        return (
+          <g key={"mb" + id} pointerEvents="none" data-merge-base={id}>
+            <rect x={p.x - 9} y={p.y - 9} width={18} height={18} transform={`rotate(45 ${p.x} ${p.y})`} fill="none" style={{ stroke: "var(--ac)" }} strokeWidth={2} />
+            <text x={p.x} y={p.y + 24} textAnchor="middle" className="mono" fontSize="10" style={{ fill: "var(--ac)" }}>merge-base</text>
           </g>
         );
       })}

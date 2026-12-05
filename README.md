@@ -50,6 +50,7 @@ In clients that support MCP Apps, the graph renders inline with the three tabs; 
 | View | Shortcut | Answers |
 |---|---|---|
 | `log --graph` | `1` | Which lines of work merged into this paper, on a time axis. `r` replays it year by year |
+| merges | `m` | Every other earlier reference a paper cites, dashed; hover a branch to see its merge-base ◆. `lineage paper merges <id>` lists each branch pair |
 | `blame` | `2` | Who the lineage traces back to, ranked, with each person's arithmetic shown |
 | `stakes` | `3` | A cap table of ideas: what share of the paper each branch owns, plus how concentrated it is (HHI) |
 | `checkout` | `Enter` | Re-root on any ancestor and keep walking back |
@@ -88,6 +89,7 @@ Paste `owner/repo` (or any github.com URL) into the command bar. Lineage reads t
 pnpm lineage paper map 1706.03762          # the graph as text
 pnpm lineage paper blame 1706.03762        # ranked people with their math
 pnpm lineage paper stakes 1706.03762       # branch shares and HHI
+pnpm lineage paper merges 1706.03762       # where branch pairs converge (merge-base)
 pnpm lineage author search "Ashish Vaswani"
 pnpm lineage author timeline A5103024730
 pnpm lineage repo map moov-io/watchman     # the papers behind a GitHub repo

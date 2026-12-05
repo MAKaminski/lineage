@@ -42,9 +42,10 @@ export const concentration = (h: number) => (h < 0.15 ? "diverse" : h < 0.25 ? "
 
 export function CommitLog({ g, rows, sel, onPick, onCheckout }: { g: Graph; rows: Node[]; sel: string | null; onPick: (id: string) => void; onCheckout: (id: string) => void }) {
   const bmap = new Map(g.branches.map((b) => [b.id, b]));
+  const skipped = rows.filter((n) => n.kind === "notCitation");
   return (
     <div className="panel log" role="listbox" aria-label="Commit log">
-      {rows.map((n) => (
+      {rows.filter((n) => n.kind !== "notCitation").map((n) => (
         <button
           key={n.id}
           className="row"
@@ -64,6 +65,12 @@ export function CommitLog({ g, rows, sel, onPick, onCheckout }: { g: Graph; rows
           <span style={{ width: 28, flex: "none", textAlign: "right" }}>+{n.points}</span>
         </button>
       ))}
+      {skipped.length > 0 && (
+        <details className="mu" style={{ padding: "6px 10px", fontSize: 12 }} data-skipped={skipped.length}>
+          <summary style={{ cursor: "pointer" }}>{skipped.length} line{skipped.length === 1 ? "" : "s"} skipped: not citations (checklist or figure text), +0 pts</summary>
+          {skipped.map((n) => <div key={n.id} className="mono" style={{ padding: "2px 0 2px 14px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.title}</div>)}
+        </details>
+      )}
       <div className="mu" style={{ padding: "8px 10px", fontSize: 11.5 }}>j / k move · enter = checkout (re-root on that paper) · o = open · f = filter type</div>
     </div>
   );
@@ -113,7 +120,7 @@ export function RefFlow({ g }: { g: Graph }) {
     <div className="panel" style={{ padding: "14px 16px" }}>
       <div className="cap" style={{ marginBottom: 10 }}>REFERENCE FLOW</div>
       <div className="mono" style={{ fontSize: 12, lineHeight: 1.8 }}>
-        <div>{g.stats.refs} listed → <span style={{ color: "var(--tx)" }}>{g.stats.resolved} resolved</span>{g.stats.refs - g.stats.resolved ? <span className="mu"> · {g.stats.refs - g.stats.resolved} detached</span> : null}</div>
+        <div>{g.stats.refs} listed → <span style={{ color: "var(--tx)" }}>{g.stats.resolved} resolved</span>{g.stats.refs - g.stats.resolved ? <span className="mu"> · {g.stats.refs - g.stats.resolved} detached</span> : null}{g.meta.skipped ? <span className="mu"> · {g.meta.skipped.notCitation} skipped (not citations)</span> : null}</div>
         <div className="bar" style={{ height: 10, margin: "6px 0" }}>
           {types.map(([t, n]) => <div key={t} title={`${t}: ${n}`} style={{ flex: `${n} 1 0`, background: typeColor(t) }} />)}
           {g.stats.refs - g.stats.resolved > 0 && <div style={{ flex: `${g.stats.refs - g.stats.resolved} 1 0`, background: "var(--chip)" }} />}
@@ -141,12 +148,27 @@ export function Blame({ g }: { g: Graph }) {
           <span style={{ width: 180, fontFamily: "var(--font-geist-sans)", fontSize: 14, fontWeight: 500 }} title={p.paperShorts.join(", ")}>{p.name}</span>
           <Tag b={bmap.get(p.branch)} branchId={p.branch} />
           <span className="track"><span style={{ display: "block", height: "100%", width: `${(p.score / max) * 100}%`, background: branchColor(bmap.get(p.branch)?.color ?? -1) }} /></span>
-          <span className="mu" style={{ width: 210, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={p.math}>{p.math}</span>
+          <span className="mu" style={{ width: 170, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={p.math}>{p.math}</span>
+          <BlameChips g={g} p={p} />
           <span style={{ width: 56, textAlign: "right", fontWeight: 600 }}>{pct(p.stake)}</span>
         </div>
       ))}
       <div className="peoplerow mu" style={{ fontSize: 12 }}>HEAD: {g.headAuthors.map((a) => a.name).join(", ")}</div>
     </div>
+  );
+}
+
+/** issue #9: how many branches a person spans, and where their top two converge */
+function BlameChips({ g, p }: { g: Graph; p: Graph["people"][number] }) {
+  const named = (p.branches ?? []).filter((b) => b !== "misc");
+  if (named.length < 2) return <span style={{ width: 260, flex: "none" }} />;
+  const base = p.mergeBase ? g.nodes.find((n) => n.id === p.mergeBase) : null;
+  const chip = { fontSize: 11, padding: "1px 6px", border: "1px solid var(--line)", borderRadius: 10, whiteSpace: "nowrap" as const };
+  return (
+    <span className="mono mu" style={{ width: 260, flex: "none", display: "flex", gap: 4, overflow: "hidden" }} data-blame-chips>
+      <span style={chip} title={named.map((b) => b + "/").join(", ")}>{named.length} branches</span>
+      <span style={chip} title={base ? `${named[0]}/ and ${named[1]}/ both trace back to ${base.title} (${base.year ?? "?"})` : `${named[0]}/ and ${named[1]}/ share no ancestor in this reference list`}>{base ? `merge-base: ${base.short}` : "independent at depth 1"}</span>
+    </span>
   );
 }
 

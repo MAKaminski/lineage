@@ -105,7 +105,7 @@ processes:
     status: mvp
     trigger: GET /api/graph/[id] cache miss
     input: arxivId, depth=1
-    processing: "rule: BE.bundle.store get (hit → rules only, 0 S2 calls); miss → MW.s2.fetch ×2 (references; paper/batch for HEAD + ref→ref edges); 0 references → MW.oa.fetch (E3); then branch.assign, people.rank, timeline.bucket, sankey.build"
+    processing: "rule: BE.bundle.store get (hit → rules only, 0 S2 calls); miss → MW.s2.fetch ×2 (references; paper/batch for HEAD + ref→ref edges); 0 references → MW.oa.fetch (E3); then ref.classify, branch.assign, merge.assign, merge.base, people.rank, timeline.bucket, sankey.build"
     output: Graph + Cache-Control
     fails_as: "404 not in S2 · 429 → 503 + Retry-After (no-store) · timeout → 504"
     accept: contract test on 5 fixtures; zod valid
@@ -166,6 +166,17 @@ processes:
     accept: "unit: type mapping, position, arXiv id from secondary location, totals tie, cursor paging; route: 200/400/404/503"
     budget: "2 calls, 279 ms live for 11 works (local, 2026-12-03), $0"
     code: src/lib/authors.ts
+  - id: MW.ref.classify
+    layer: middleware
+    status: mvp
+    trigger: called by MW.graph.build (inside toNodes)
+    input: "reference row: title (MVD), resolved, author count"
+    processing: "rule: unresolved AND 0 authors AND (starts lowercase / digit / ')' / 'c)' OR one token OR 'Did you' / 'Figure N' OR sentence words: lowercase is/are/was/were/he/she/his/her/you, 'We' + lowercase, 'et al.') → notCitation"
+    output: "Node.kind = notCitation, points 0, year null; meta.skipped {notCitation, pointsRemoved}; stats.refs counts citations only"
+    fails_as: never (pure)
+    accept: "golden 26 detached rows of the 5 seeds: 20/20 junk caught, 0/6 real dropped; 2202.05262 misc/ 32.6% → 20.0%; Sankey Δ 0 (vitest src/lib/classify.test.ts)"
+    budget: "< 1 ms, $0"
+    code: src/lib/classify.ts
   - id: MW.branch.assign
     layer: middleware
     status: mvp
@@ -177,13 +188,35 @@ processes:
     accept: "every node exactly one branch; parents are earlier-or-same year; stake golden 19 pts → HHI 0.23; vitest src/lib/branch.test.ts (optbinning-shaped refs → ~discretization/, ~programming/, ~tree/; no topics at ≤ 35% misc). 2001.08025 misc 89% → 49%"
     budget: "< 10 ms, $0"
     code: src/lib/branch.ts
+  - id: MW.merge.assign
+    layer: middleware
+    status: mvp
+    trigger: called by MW.graph.build after MW.branch.assign
+    input: nodes with parents + refEdges
+    processing: "rule: every in-set ref→ref edge that is not the parent link and whose target is not newer than its source → Merge {source, target, crossBranch}; parents untouched"
+    output: Graph.merges[]
+    fails_as: "refEdges null (lanes) → [] + meta.warnings entry"
+    accept: "tie-out parents + merges + forward = in-set edges, Δ 0 on all 5 seeds; parents identical to the committed seeds (vitest src/lib/merge.test.ts)"
+    budget: "< 5 ms, $0; payload +1.3–2.2 KB gzip per seed"
+    code: src/lib/merge.ts
+  - id: MW.merge.base
+    layer: middleware
+    status: mvp
+    trigger: called by MW.graph.build after MW.merge.assign
+    input: nodes, named branches, merges
+    processing: "rule: per named-branch pair, ancestor closure over parent + merge links (branch nodes included); merge-base = most recent shared node, ties → more points; none → null (independent at depth 1)"
+    output: "Graph.convergence[] {a, b, mergeBase|null, shared}"
+    fails_as: "lanes mode → []"
+    accept: "1706.03762 9/10 pairs converge, neural-machine × deep-residual = Xception (2016), 5 shared; 2005.11401 14/15, 2106.09685 9/15, 2202.05262 10/10, 2605.15156 10/15"
+    budget: "< 5 ms, $0"
+    code: src/lib/merge.ts
   - id: MW.people.rank
     layer: middleware
     status: mvp
     trigger: called by MW.graph.build
-    input: nodes
-    processing: "rule: score = Σ points over each author's papers (first 10 authors per paper); HEAD authors listed apart"
-    output: Person[] with score, stake and math string
+    input: nodes, convergence
+    processing: "rule: score = Σ points over each author's papers (first 10 authors per paper); HEAD authors listed apart; branches[] = branches the person scores on; mergeBase = convergence of their top two named branches (score unchanged)"
+    output: Person[] with score, stake, math string, branches[] and mergeBase
     fails_as: never (pure)
     accept: MeMo top-5 golden
     budget: "< 5 ms, $0"
@@ -204,7 +237,7 @@ processes:
     status: mvp
     trigger: called by MW.graph.build
     input: references + intents + influence
-    processing: "rule: listed → resolved/unresolved → primary type → influential/not"
+    processing: "rule: listed → resolved/unresolved/not a citation → primary type → influential/not"
     output: "SankeyEdge[]; gap vs referenceCount in meta"
     fails_as: "gap ≠ 0 → meta.warnings[]"
     accept: flows conserve (Δ = 0) on all fixtures; RAG gap = 1 reported

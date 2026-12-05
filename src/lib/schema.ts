@@ -38,6 +38,8 @@ export const Node = z.object({
   parent: z.string().nullable(), // node id of the earlier ref it builds on
   lane: z.number().int(),
   plotted: z.boolean(), // drawn on the graph (resolved + has year)
+  /** MW.ref.classify: "notCitation" = parse junk (checklist line, figure text); points 0, folded in the UI */
+  kind: z.enum(["notCitation"]).optional(),
 });
 export type Node = z.infer<typeof Node>;
 
@@ -66,6 +68,10 @@ export const Person = z.object({
   branch: z.string(),
   stake: z.number(),
   math: z.string(),
+  /** Every branch this person scores on, most points first (issue #9) */
+  branches: z.array(z.string()).optional(),
+  /** Merge-base node id of the person's top two named branches; null = independent at depth 1 */
+  mergeBase: z.string().nullable().optional(),
 });
 export type Person = z.infer<typeof Person>;
 
@@ -107,13 +113,24 @@ export const Meta = z.object({
   referenceCountGap: z.number().int().nullable(),
   warnings: z.array(z.string()),
   refSource: RefSource.optional(),
+  /** Rows dropped by MW.ref.classify; pointsRemoved = the points they would have scored */
+  skipped: z.object({ notCitation: z.number().int(), pointsRemoved: z.number().int() }).optional(),
 });
 export type Meta = z.infer<typeof Meta>;
+
+/** MW.merge.assign: an in-set citation that is not the parent link (target not newer than source) */
+export const Merge = z.object({ source: z.string(), target: z.string(), crossBranch: z.boolean() });
+export type Merge = z.infer<typeof Merge>;
+/** MW.merge.base: per named-branch pair, the most recent node both reach; null = independent at depth 1 */
+export const Convergence = z.object({ a: z.string(), b: z.string(), mergeBase: z.string().nullable(), shared: z.number().int() });
+export type Convergence = z.infer<typeof Convergence>;
 
 export const Graph = z.object({
   head: Head,
   nodes: z.array(Node),
   edges: z.array(z.object({ source: z.string(), target: z.string() })), // parent links
+  merges: z.array(Merge).default([]),
+  convergence: z.array(Convergence).default([]),
   branches: z.array(Branch),
   people: z.array(Person),
   headAuthors: z.array(Author),
