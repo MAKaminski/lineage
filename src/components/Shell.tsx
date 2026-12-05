@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useTheme } from "next-themes";
-import { looksLikeName, parseArxiv } from "@/lib/parse";
+import { looksLikeName, parsePaper } from "@/lib/parse";
 import { parseRepo } from "@/lib/repo";
 import { useCommands } from "./Providers";
 
@@ -15,20 +15,20 @@ export function CommandBar({ initial = "", verb = "checkout", big = false }: { i
   const [err, setErr] = useState<string | null>(null);
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const r = parseArxiv(v);
+    const r = parsePaper(v);
     const repo = r.ok ? null : parseRepo(v);
     if (repo) { setErr(null); return router.push(`/repo/${repo.owner}/${repo.name}`); }
     if (!r.ok && looksLikeName(v)) { setErr(null); return router.push(`/author?q=${encodeURIComponent(v.trim())}`); }
     if (!r.ok) return setErr(r.error);
     setErr(null);
-    router.push(`/abs/${r.id}`);
+    router.push(r.path);
   };
   return (
     <form onSubmit={submit} style={{ flex: big ? "1 1 340px" : "1 1 420px", display: "flex", flexDirection: "column", gap: 6, minWidth: 0 }} role="search">
       <label className="cmdbar" style={big ? { padding: "14px 16px", fontSize: 14, borderColor: "var(--line2)", boxShadow: "0 0 0 4px rgba(61,220,151,.07)", borderRadius: 10 } : undefined}>
         <span style={{ color: "var(--ac)" }}>$</span>
         <span>{big ? verb : `lineage ${verb}`}</span>
-        <input value={v} onChange={(e) => setV(e.target.value)} aria-label="arXiv URL, id, author name or GitHub repo" placeholder="arxiv.org/abs/2605.15156, an author, or owner/repo" spellCheck={false} aria-invalid={!!err} aria-describedby={err ? "cmd-err" : undefined} />
+        <input value={v} onChange={(e) => setV(e.target.value)} aria-label="arXiv URL or id, DOI, author name or GitHub repo" placeholder="arxiv.org/abs/2605.15156, an author, or owner/repo" spellCheck={false} aria-invalid={!!err} aria-describedby={err ? "cmd-err" : undefined} />
         {big ? <span className="blink" aria-hidden style={{ width: 8, height: 18, background: "var(--ac)" }} /> : (
           <button type="button" className="kbd" onClick={openPalette} aria-label="Open command palette">⌘K</button>
         )}

@@ -11,12 +11,13 @@ import { serveGraph } from "@/lib/serve-graph";
 import { SITE } from "@/lib/site";
 import { paperText, paperViewModel, type PaperTab } from "@/mcp/paper";
 import { VIEW_URI, viewHtml } from "@/mcp/view";
+import { pathOfKey, sourceLabel } from "@/lib/parse";
 
 export const maxDuration = 60; // repo_map builds up to 8 graphs sequentially (BUDGET_MS 40 s)
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true } as const;
 const fail = (text: string) => ({ isError: true, content: [{ type: "text" as const, text }] });
-const arxivArg = z.object({ arxivId: z.string().min(4).max(200).describe("arXiv id (1706.03762) or an arxiv.org / lineage-graph URL") });
+const arxivArg = z.object({ arxivId: z.string().min(4).max(200).describe("arXiv id (1706.03762), a DOI (10.1162/neco.1997.9.8.1735), a Semantic Scholar id (s2:<40 hex>), or an arxiv.org / doi.org / lineage-graph URL") });
 
 function timelineText(t: AuthorTimeline, arxivOnly: boolean): string {
   const works = (arxivOnly ? t.works.filter((w) => w.arxivId) : t.works).slice(0, 60);
@@ -79,7 +80,7 @@ const handler = (req: Request) => {
           const r = await serveGraph(arxivId.trim(), null, `mcp.${mcpToolName(mg)}`);
           if (!r.ok) return fail(`${r.error.message}${r.error.retryAfter ? ` Retry in ${r.error.retryAfter}s.` : ""}`);
           const g = r.graph;
-          return { content: [{ type: "text", text: [`${g.head.title} (${g.head.year ?? "?"}), arXiv ${g.head.arxivId}`, "", ...mergesText(g), "", `Full view: ${SITE.url}/abs/${g.head.arxivId} (press m for merge edges)`].join("\n") }], structuredContent: { convergence: g.convergence } };
+          return { content: [{ type: "text", text: [`${g.head.title} (${g.head.year ?? "?"}), ${sourceLabel(g.head)}`, "", ...mergesText(g), "", `Full view: ${SITE.url}${pathOfKey(g.head.key)} (press m for merge edges)`].join("\n") }], structuredContent: { convergence: g.convergence } };
         },
       );
 

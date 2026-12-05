@@ -1,4 +1,5 @@
 import type { Graph } from "./schema";
+import { pathOfKey } from "./parse";
 
 /** Copy-as-ASCII: one line per named branch, newest first, merging into HEAD. */
 export function toAscii(g: Graph): string {
@@ -14,6 +15,6 @@ export function toAscii(g: Graph): string {
   });
   const misc = g.branches.find((b) => b.id === "misc");
   if (misc) lines.push(`|/  + ${misc.nodes.length} more in misc/`);
-  lines.push(`lineage-graph.vercel.app/abs/${g.head.arxivId}`);
+  lines.push(`lineage-graph.vercel.app${pathOfKey(g.head.key)}`);
   return lines.join("\n");
 }

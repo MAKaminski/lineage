@@ -1,6 +1,7 @@
 import { layoutGraph } from "./layout";
 import type { Graph } from "./schema";
 import { branchColor } from "./site";
+import { idLabel, nodeKey } from "./parse";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -34,7 +35,7 @@ export function graphSvg(g: Graph): string {
   for (const n of g.nodes.filter((x) => x.plotted)) {
     const p = L.nodes.get(n.id)!;
     const c = color.get(n.branch);
-    out.push(`<g class="node"${n.arxivId ? ` data-arxiv="${esc(n.arxivId)}" tabindex="0" role="link"` : ""}>`);
+    out.push(`<g class="node"${nodeKey(n) ? ` data-arxiv="${esc(nodeKey(n)!)}" tabindex="0" role="link"` : ""}>`);
     out.push(`<title>${esc(`${n.title} (${n.year}) · ${n.branch}/ · +${n.points}${n.arxivId ? " · click to open its lineage" : ""}`)}</title>`);
     out.push(`<circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="var(--panel)" stroke="${c}" stroke-width="${n.branch === "misc" ? 1.5 : 2.5}"/>`);
     if (p.label) out.push(`<text x="${p.x}" y="${p.y - 14}" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--tx);paint-order:stroke;stroke:var(--panel);stroke-width:3">${esc(p.label)}</text>`);
@@ -43,7 +44,7 @@ export function graphSvg(g: Graph): string {
   out.push(`<circle cx="${L.headX}" cy="${L.headY}" r="24" style="fill:var(--ac)" fill-opacity="0.18"/>`);
   out.push(`<circle cx="${L.headX}" cy="${L.headY}" r="13" style="fill:var(--ac)"/>`);
   out.push(`<text x="${L.headX}" y="${L.headY - 36}" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--tx)">${esc(g.head.title.split(":")[0].slice(0, 22))}</text>`);
-  out.push(`<text x="${L.headX}" y="${L.headY + 40}" text-anchor="middle" class="mono" font-size="10.5" style="fill:var(--ac)">HEAD · ${esc(g.head.arxivId)}</text>`);
+  out.push(`<text x="${L.headX}" y="${L.headY + 40}" text-anchor="middle" class="mono" font-size="10.5" style="fill:var(--ac)">HEAD · ${esc(idLabel(g.head))}</text>`);
   out.push(`</svg>`);
   return out.join("");
 }

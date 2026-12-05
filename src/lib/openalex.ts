@@ -131,8 +131,8 @@ export function oaClient(fetchImpl: typeof fetch = fetch) {
   }
   return {
     stats,
-    /** The paper's OpenAlex record, by its arXiv DOI (works for new- and old-style ids). */
-    work: (arxivId: string) => get<OAWork>(`/works/doi:10.48550/arXiv.${encodeURIComponent(arxivId)}?select=${WORK_FIELDS}`, "oa-work"),
+    /** The paper's OpenAlex record, by DOI (arXiv papers: 10.48550/arXiv.{id}, new- and old-style ids). */
+    work: (doi: string) => get<OAWork>(`/works/doi:${doi.split("/").map(encodeURIComponent).join("/")}?select=${WORK_FIELDS}`, "oa-work"),
     /** Author search by name (ADR 0004). Best matches first. */
     authors: (q: string) => get<{ results?: OAAuthor[] }>(`/authors?search=${encodeURIComponent(q)}&per-page=${AUTHOR_CANDIDATES}&select=${AUTHOR_FIELDS}`, "oa-authors").then((r) => r.results ?? []),
     author: (id: string) => get<OAAuthor>(`/authors/${encodeURIComponent(id)}?select=${AUTHOR_FIELDS}`, "oa-author"),
@@ -160,11 +160,11 @@ export function oaClient(fetchImpl: typeof fetch = fetch) {
   };
 }
 
-/** References for one paper from OpenAlex. Returns null when OpenAlex also has none. */
-export async function fetchOpenAlexReferences(arxivId: string, fetchImpl: typeof fetch = fetch) {
+/** References for one paper from OpenAlex, by DOI. Returns null when OpenAlex also has none. */
+export async function fetchOpenAlexReferences(doi: string, fetchImpl: typeof fetch = fetch) {
   const oa = oaClient(fetchImpl);
   try {
-    const work = await oa.work(arxivId);
+    const work = await oa.work(doi);
     const ids = (work.referenced_works ?? []).map(shortId);
     if (!ids.length) return { refs: null, listed: work.referenced_works_count ?? 0, stats: oa.stats };
     const works = await oa.works(ids);

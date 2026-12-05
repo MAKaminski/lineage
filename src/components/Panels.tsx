@@ -2,9 +2,10 @@
 
 import type { Branch, Graph, Node } from "@/lib/schema";
 import { arxivLink, branchColor, isOpenAlexId, paperLink, typeColor } from "@/lib/site";
+import { nodeKey } from "@/lib/parse";
 
 export const pct = (x: number) => (x * 100).toFixed(1) + "%";
-export const hashOf = (n: Node) => n.arxivId ?? (n.resolved ? `s2:${n.id.slice(0, 7)}` : "detached");
+export const hashOf = (n: Node) => n.arxivId ?? (n.resolved ? `${isOpenAlexId(n.id) ? "oa" : "s2"}:${n.id.slice(0, 7)}` : "detached");
 export const authorsShort = (n: Node) =>
   n.authors.length === 0 ? "—" : n.authorCount > 2 || n.authors.length > 2 ? `${lastName(n.authors[0].name)} et al.` : n.authors.map((a) => lastName(a.name)).join(", ");
 const lastName = (s: string) => s.trim().split(/\s+/).slice(-1)[0];
@@ -53,7 +54,7 @@ export function CommitLog({ g, rows, sel, onPick, onCheckout }: { g: Graph; rows
           aria-selected={sel === n.id}
           data-commit={n.id}
           onClick={() => onPick(n.id)}
-          onDoubleClick={() => n.arxivId && onCheckout(n.arxivId)}
+          onDoubleClick={() => { const k = nodeKey(n); if (k) onCheckout(k); }}
         >
           <span style={{ color: branchColor(bmap.get(n.branch)?.color ?? -1), width: 14, flex: "none", fontWeight: 700 }}>*</span>
           <span className="hash">{hashOf(n)}</span>
@@ -89,7 +90,7 @@ export function ShowPanel({ g, n, onCheckout }: { g: Graph; n: Node | undefined;
       <div style={{ color: "var(--hunk)" }}>@@ cited by {headShort} @@</div>
       {n.contexts.length ? n.contexts.map((c, i) => <div className="hunk" key={i}>+ {c}</div>) : <div className="hunk mu">+ (no citing sentence recorded by {isOpenAlexId(n.id) ? "OpenAlex" : "Semantic Scholar"})</div>}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
-        <button className="btn btn-ac" disabled={!n.arxivId} title={n.arxivId ? "Re-root on this paper" : `Not on arXiv — open on ${isOpenAlexId(n.id) ? "OpenAlex" : "Semantic Scholar"} instead`} onClick={() => n.arxivId && onCheckout(n.arxivId)}>checkout ↵</button>
+        <button className="btn btn-ac" disabled={!nodeKey(n)} title={nodeKey(n) ? `Re-root on this paper${n.arxivId ? "" : " (not on arXiv: opened by its Semantic Scholar id)"}` : `No Semantic Scholar record — open on ${isOpenAlexId(n.id) ? "OpenAlex" : "Semantic Scholar"} instead`} onClick={() => { const k = nodeKey(n); if (k) onCheckout(k); }}>checkout ↵</button>
         {n.arxivId && <a className="btn" href={arxivLink(n.arxivId)} target="_blank" rel="noreferrer">arXiv ↗</a>}
         <a className="btn" href={paperLink(n.resolved ? n.id : null)} target="_blank" rel="noreferrer">{isOpenAlexId(n.id) ? "OpenAlex" : "S2"} ↗</a>
       </div>

@@ -9,15 +9,16 @@ import { RawBundle } from "./schema";
  * needs a re-scrape. One private Vercel Blob object per paper, kept forever.
  * The CDN in front of /api/graph is the short-term cache (1 day).
  *
- * Key: bundles/v1/{arxivId}.json   (v1 = RawBundle shape; bump on a breaking change)
+ * Key: bundles/v1/{key}.json   key = arXiv id, or "s2:<40-hex>" for papers not on arXiv (OPP-2.1, no migration)
+ *      (v1 = RawBundle shape; bump on a breaking change)
  */
 export interface BundleStore {
   readonly name: "blob" | "memory" | "off";
-  get(arxivId: string): Promise<RawBundle | null>;
-  put(arxivId: string, raw: RawBundle): Promise<void>;
+  get(key: string): Promise<RawBundle | null>;
+  put(key: string, raw: RawBundle): Promise<void>;
 }
 
-export const bundleKey = (arxivId: string) => `bundles/v1/${arxivId}.json`;
+export const bundleKey = (key: string) => `bundles/v1/${key}.json`;
 
 /** Stored bundles are written by us, but parse anyway: a shape drift must read as a miss, not a crash. */
 function parseStored(text: string): RawBundle | null {
@@ -27,13 +28,13 @@ function parseStored(text: string): RawBundle | null {
 
 export const blobStore: BundleStore = {
   name: "blob",
-  async get(arxivId) {
-    const res = await get(bundleKey(arxivId), { access: "private" });
+  async get(key) {
+    const res = await get(bundleKey(key), { access: "private" });
     if (!res || res.statusCode !== 200) return null;
     return parseStored(await new Response(res.stream).text());
   },
-  async put(arxivId, raw) {
-    await put(bundleKey(arxivId), JSON.stringify(raw), {
+  async put(key, raw) {
+    await put(bundleKey(key), JSON.stringify(raw), {
       access: "private",
       contentType: "application/json",
       addRandomSuffix: false,

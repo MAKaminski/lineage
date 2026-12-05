@@ -23,6 +23,8 @@ Decisions: [`.claude/decisions/0001-lineage-mvp-build.md`](.claude/decisions/000
 | `/abs/[id]` | Paper view: `log --graph` | URL swap, paste box, seed row, checkout, ⌘K | None | Seeds: static props · others: `GET /api/graph/[id]` |
 | `/abs/[id]?tab=blame` | Paper view: `blame` | Tab, key `2` | None | same payload |
 | `/abs/[id]?tab=stakes` | Paper view: `stakes` | Tab, key `3` | None | same payload |
+| `/paper/[s2Id]` | Paper view for a paper not on arXiv, by Semantic Scholar id (OPP-2.1); same screen and tabs as `/abs/[id]` | `Enter` / checkout on a non-arXiv commit, paste box, ⌘K, CLI `s2:` | None | `GET /api/graph/s2:[s2Id]` |
+| `/doi/[...doi]` | Host swap for DOIs (`doi.org/10.x/y` → `/doi/10.x/y`); URL replaced with `/abs/[id]` or `/paper/[s2Id]` once resolved | URL swap, paste box, ⌘K, CLI `doi:` | None | `GET /api/graph/doi:[doi]` (+1 S2 call to resolve) |
 | `/pdf/[id]` | 308 → `/abs/[id]` | URL swap on a PDF link | None | — |
 | `/about` | Method, limits, CLI table | Footer, ⌘K | None | static |
 | `/author?q=[name]` | Author search: candidate picker (one match → timeline) | Name typed in the command bar or ⌘K | None | `GET /api/author/search?q=` |
@@ -42,11 +44,11 @@ States per paper view: **loading** (clone log), **ready**, **partial** (banner: 
 <!-- gen:cli -->
 | Command | Args / flags | Does | Returns (`--json`) | Exit codes | Calls |
 |---|---|---|---|---|---|
-| `lineage paper map` | `<arxivId>` `--all` `--json` | Build the lineage graph of an arXiv paper | Graph | 0 ok · 1 bad input · 2 upstream | `GET /api/graph/[id]` |
-| `lineage paper blame` | `<arxivId>` `--top` `--json` | Rank the people this paper's lineage traces back to | Person[] | 0 ok · 1 bad input · 2 upstream | `GET /api/graph/[id]` |
-| `lineage paper stakes` | `<arxivId>` `--json` | Share of influence by idea branch, with HHI | Branch[] | 0 ok · 1 bad input · 2 upstream | `GET /api/graph/[id]` |
-| `lineage paper merges` | `<arxivId>` `--json` | Per branch pair, the most recent shared ancestor (merge-base), or independent at depth 1 | Convergence[] | 0 ok · 1 bad input · 2 upstream | `GET /api/graph/[id]` |
-| `lineage paper checkout` | `<arxivId>` `--print` | Open a paper's lineage; in the UI, re-root on the selected commit | { url: string } | 0 ok · 1 bad input · 2 upstream | `GET /api/graph/[id]` |
+| `lineage paper map` | `<paper>` `--all` `--json` | Build the lineage graph of an arXiv paper | Graph | 0 ok · 1 bad input · 2 upstream | `GET /api/graph/[id]` |
+| `lineage paper blame` | `<paper>` `--top` `--json` | Rank the people this paper's lineage traces back to | Person[] | 0 ok · 1 bad input · 2 upstream | `GET /api/graph/[id]` |
+| `lineage paper stakes` | `<paper>` `--json` | Share of influence by idea branch, with HHI | Branch[] | 0 ok · 1 bad input · 2 upstream | `GET /api/graph/[id]` |
+| `lineage paper merges` | `<paper>` `--json` | Per branch pair, the most recent shared ancestor (merge-base), or independent at depth 1 | Convergence[] | 0 ok · 1 bad input · 2 upstream | `GET /api/graph/[id]` |
+| `lineage paper checkout` | `<paper>` `--print` | Open a paper's lineage; in the UI, re-root on the selected commit | { url: string } | 0 ok · 1 bad input · 2 upstream | `GET /api/graph/[id]` |
 | `lineage author search` | `<name>` `--json` | Find people by name (names are ambiguous; pick by institution or ORCID) | AuthorCandidate[] | 0 ok · 1 bad input · 2 upstream | `GET /api/author/search?q=` |
 | `lineage author timeline` | `<authorId>` `--arxiv` `--json` | Every work of one author by year; arXiv papers link to their lineage | AuthorTimeline | 0 ok · 1 bad input · 2 upstream | `GET /api/author/[id]` |
 | `lineage repo map` | `<repo>` `--json` | Find the arXiv papers a GitHub repo cites (README, CITATION.cff, docs) and map each one | RepoPapers | 0 ok · 1 bad input · 2 upstream | `GET /api/repo/[owner]/[name]` |
@@ -221,7 +223,8 @@ erDiagram
     HEAD ||--o{ AUTHORSHIP : "has (listed apart)"
     HEAD {
         string s2PaperId PK
-        string arxivId
+        string key "route + store key: arXiv id or s2:<hex>"
+        string arxivId "null when not on arXiv"
         string title
         int year
         int referenceCount
@@ -274,7 +277,7 @@ erDiagram
     }
 ```
 
-Storage, two tiers (ADR 0002). **Long storage**: one private Vercel Blob object per scraped paper, `bundles/v1/{arxivId}.json`, holding the `RawBundle` (the two S2 responses, parsed; schema in `src/lib/schema.ts`), kept forever and re-derived into a `Graph` by the rules in ~5 ms, so a rule change never re-scrapes. Not saved: lanes-mode scrapes and zero-reference scrapes (S2 hasn't parsed the bibliography yet). **Cache**: CDN keyed by URL, 1 d + 7 d stale-while-revalidate, purged on every deploy. Seeds in git. Growth: ~27 KB gzip per new paper (1706.03762 measured 2026-12-01: 86 KB raw / 27 KB gzip, 41 refs) → 50 new papers/day ≈ 41 MB/month.
+Storage, two tiers (ADR 0002). **Long storage**: one private Vercel Blob object per scraped paper, `bundles/v1/{key}.json` (key = arXiv id, or `s2:<hex>` for papers not on arXiv; OPP-2.1, no migration), holding the `RawBundle` (the two S2 responses, parsed; schema in `src/lib/schema.ts`), kept forever and re-derived into a `Graph` by the rules in ~5 ms, so a rule change never re-scrapes. Not saved: lanes-mode scrapes and zero-reference scrapes (S2 hasn't parsed the bibliography yet). **Cache**: CDN keyed by URL, 1 d + 7 d stale-while-revalidate, purged on every deploy. Seeds in git. Growth: ~27 KB gzip per new paper (1706.03762 measured 2026-12-01: 86 KB raw / 27 KB gzip, 41 refs) → 50 new papers/day ≈ 41 MB/month.
 
 ## 4. Sequence diagrams
 
@@ -420,7 +423,7 @@ stateDiagram-v2
 <!-- gen:processes -->
 | Process | Layer | Status | Trigger | Output | Budget | Code |
 |---|---|---|---|---|---|---|
-| FE.url.parse | front-end | mvp | paste-box submit, command bar, or /abs/[id] load | normalized arxivId → /abs/[id]; else owner/name or github.com URL (src/lib/repo.ts parseRepo) → /repo/[owner]/[name]; else a name → /author?q= | < 1 ms, $0 | `src/lib/parse.ts` |
+| FE.url.parse | front-end | mvp | paste-box submit, command bar, CLI arg, or /abs/[id], /paper/[s2Id], /doi/[...doi] load | PaperRef {kind: arxiv\|doi\|s2, id, key, path}: key = arXiv id, s2:<hex> or doi:<doi> → /abs/[id], /paper/[s2Id], /doi/[...doi]; else owner/name or github.com URL (parseRepo) → /repo/[owner]/[name]; else a name → /author?q= | < 1 ms, $0 | `src/lib/parse.ts` |
 | FE.paper.render | front-end | mvp | Graph payload received | SVG views; UI state loading → ready \| partial \| empty \| error | INP ≤ 200 ms, LCP ≤ 2.5 s, $0 | `src/components/PaperView.tsx` |
 | FE.paper.svg | front-end | mvp | an MCP paper_* tool builds its view model | SVG string (~10 KB) inside PaperViewModel.svg | < 5 ms, $0 | `src/lib/svg.ts` |
 | FE.paper.view | front-end | mvp | Claude (or any MCP Apps host) renders the ui://lineage/paper.html resource for a paper_* tool result | inline view; states loading → ready \| error (tool isError text) | first paint after tool result ≤ 200 ms (bridge cached 1 d), $0 | `src/mcp/view.ts` |

@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { idFromSegments, parseArxiv } from "@/lib/parse";
+import { idFromSegments, idLabel, parsePaper } from "@/lib/parse";
 import type { Graph } from "@/lib/schema";
 import { SITE } from "@/lib/site";
 
@@ -8,11 +8,11 @@ const col = (i: number) => (i < 0 ? "#7D8794" : COLORS[i % 6]);
 
 /** MW.og.render — share card. Reads the graph through the CDN (/api/graph), never rebuilds it (D12). */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string[] }> }) {
-  const p = parseArxiv(idFromSegments((await params).id));
+  const p = parsePaper(idFromSegments((await params).id));
   let g: Graph | null = null;
   if (p.ok) {
     try {
-      const r = await fetch(new URL(`/api/graph/${p.id}`, req.url), { signal: AbortSignal.timeout(20000) });
+      const r = await fetch(new URL(`/api/graph/${p.key}`, req.url), { signal: AbortSignal.timeout(20000) });
       if (r.ok) g = (await r.json()) as Graph;
     } catch { /* generic card below */ }
   }
@@ -25,7 +25,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
         </div>
         <div style={{ display: "flex", marginTop: 40, fontSize: 22, color: "#8A93A0" }}>
           <span style={{ background: "#3DDC97", color: "#06110C", padding: "2px 10px", borderRadius: 6, marginRight: 12, fontWeight: 700 }}>HEAD</span>
-          {p.ok ? p.id : ""}{g?.head.year ? ` · ${g.head.year}` : ""}
+          {g ? idLabel(g.head) : p.ok ? p.id : ""}{g?.head.year ? ` · ${g.head.year}` : ""}
         </div>
         <div style={{ display: "flex", fontSize: 54, fontWeight: 700, marginTop: 14, lineHeight: 1.1 }}>{g ? g.head.title.slice(0, 90) : "Every paper has a commit history."}</div>
         {g && (

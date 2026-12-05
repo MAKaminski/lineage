@@ -163,3 +163,54 @@ describe("GET /api/graph/[id] with long storage", () => {
     expect(Graph.parse(await r.json()).meta.source).toBe("live");
   });
 });
+
+/* ---------- OPP-2.1: papers not on arXiv, by DOI or Semantic Scholar id. LSTM (1997) has no arXiv id. ---------- */
+const LSTM_S2 = "2e9d221c206e9503ceb452302d68d10e293f2a10";
+const LSTM_DOI = "10.1162/neco.1997.9.8.1735";
+const ref = (id: string, title: string, year: number) => ({ isInfluential: false, intents: ["background"], contexts: [], citedPaper: { paperId: id, externalIds: {}, title, year, citationCount: 1, authors: [{ authorId: "a1", name: "S. Hochreiter" }] } });
+function fakeLstm() {
+  const urls: string[] = [];
+  const f = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+    const url = String(input instanceof Request ? input.url : input);
+    urls.push(url + (init?.body ? ` ${init.body}` : ""));
+    if (url.includes(`/paper/DOI:${LSTM_DOI}?`)) return Response.json({ paperId: LSTM_S2, externalIds: { DOI: LSTM_DOI } });
+    if (url.includes(`/paper/${LSTM_S2}/references`)) return Response.json({ data: [ref("r1", "Untersuchungen zu dynamischen neuronalen Netzen", 1991), ref("r2", "Learning long-term dependencies with gradient descent is difficult", 1994)] });
+    if (url.includes("/paper/batch")) return Response.json([
+      { paperId: LSTM_S2, externalIds: { DOI: LSTM_DOI }, title: "Long Short-Term Memory", year: 1997, referenceCount: 2, publicationDate: "1997-11-01", authors: [{ authorId: "a1", name: "S. Hochreiter" }] },
+      { paperId: "r1", references: [] },
+      { paperId: "r2", references: [{ paperId: "r1" }] },
+    ]);
+    return new Response("{}", { status: 404 });
+  });
+  return { f, urls };
+}
+
+describe("GET /api/graph/[id] for papers not on arXiv (OPP-2.1)", () => {
+  it("s2:<id> → 200 Graph keyed s2:, arxivId null, same 2 S2 calls, stored under bundles/v1/s2:<id>", async () => {
+    const store = memoryStore();
+    setStore(store);
+    const { f, urls } = fakeLstm();
+    vi.stubGlobal("fetch", f);
+    const g = Graph.parse(await (await call(`s2:${LSTM_S2}`)).json());
+    expect(g.head).toMatchObject({ key: `s2:${LSTM_S2}`, arxivId: null, s2PaperId: LSTM_S2, title: "Long Short-Term Memory" });
+    expect(g.stats.refs).toBe(2);
+    expect(g.nodes.find((n) => n.id === "r2")!.parent).toBe("r1");
+    expect(urls.length).toBe(2);
+    expect(urls[1]).toContain(`"ids":["${LSTM_S2}","r1","r2"]`);
+    expect(await store.get(`s2:${LSTM_S2}`)).not.toBeNull();
+  });
+  it("DOI → resolves to the S2 key with one extra call (doi.org-style path segments)", async () => {
+    setStore(memoryStore());
+    const { f, urls } = fakeLstm();
+    vi.stubGlobal("fetch", f);
+    const g = Graph.parse(await (await call(`doi:${LSTM_DOI}`)).json());
+    expect(g.head.key).toBe(`s2:${LSTM_S2}`);
+    expect(urls.length).toBe(3);
+  });
+  it("unknown DOI → 404 naming the DOI", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 404 })));
+    const r = await call("10.9999/does.not.exist");
+    expect(r.status).toBe(404);
+    expect((await r.json()).message).toContain("10.9999/does.not.exist");
+  });
+});

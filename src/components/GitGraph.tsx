@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { layoutGraph } from "@/lib/layout";
 import type { Graph, Primary } from "@/lib/schema";
 import { branchColor } from "@/lib/site";
+import { idLabel, nodeKey } from "@/lib/parse";
 
 interface Props {
   g: Graph;
@@ -79,7 +80,7 @@ export function GitGraph({ g, sel, hov, cutYear, filter, showMerges, onPick, onH
             opacity={!shown ? 0 : dim ? 0.18 : 1}
             style={{ cursor: "pointer" }}
             onClick={() => onPick(n.id)}
-            onDoubleClick={() => n.arxivId && onCheckout(n.arxivId)}
+            onDoubleClick={() => { const k = nodeKey(n); if (k) onCheckout(k); }}
             onMouseEnter={() => onHover(n.branch)}
             onMouseLeave={() => onHover(null)}
             data-node={n.id}
@@ -104,7 +105,7 @@ export function GitGraph({ g, sel, hov, cutYear, filter, showMerges, onPick, onH
         <circle cx={L.headX} cy={L.headY} r={24} style={{ fill: "var(--ac)" }} fillOpacity={0.18} />
         <circle cx={L.headX} cy={L.headY} r={13} style={{ fill: "var(--ac)" }} />
         <text x={L.headX} y={L.headY - 36} textAnchor="middle" fontSize="14" fontWeight="700" style={{ fill: "var(--tx)" }}>{g.head.title.split(":")[0].slice(0, 22)}</text>
-        <text x={L.headX} y={L.headY + 40} textAnchor="middle" className="mono" fontSize="10.5" style={{ fill: "var(--ac)" }}>HEAD · {g.head.arxivId}</text>
+        <text x={L.headX} y={L.headY + 40} textAnchor="middle" className="mono" fontSize="10.5" style={{ fill: "var(--ac)" }}>HEAD · {idLabel(g.head)}</text>
       </g>
     </svg>
   );

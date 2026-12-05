@@ -60,7 +60,7 @@ describe("MW.oa.fetch rule steps", () => {
       const asked = decodeURIComponent(url).match(/openalex_id:([^&]+)/)![1].split("|");
       return json({ results: asked.filter((id) => id !== "W7").reverse().map((id) => W(Number(id.slice(1)), [])) });
     }) as unknown as typeof fetch;
-    const r = await fetchOpenAlexReferences("2609.00006", f);
+    const r = await fetchOpenAlexReferences("10.48550/arXiv.2609.00006", f);
     expect(urls[0]).toContain("/works/doi:10.48550/arXiv.2609.00006");
     expect(urls).toHaveLength(3); // 1 paper + ceil(60 / 50)
     expect(r.listed).toBe(60);
@@ -70,7 +70,7 @@ describe("MW.oa.fetch rule steps", () => {
 
   it("OpenAlex with no references → refs null", async () => {
     const f = (async () => json({ id: "https://openalex.org/W0", referenced_works: [], referenced_works_count: 0 })) as unknown as typeof fetch;
-    expect((await fetchOpenAlexReferences("2609.00006", f)).refs).toBeNull();
+    expect((await fetchOpenAlexReferences("10.48550/arXiv.2609.00006", f)).refs).toBeNull();
   });
 });
 

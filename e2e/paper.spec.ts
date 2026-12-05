@@ -140,7 +140,7 @@ test.describe("routes", () => {
     await page.goto("/");
     await expect(page.locator(".seedrow")).toHaveCount(5);
     await expect(page.getByText("lineage-graph.vercel.app").first()).toBeVisible();
-    await page.getByLabel("arXiv URL, id, author name or GitHub repo").first().fill("26O5.15156");
+    await page.getByLabel("arXiv URL or id, DOI, author name or GitHub repo").first().fill("26O5.15156");
     await page.keyboard.press("Enter");
     await expect(page.locator("#cmd-err")).toContainText("not an arXiv id");
     expect(errors).toEqual([]);
@@ -153,7 +153,7 @@ test.describe("routes", () => {
   });
   test("about page renders CLI table from registry", async ({ page }) => {
     await page.goto("/about");
-    await expect(page.getByText("lineage paper map <arxivId>")).toBeVisible();
+    await expect(page.getByText("lineage paper map <paper>")).toBeVisible();
   });
 });
 
@@ -178,4 +178,22 @@ test("junk rule (issue #10): 2202.05262 folds 15 non-citation lines", async ({ p
   await page.goto("/abs/2202.05262");
   await page.locator("[data-paper-view][data-ready]").waitFor();
   await expect(page.locator("[data-skipped]")).toHaveAttribute("data-skipped", "15");
+});
+
+test("checkout a reference that is not on arXiv (OPP-2.1): Enter on LSTM opens /paper/<s2Id>", async ({ page }) => {
+  const errors = watchErrors(page);
+  await stubGraphApi(page);
+  await page.goto("/abs/1706.03762");
+  await page.locator("[data-paper-view][data-ready]").waitFor();
+  await page.locator('[data-commit="2e9d221c206e9503ceb452302d68d10e293f2a10"]').click();
+  await expect(page.getByRole("button", { name: "checkout ↵" })).toBeEnabled();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/paper\/2e9d221c206e9503ceb452302d68d10e293f2a10$/);
+  await page.locator("[data-paper-view][data-ready]").waitFor();
+  expect(errors).toEqual([]);
+});
+
+test("bad Semantic Scholar id → bad-id state", async ({ page }) => {
+  await page.goto("/paper/nothex");
+  await expect(page.getByText("is not a Semantic Scholar paper id")).toBeVisible();
 });

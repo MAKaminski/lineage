@@ -9,7 +9,9 @@ export type Author = z.infer<typeof Author>;
 
 export const Head = z.object({
   s2PaperId: z.string(),
-  arxivId: z.string(),
+  /** Route + store key (OPP-2.1): the arXiv id, or "s2:<40-hex>" for papers not on arXiv */
+  key: z.string(),
+  arxivId: z.string().nullable(),
   title: z.string(),
   year: z.number().int().nullable(),
   publicationDate: z.string().nullable(),

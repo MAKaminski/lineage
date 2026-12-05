@@ -83,10 +83,13 @@ export function toNodes(refs: RawReference[]): Node[] {
   });
 }
 
-export function headOf(b: RawBundle, arxivId: string) {
+/** key = how the paper was opened: arXiv id or "s2:<hex>" (OPP-2.1). arxivId = its arXiv id when it has one. */
+export function headOf(b: RawBundle, key: string) {
+  const fromKey = /^(s2|doi):/.test(key) ? null : key;
   return {
     s2PaperId: b.paper.paperId,
-    arxivId,
+    key,
+    arxivId: fromKey ?? arxivOf(b.paper.externalIds),
     title: b.paper.title,
     year: typeof b.paper.year === "number" ? b.paper.year : null,
     publicationDate: b.paper.publicationDate ?? null,

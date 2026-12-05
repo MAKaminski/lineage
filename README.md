@@ -53,7 +53,7 @@ In clients that support MCP Apps, the graph renders inline with the three tabs; 
 | merges | `m` | Every other earlier reference a paper cites, dashed; hover a branch to see its merge-base ◆. `lineage paper merges <id>` lists each branch pair |
 | `blame` | `2` | Who the lineage traces back to, ranked, with each person's arithmetic shown |
 | `stakes` | `3` | A cap table of ideas: what share of the paper each branch owns, plus how concentrated it is (HHI) |
-| `checkout` | `Enter` | Re-root on any ancestor and keep walking back |
+| `checkout` | `Enter` | Re-root on any ancestor and keep walking back, including ones not on arXiv (opened by Semantic Scholar id at `/paper/<id>`) |
 | author timeline | type a name | Every work by year, coloured by type (journal, preprint, conference, thesis, book) |
 | repo | type `owner/repo` | The papers behind the code: every arXiv paper the repo's README, CITATION.cff and docs cite, each with its lineage |
 
@@ -90,6 +90,8 @@ pnpm lineage paper map 1706.03762          # the graph as text
 pnpm lineage paper blame 1706.03762        # ranked people with their math
 pnpm lineage paper stakes 1706.03762       # branch shares and HHI
 pnpm lineage paper merges 1706.03762       # where branch pairs converge (merge-base)
+pnpm lineage paper map doi:10.1162/neco.1997.9.8.1735   # papers not on arXiv: by DOI …
+pnpm lineage paper map s2:2e9d221c206e9503ceb452302d68d10e293f2a10   # … or Semantic Scholar id
 pnpm lineage author search "Ashish Vaswani"
 pnpm lineage author timeline A5103024730
 pnpm lineage repo map moov-io/watchman     # the papers behind a GitHub repo

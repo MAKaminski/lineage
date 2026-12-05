@@ -4,12 +4,12 @@ processes:
   - id: FE.url.parse
     layer: front-end
     status: mvp
-    trigger: paste-box submit, command bar, or /abs/[id] load
-    input: "raw: string — arXiv URL, abs/pdf path, or bare id"
-    processing: "rule: new-style ^\\d{4}\\.\\d{4,5}(v\\d+)?$ or legacy ^[a-z-]+(\\.[A-Z]{2})?/\\d{7}(v\\d+)?$; strip version for cache key"
-    output: "normalized arxivId → /abs/[id]; else owner/name or github.com URL (src/lib/repo.ts parseRepo) → /repo/[owner]/[name]; else a name → /author?q="
-    fails_as: inline "not an arXiv id" message; CLI exit 1
-    accept: unit table 12 valid / 8 invalid forms, 100%
+    trigger: paste-box submit, command bar, CLI arg, or /abs/[id], /paper/[s2Id], /doi/[...doi] load
+    input: "raw: string — arXiv URL, abs/pdf path or bare id; DOI (bare, doi:, doi.org, /doi/ route); Semantic Scholar id (40 hex, s2:, semanticscholar.org/paper/…)"
+    processing: "rule: arXiv new-style ^\\d{4}\\.\\d{4,5}(v\\d+)?$ or legacy ^[a-z-]+(\\.[A-Z]{2})?/\\d{7}(v\\d+)?$ (version stripped); DOI ^10\\.\\d{4,9}/\\S+$ checked first (an arXiv DOI 10.48550/arXiv.X becomes arXiv X); S2 id ^[0-9a-f]{40}$"
+    output: "PaperRef {kind: arxiv|doi|s2, id, key, path}: key = arXiv id, s2:<hex> or doi:<doi> → /abs/[id], /paper/[s2Id], /doi/[...doi]; else owner/name or github.com URL (parseRepo) → /repo/[owner]/[name]; else a name → /author?q="
+    fails_as: inline "not an arXiv id, DOI or Semantic Scholar id" message; CLI exit 1
+    accept: "src/lib/parse.test.ts: 12 existing arXiv forms unchanged + 10 new valid (DOI, S2) + 8 invalid, 100%"
     budget: "< 1 ms, $0"
     code: src/lib/parse.ts
   - id: FE.paper.render
@@ -104,8 +104,8 @@ processes:
     layer: middleware
     status: mvp
     trigger: GET /api/graph/[id] cache miss
-    input: arxivId, depth=1
-    processing: "rule: BE.bundle.store get (hit → rules only, 0 S2 calls); miss → MW.s2.fetch ×2 (references; paper/batch for HEAD + ref→ref edges); 0 references → MW.oa.fetch (E3); then ref.classify, branch.assign, merge.assign, merge.base, people.rank, timeline.bucket, sankey.build"
+    input: paper key (arXiv id, s2:<hex>, or doi:<doi>), depth=1
+    processing: "rule: a DOI key resolves first via S2 /paper/DOI:{doi} to the arXiv id or s2:<id> (+1 call, OPP-2.1); BE.bundle.store get (hit → rules only, 0 S2 calls); miss → MW.s2.fetch ×2 (references; paper/batch for HEAD + ref→ref edges); 0 references → MW.oa.fetch (E3); then ref.classify, branch.assign, merge.assign, merge.base, people.rank, timeline.bucket, sankey.build"
     output: Graph + Cache-Control
     fails_as: "404 not in S2 · 429 → 503 + Retry-After (no-store) · timeout → 504"
     accept: contract test on 5 fixtures; zod valid

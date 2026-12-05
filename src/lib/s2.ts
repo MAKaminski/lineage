@@ -88,10 +88,20 @@ async function call<T>(url: string, init: RequestInit, policy: RetryPolicy, stat
   }
 }
 
+/** Paper key (arXiv id, "s2:<hex>", "doi:<doi>") → S2 selector. */
+export function selectorOf(key: string): string {
+  if (key.startsWith("s2:")) return key.slice(3);
+  if (key.startsWith("doi:")) return `DOI:${key.slice(4)}`;
+  return `ARXIV:${key}`;
+}
+/** Keep the selector prefix and the DOI's "/" readable; encode everything else. */
+const encodeSel = (sel: string) => sel.split("/").map((x) => encodeURIComponent(x).replace(/%3A/gi, ":")).join("/");
+
 export interface S2Client {
-  references(arxivId: string): Promise<unknown[]>;
+  /** sel = an S2 paper selector: "ARXIV:1706.03762", "DOI:10.x/y" or a 40-hex paperId (selectorOf) */
+  references(sel: string): Promise<unknown[]>;
   batch(ids: string[]): Promise<(Record<string, unknown> | null)[]>;
-  paper(arxivId: string): Promise<Record<string, unknown>>;
+  paper(sel: string): Promise<Record<string, unknown>>;
   stats: S2Stats;
 }
 
@@ -100,11 +110,11 @@ export function s2Client(policy: RetryPolicy = REQUEST_POLICY, fetchImpl: typeof
   const pacer: Pacer = { last: 0, interval };
   return {
     stats,
-    async references(arxivId) {
+    async references(sel) {
       const out: unknown[] = [];
       let offset = 0;
       for (;;) {
-        const url = `${BASE}/paper/ARXIV:${encodeURIComponent(arxivId)}/references?fields=${REF_FIELDS}&limit=1000&offset=${offset}`;
+        const url = `${BASE}/paper/${encodeSel(sel)}/references?fields=${REF_FIELDS}&limit=1000&offset=${offset}`;
         const page = await call<{ data?: unknown[]; next?: number }>(url, {}, policy, stats, fetchImpl, pacer);
         out.push(...(page.data ?? []));
         if (typeof page.next !== "number" || page.next <= offset) return out;
@@ -120,8 +130,8 @@ export function s2Client(policy: RetryPolicy = REQUEST_POLICY, fetchImpl: typeof
       }
       return out;
     },
-    async paper(arxivId) {
-      return call<Record<string, unknown>>(`${BASE}/paper/ARXIV:${encodeURIComponent(arxivId)}?fields=title,year,authors,externalIds,referenceCount,publicationDate`, {}, policy, stats, fetchImpl, pacer);
+    async paper(sel) {
+      return call<Record<string, unknown>>(`${BASE}/paper/${encodeSel(sel)}?fields=title,year,authors,externalIds,referenceCount,publicationDate`, {}, policy, stats, fetchImpl, pacer);
     },
   };
 }

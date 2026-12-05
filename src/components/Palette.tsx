@@ -4,7 +4,7 @@ import { Command } from "cmdk";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { paletteCommands } from "@/commands";
-import { looksLikeFullName, parseArxiv } from "@/lib/parse";
+import { looksLikeFullName, parsePaper } from "@/lib/parse";
 import { parseRepo } from "@/lib/repo";
 import { useCommands } from "./Providers";
 
@@ -15,7 +15,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
   const { run, available } = useCommands();
   const router = useRouter();
   const [q, setQ] = useState("");
-  const parsed = parseArxiv(q);
+  const parsed = parsePaper(q);
   const repo = parsed.ok ? null : parseRepo(q);
   const go = (fn: () => void) => { onClose(); fn(); };
 
@@ -26,14 +26,14 @@ export function Palette({ onClose }: { onClose: () => void }) {
     <div className="pal-overlay" onMouseDown={onClose}>
       <div className="pal" onMouseDown={(e) => e.stopPropagation()}>
         <Command label="Command palette" onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
-          <Command.Input autoFocus value={q} onValueChange={setQ} placeholder="lineage › type a command, paste an arXiv id or GitHub repo, or type an author name…" />
+          <Command.Input autoFocus value={q} onValueChange={setQ} placeholder="lineage › type a command, paste an arXiv id, DOI or GitHub repo, or type an author name…" />
           <Command.List>
             <Command.Empty>No matching command.</Command.Empty>
             {parsed.ok && (
               <Command.Group heading="CHECKOUT">
                 {(["graph", "blame", "stakes"] as const).map((tab) => (
-                  <Command.Item key={tab} value={`checkout ${q} ${tab}`} onSelect={() => go(() => router.push(`/abs/${parsed.id}${tab === "graph" ? "" : `?tab=${tab}`}`))}>
-                    <span>lineage paper {tab === "graph" ? "map" : tab} {parsed.id}</span><span className="mu">↵</span>
+                  <Command.Item key={tab} value={`checkout ${q} ${tab}`} onSelect={() => go(() => router.push(`${parsed.path}${tab === "graph" ? "" : `?tab=${tab}`}`))}>
+                    <span>lineage paper {tab === "graph" ? "map" : tab} {parsed.key}</span><span className="mu">↵</span>
                   </Command.Item>
                 ))}
               </Command.Group>
