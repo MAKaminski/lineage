@@ -1,0 +1,1244 @@
+{
+ "papers_listed": 4220,
+ "papers_done": 4214,
+ "coverage": {
+  "pre": {
+   "papers": 300,
+   "papers_with_refs": 276,
+   "refs": 10902,
+   "ctx": 8055,
+   "intent": 3579,
+   "papers_any_intent": 166,
+   "zero_ref": 24,
+   "any_intent_pct": 60.1,
+   "intent_pct": 32.83,
+   "ctx_pct": 73.9
+  },
+  "post": {
+   "papers": 3914,
+   "zero_ref": 503,
+   "papers_with_refs": 3411,
+   "refs": 117675,
+   "ctx": 91464,
+   "intent": 753,
+   "papers_any_intent": 32,
+   "any_intent_pct": 0.9,
+   "intent_pct": 0.64,
+   "ctx_pct": 77.7
+  },
+  "err": {
+   "n": 6
+  }
+ },
+ "validation_qfin_2024": {
+  "n": 3579,
+  "micro_f1": 0.858,
+  "background_f1": 0.908,
+  "methodology_f1": 0.789,
+  "result_f1": 0.509
+ },
+ "top_method_post": [
+  {
+   "rank": 1,
+   "title": "A Closed-Form Solution for Options with Stochastic Volatility with Applications to Bond and Currency Options",
+   "year": 1993,
+   "arxiv": null,
+   "meth": 99,
+   "cites": 186,
+   "ctx": 164,
+   "meth_share": 0.6,
+   "rank_by_cites": 3
+  },
+  {
+   "rank": 2,
+   "title": "Attention is All you Need",
+   "year": 2017,
+   "arxiv": "1706.03762",
+   "meth": 80,
+   "cites": 171,
+   "ctx": 153,
+   "meth_share": 0.52,
+   "rank_by_cites": 4
+  },
+  {
+   "rank": 3,
+   "title": "XGBoost: A Scalable Tree Boosting System",
+   "year": 2016,
+   "arxiv": "1603.02754",
+   "meth": 67,
+   "cites": 94,
+   "ctx": 80,
+   "meth_share": 0.84,
+   "rank_by_cites": 15
+  },
+  {
+   "rank": 4,
+   "title": "Portfolio Selection",
+   "year": 1971,
+   "arxiv": null,
+   "meth": 64,
+   "cites": 261,
+   "ctx": 227,
+   "meth_share": 0.28,
+   "rank_by_cites": 1
+  },
+  {
+   "rank": 5,
+   "title": "Long Short-Term Memory",
+   "year": 1997,
+   "arxiv": null,
+   "meth": 60,
+   "cites": 129,
+   "ctx": 108,
+   "meth_share": 0.56,
+   "rank_by_cites": 6
+  },
+  {
+   "rank": 6,
+   "title": "The Pricing of Options and Corporate Liabilities",
+   "year": 1973,
+   "arxiv": null,
+   "meth": 56,
+   "cites": 196,
+   "ctx": 173,
+   "meth_share": 0.32,
+   "rank_by_cites": 2
+  },
+  {
+   "rank": 7,
+   "title": "Proximal Policy Optimization Algorithms",
+   "year": 2017,
+   "arxiv": "1707.06347",
+   "meth": 53,
+   "cites": 79,
+   "ctx": 70,
+   "meth_share": 0.76,
+   "rank_by_cites": 23
+  },
+  {
+   "rank": 8,
+   "title": "Comparing Predictive Accuracy",
+   "year": 1995,
+   "arxiv": null,
+   "meth": 51,
+   "cites": 75,
+   "ctx": 63,
+   "meth_share": 0.81,
+   "rank_by_cites": 27
+  },
+  {
+   "rank": 9,
+   "title": "Optimization of conditional value-at risk",
+   "year": 2000,
+   "arxiv": null,
+   "meth": 48,
+   "cites": 105,
+   "ctx": 91,
+   "meth_share": 0.53,
+   "rank_by_cites": 12
+  },
+  {
+   "rank": 10,
+   "title": "Empirical Asset Pricing via Machine Learning",
+   "year": 2018,
+   "arxiv": null,
+   "meth": 44,
+   "cites": 123,
+   "ctx": 104,
+   "meth_share": 0.42,
+   "rank_by_cites": 7
+  },
+  {
+   "rank": 11,
+   "title": "A Unified Approach to Interpreting Model Predictions",
+   "year": 2017,
+   "arxiv": "1705.07874",
+   "meth": 44,
+   "cites": 73,
+   "ctx": 62,
+   "meth_share": 0.71,
+   "rank_by_cites": 28
+  },
+  {
+   "rank": 12,
+   "title": "A well-conditioned estimator for large-dimensional covariance matrices",
+   "year": 2004,
+   "arxiv": null,
+   "meth": 43,
+   "cites": 67,
+   "ctx": 56,
+   "meth_share": 0.77,
+   "rank_by_cites": 35
+  },
+  {
+   "rank": 13,
+   "title": "Generalized autoregressive conditional heteroskedasticity",
+   "year": 1986,
+   "arxiv": null,
+   "meth": 42,
+   "cites": 111,
+   "ctx": 91,
+   "meth_share": 0.46,
+   "rank_by_cites": 10
+  },
+  {
+   "rank": 14,
+   "title": "Common risk factors in the returns on stocks and bonds",
+   "year": 1993,
+   "arxiv": null,
+   "meth": 42,
+   "cites": 106,
+   "ctx": 93,
+   "meth_share": 0.45,
+   "rank_by_cites": 11
+  },
+  {
+   "rank": 15,
+   "title": "A simple, positive semi-definite, heteroscedasticity and autocorrelation consistent covariance matrix",
+   "year": 2014,
+   "arxiv": null,
+   "meth": 41,
+   "cites": 68,
+   "ctx": 50,
+   "meth_share": 0.82,
+   "rank_by_cites": 33
+  },
+  {
+   "rank": 16,
+   "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+   "year": 2019,
+   "arxiv": "1810.04805",
+   "meth": 39,
+   "cites": 64,
+   "ctx": 59,
+   "meth_share": 0.66,
+   "rank_by_cites": 39
+  },
+  {
+   "rank": 17,
+   "title": "Optimal execution for portfolio transactions",
+   "year": 2006,
+   "arxiv": null,
+   "meth": 37,
+   "cites": 113,
+   "ctx": 98,
+   "meth_share": 0.38,
+   "rank_by_cites": 9
+  },
+  {
+   "rank": 18,
+   "title": "Deep hedging",
+   "year": 2018,
+   "arxiv": "1802.03042",
+   "meth": 36,
+   "cites": 80,
+   "ctx": 67,
+   "meth_share": 0.54,
+   "rank_by_cites": 19
+  },
+  {
+   "rank": 19,
+   "title": "Option pricing when underlying stock returns are discontinuous",
+   "year": 1976,
+   "arxiv": null,
+   "meth": 34,
+   "cites": 70,
+   "ctx": 53,
+   "meth_share": 0.64,
+   "rank_by_cites": 32
+  },
+  {
+   "rank": 20,
+   "title": "A five-factor asset pricing model",
+   "year": 2013,
+   "arxiv": null,
+   "meth": 33,
+   "cites": 78,
+   "ctx": 61,
+   "meth_share": 0.54,
+   "rank_by_cites": 24
+  },
+  {
+   "rank": 21,
+   "title": "FinBERT: Financial Sentiment Analysis with Pre-trained Language Models",
+   "year": 2019,
+   "arxiv": "1908.10063",
+   "meth": 33,
+   "cites": 76,
+   "ctx": 67,
+   "meth_share": 0.49,
+   "rank_by_cites": 25
+  },
+  {
+   "rank": 22,
+   "title": "Monte Carlo Methods in Financial Engineering",
+   "year": 2003,
+   "arxiv": null,
+   "meth": 33,
+   "cites": 57,
+   "ctx": 49,
+   "meth_share": 0.67,
+   "rank_by_cites": 48
+  },
+  {
+   "rank": 23,
+   "title": "Spectra of some self-exciting and mutually exciting point processes",
+   "year": 1971,
+   "arxiv": null,
+   "meth": 33,
+   "cites": 51,
+   "ctx": 44,
+   "meth_share": 0.75,
+   "rank_by_cites": 59
+  },
+  {
+   "rank": 24,
+   "title": "A Simple Approximate Long-Memory Model of Realized Volatility",
+   "year": 2008,
+   "arxiv": null,
+   "meth": 32,
+   "cites": 56,
+   "ctx": 50,
+   "meth_share": 0.64,
+   "rank_by_cites": 50
+  },
+  {
+   "rank": 25,
+   "title": "Arbitrage-free SVI volatility surfaces",
+   "year": 2012,
+   "arxiv": "1204.0646",
+   "meth": 31,
+   "cites": 49,
+   "ctx": 42,
+   "meth_share": 0.74,
+   "rank_by_cites": 66
+  },
+  {
+   "rank": 26,
+   "title": "Pricing under rough volatility",
+   "year": 2015,
+   "arxiv": null,
+   "meth": 30,
+   "cites": 65,
+   "ctx": 58,
+   "meth_share": 0.52,
+   "rank_by_cites": 37
+  },
+  {
+   "rank": 27,
+   "title": "Random Forests",
+   "year": 2001,
+   "arxiv": null,
+   "meth": 30,
+   "cites": 50,
+   "ctx": 42,
+   "meth_share": 0.71,
+   "rank_by_cites": 61
+  },
+  {
+   "rank": 28,
+   "title": "Solving high-dimensional partial differential equations using deep learning",
+   "year": 2017,
+   "arxiv": "1707.02568",
+   "meth": 30,
+   "cites": 42,
+   "ctx": 33,
+   "meth_share": 0.91,
+   "rank_by_cites": 81
+  },
+  {
+   "rank": 29,
+   "title": "Valuing American Options by Simulation: A Simple Least-Squares Approach",
+   "year": 2001,
+   "arxiv": null,
+   "meth": 30,
+   "cites": 42,
+   "ctx": 36,
+   "meth_share": 0.83,
+   "rank_by_cites": 82
+  },
+  {
+   "rank": 30,
+   "title": "A Time Series is Worth 64 Words: Long-term Forecasting with Transformers",
+   "year": 2022,
+   "arxiv": "2211.14730",
+   "meth": 29,
+   "cites": 50,
+   "ctx": 43,
+   "meth_share": 0.67,
+   "rank_by_cites": 62
+  },
+  {
+   "rank": 31,
+   "title": "The characteristic function of rough Heston models",
+   "year": 2016,
+   "arxiv": "1609.02108",
+   "meth": 29,
+   "cites": 44,
+   "ctx": 37,
+   "meth_share": 0.78,
+   "rank_by_cites": 79
+  },
+  {
+   "rank": 32,
+   "title": "A Theory for the Term Structure of Interest Rates",
+   "year": 2004,
+   "arxiv": "cond-mat/0405293",
+   "meth": 28,
+   "cites": 58,
+   "ctx": 52,
+   "meth_share": 0.54,
+   "rank_by_cites": 45
+  },
+  {
+   "rank": 33,
+   "title": "Strictly Proper Scoring Rules, Prediction, and Estimation",
+   "year": 2007,
+   "arxiv": null,
+   "meth": 28,
+   "cites": 57,
+   "ctx": 53,
+   "meth_share": 0.53,
+   "rank_by_cites": 47
+  },
+  {
+   "rank": 34,
+   "title": "LightGBM: A Highly Efficient Gradient Boosting Decision Tree",
+   "year": 2017,
+   "arxiv": null,
+   "meth": 28,
+   "cites": 41,
+   "ctx": 35,
+   "meth_share": 0.8,
+   "rank_by_cites": 86
+  },
+  {
+   "rank": 35,
+   "title": "A Novel Pricing Method for European Options Based on Fourier-Cosine Series Expansions",
+   "year": 2008,
+   "arxiv": null,
+   "meth": 28,
+   "cites": 31,
+   "ctx": 29,
+   "meth_share": 0.97,
+   "rank_by_cites": 136
+  },
+  {
+   "rank": 36,
+   "title": "Adam: A Method for Stochastic Optimization",
+   "year": 2014,
+   "arxiv": "1412.6980",
+   "meth": 27,
+   "cites": 55,
+   "ctx": 35,
+   "meth_share": 0.77,
+   "rank_by_cites": 53
+  },
+  {
+   "rank": 37,
+   "title": "Autoregressive conditional heteroscedasticity with estimates of the variance of United Kingdom inflation",
+   "year": 1982,
+   "arxiv": null,
+   "meth": 26,
+   "cites": 79,
+   "ctx": 63,
+   "meth_share": 0.41,
+   "rank_by_cites": 21
+  },
+  {
+   "rank": 38,
+   "title": "DGM: A deep learning algorithm for solving partial differential equations",
+   "year": 2017,
+   "arxiv": "1708.07469",
+   "meth": 26,
+   "cites": 35,
+   "ctx": 32,
+   "meth_share": 0.81,
+   "rank_by_cites": 115
+  },
+  {
+   "rank": 39,
+   "title": "High-frequency trading in a limit order book",
+   "year": 2008,
+   "arxiv": null,
+   "meth": 25,
+   "cites": 71,
+   "ctx": 58,
+   "meth_share": 0.43,
+   "rank_by_cites": 29
+  },
+  {
+   "rank": 40,
+   "title": "Hawkes Processes in Finance",
+   "year": 2015,
+   "arxiv": "1502.04592",
+   "meth": 25,
+   "cites": 48,
+   "ctx": 40,
+   "meth_share": 0.62,
+   "rank_by_cites": 69
+  }
+ ],
+ "top_cites_post": [
+  {
+   "rank": 1,
+   "title": "Portfolio Selection",
+   "year": 1971,
+   "arxiv": null,
+   "meth": 64,
+   "cites": 261,
+   "ctx": 227,
+   "meth_share": 0.28,
+   "rank_by_cites": 1
+  },
+  {
+   "rank": 2,
+   "title": "The Pricing of Options and Corporate Liabilities",
+   "year": 1973,
+   "arxiv": null,
+   "meth": 56,
+   "cites": 196,
+   "ctx": 173,
+   "meth_share": 0.32,
+   "rank_by_cites": 2
+  },
+  {
+   "rank": 3,
+   "title": "A Closed-Form Solution for Options with Stochastic Volatility with Applications to Bond and Currency Options",
+   "year": 1993,
+   "arxiv": null,
+   "meth": 99,
+   "cites": 186,
+   "ctx": 164,
+   "meth_share": 0.6,
+   "rank_by_cites": 3
+  },
+  {
+   "rank": 4,
+   "title": "Attention is All you Need",
+   "year": 2017,
+   "arxiv": "1706.03762",
+   "meth": 80,
+   "cites": 171,
+   "ctx": 153,
+   "meth_share": 0.52,
+   "rank_by_cites": 4
+  },
+  {
+   "rank": 5,
+   "title": "Empirical properties of asset returns: stylized facts and statistical issues",
+   "year": 2001,
+   "arxiv": null,
+   "meth": 23,
+   "cites": 147,
+   "ctx": 129,
+   "meth_share": 0.18,
+   "rank_by_cites": 5
+  },
+  {
+   "rank": 6,
+   "title": "Long Short-Term Memory",
+   "year": 1997,
+   "arxiv": null,
+   "meth": 60,
+   "cites": 129,
+   "ctx": 108,
+   "meth_share": 0.56,
+   "rank_by_cites": 6
+  },
+  {
+   "rank": 7,
+   "title": "Empirical Asset Pricing via Machine Learning",
+   "year": 2018,
+   "arxiv": null,
+   "meth": 44,
+   "cites": 123,
+   "ctx": 104,
+   "meth_share": 0.42,
+   "rank_by_cites": 7
+  },
+  {
+   "rank": 8,
+   "title": "Continuous Auctions and Insider Trading",
+   "year": 1985,
+   "arxiv": null,
+   "meth": 24,
+   "cites": 122,
+   "ctx": 105,
+   "meth_share": 0.23,
+   "rank_by_cites": 8
+  },
+  {
+   "rank": 9,
+   "title": "Optimal execution for portfolio transactions",
+   "year": 2006,
+   "arxiv": null,
+   "meth": 37,
+   "cites": 113,
+   "ctx": 98,
+   "meth_share": 0.38,
+   "rank_by_cites": 9
+  },
+  {
+   "rank": 10,
+   "title": "Generalized autoregressive conditional heteroskedasticity",
+   "year": 1986,
+   "arxiv": null,
+   "meth": 42,
+   "cites": 111,
+   "ctx": 91,
+   "meth_share": 0.46,
+   "rank_by_cites": 10
+  },
+  {
+   "rank": 11,
+   "title": "Common risk factors in the returns on stocks and bonds",
+   "year": 1993,
+   "arxiv": null,
+   "meth": 42,
+   "cites": 106,
+   "ctx": 93,
+   "meth_share": 0.45,
+   "rank_by_cites": 11
+  },
+  {
+   "rank": 12,
+   "title": "Optimization of conditional value-at risk",
+   "year": 2000,
+   "arxiv": null,
+   "meth": 48,
+   "cites": 105,
+   "ctx": 91,
+   "meth_share": 0.53,
+   "rank_by_cites": 12
+  },
+  {
+   "rank": 13,
+   "title": "Coherent Measures of Risk",
+   "year": 1999,
+   "arxiv": null,
+   "meth": 17,
+   "cites": 104,
+   "ctx": 81,
+   "meth_share": 0.21,
+   "rank_by_cites": 13
+  },
+  {
+   "rank": 14,
+   "title": "Volatility is rough",
+   "year": 2014,
+   "arxiv": "1410.3394",
+   "meth": 24,
+   "cites": 99,
+   "ctx": 95,
+   "meth_share": 0.25,
+   "rank_by_cites": 14
+  },
+  {
+   "rank": 15,
+   "title": "XGBoost: A Scalable Tree Boosting System",
+   "year": 2016,
+   "arxiv": "1603.02754",
+   "meth": 67,
+   "cites": 94,
+   "ctx": 80,
+   "meth_share": 0.84,
+   "rank_by_cites": 15
+  },
+  {
+   "rank": 16,
+   "title": "BloombergGPT: A Large Language Model for Finance",
+   "year": 2023,
+   "arxiv": "2303.17564",
+   "meth": 21,
+   "cites": 92,
+   "ctx": 85,
+   "meth_share": 0.25,
+   "rank_by_cites": 16
+  },
+  {
+   "rank": 17,
+   "title": "Optimal Versus Naive Diversification: How Inefficient is the 1/N Portfolio Strategy?",
+   "year": 2009,
+   "arxiv": null,
+   "meth": 12,
+   "cites": 83,
+   "ctx": 67,
+   "meth_share": 0.18,
+   "rank_by_cites": 17
+  },
+  {
+   "rank": 18,
+   "title": "Efficient Capital Markets : A Review of Theory and Empirical Work",
+   "year": 1994,
+   "arxiv": null,
+   "meth": 2,
+   "cites": 80,
+   "ctx": 69,
+   "meth_share": 0.03,
+   "rank_by_cites": 18
+  },
+  {
+   "rank": 19,
+   "title": "Deep hedging",
+   "year": 2018,
+   "arxiv": "1802.03042",
+   "meth": 36,
+   "cites": 80,
+   "ctx": 67,
+   "meth_share": 0.54,
+   "rank_by_cites": 19
+  },
+  {
+   "rank": 20,
+   "title": "Algorithmic and High Frequency Trading",
+   "year": 2016,
+   "arxiv": null,
+   "meth": 24,
+   "cites": 80,
+   "ctx": 75,
+   "meth_share": 0.32,
+   "rank_by_cites": 20
+  },
+  {
+   "rank": 21,
+   "title": "Autoregressive conditional heteroscedasticity with estimates of the variance of United Kingdom inflation",
+   "year": 1982,
+   "arxiv": null,
+   "meth": 26,
+   "cites": 79,
+   "ctx": 63,
+   "meth_share": 0.41,
+   "rank_by_cites": 21
+  },
+  {
+   "rank": 22,
+   "title": "... and the Cross-Section of Expected Returns",
+   "year": 2013,
+   "arxiv": null,
+   "meth": 10,
+   "cites": 79,
+   "ctx": 66,
+   "meth_share": 0.15,
+   "rank_by_cites": 22
+  },
+  {
+   "rank": 23,
+   "title": "Proximal Policy Optimization Algorithms",
+   "year": 2017,
+   "arxiv": "1707.06347",
+   "meth": 53,
+   "cites": 79,
+   "ctx": 70,
+   "meth_share": 0.76,
+   "rank_by_cites": 23
+  },
+  {
+   "rank": 24,
+   "title": "A five-factor asset pricing model",
+   "year": 2013,
+   "arxiv": null,
+   "meth": 33,
+   "cites": 78,
+   "ctx": 61,
+   "meth_share": 0.54,
+   "rank_by_cites": 24
+  },
+  {
+   "rank": 25,
+   "title": "FinBERT: Financial Sentiment Analysis with Pre-trained Language Models",
+   "year": 2019,
+   "arxiv": "1908.10063",
+   "meth": 33,
+   "cites": 76,
+   "ctx": 67,
+   "meth_share": 0.49,
+   "rank_by_cites": 25
+  }
+ ],
+ "top_method_pre": [
+  {
+   "rank": 1,
+   "title": "Attention is All you Need",
+   "year": 2017,
+   "arxiv": "1706.03762",
+   "meth": 12,
+   "cites": 16,
+   "ctx": 15,
+   "meth_share": 0.8,
+   "rank_by_cites": 2
+  },
+  {
+   "rank": 2,
+   "title": "A Closed-Form Solution for Options with Stochastic Volatility with Applications to Bond and Currency Options",
+   "year": 1993,
+   "arxiv": null,
+   "meth": 8,
+   "cites": 12,
+   "ctx": 10,
+   "meth_share": 0.8,
+   "rank_by_cites": 5
+  },
+  {
+   "rank": 3,
+   "title": "Proximal Policy Optimization Algorithms",
+   "year": 2017,
+   "arxiv": "1707.06347",
+   "meth": 8,
+   "cites": 10,
+   "ctx": 8,
+   "meth_share": 1.0,
+   "rank_by_cites": 9
+  },
+  {
+   "rank": 4,
+   "title": "Adam: A Method for Stochastic Optimization",
+   "year": 2014,
+   "arxiv": "1412.6980",
+   "meth": 8,
+   "cites": 9,
+   "ctx": 9,
+   "meth_share": 0.89,
+   "rank_by_cites": 12
+  },
+  {
+   "rank": 5,
+   "title": "Long Short-Term Memory",
+   "year": 1997,
+   "arxiv": null,
+   "meth": 7,
+   "cites": 11,
+   "ctx": 9,
+   "meth_share": 0.78,
+   "rank_by_cites": 6
+  },
+  {
+   "rank": 6,
+   "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+   "year": 2019,
+   "arxiv": "1810.04805",
+   "meth": 6,
+   "cites": 9,
+   "ctx": 9,
+   "meth_share": 0.67,
+   "rank_by_cites": 13
+  },
+  {
+   "rank": 7,
+   "title": "Portfolio Selection",
+   "year": 1971,
+   "arxiv": null,
+   "meth": 5,
+   "cites": 19,
+   "ctx": 15,
+   "meth_share": 0.33,
+   "rank_by_cites": 1
+  },
+  {
+   "rank": 8,
+   "title": "The Pricing of Options and Corporate Liabilities",
+   "year": 1973,
+   "arxiv": null,
+   "meth": 5,
+   "cites": 16,
+   "ctx": 13,
+   "meth_share": 0.38,
+   "rank_by_cites": 3
+  },
+  {
+   "rank": 9,
+   "title": "Common risk factors in the returns on stocks and bonds",
+   "year": 1993,
+   "arxiv": null,
+   "meth": 5,
+   "cites": 9,
+   "ctx": 9,
+   "meth_share": 0.56,
+   "rank_by_cites": 11
+  },
+  {
+   "rank": 10,
+   "title": "Generalized autoregressive conditional heteroskedasticity",
+   "year": 1986,
+   "arxiv": null,
+   "meth": 5,
+   "cites": 8,
+   "ctx": 6,
+   "meth_share": 0.83,
+   "rank_by_cites": 18
+  },
+  {
+   "rank": 11,
+   "title": "Algorithmic and High Frequency Trading",
+   "year": 2016,
+   "arxiv": null,
+   "meth": 5,
+   "cites": 7,
+   "ctx": 6,
+   "meth_share": 0.83,
+   "rank_by_cites": 26
+  },
+  {
+   "rank": 12,
+   "title": "CAPITAL ASSET PRICES: A THEORY OF MARKET EQUILIBRIUM UNDER CONDITIONS OF RISK*",
+   "year": 1964,
+   "arxiv": null,
+   "meth": 4,
+   "cites": 11,
+   "ctx": 9,
+   "meth_share": 0.44,
+   "rank_by_cites": 7
+  },
+  {
+   "rank": 13,
+   "title": "Deep learning",
+   "year": 2017,
+   "arxiv": null,
+   "meth": 4,
+   "cites": 8,
+   "ctx": 6,
+   "meth_share": 0.67,
+   "rank_by_cites": 16
+  },
+  {
+   "rank": 14,
+   "title": "BloombergGPT: A Large Language Model for Finance",
+   "year": 2023,
+   "arxiv": "2303.17564",
+   "meth": 4,
+   "cites": 8,
+   "ctx": 7,
+   "meth_share": 0.57,
+   "rank_by_cites": 19
+  },
+  {
+   "rank": 15,
+   "title": "Option pricing when underlying stock returns are discontinuous",
+   "year": 1976,
+   "arxiv": null,
+   "meth": 4,
+   "cites": 7,
+   "ctx": 7,
+   "meth_share": 0.57,
+   "rank_by_cites": 23
+  },
+  {
+   "rank": 16,
+   "title": "Quantitative Risk Management: Concepts, Techniques and Tools Revised edition",
+   "year": 2015,
+   "arxiv": null,
+   "meth": 4,
+   "cites": 6,
+   "ctx": 5,
+   "meth_share": 0.8,
+   "rank_by_cites": 37
+  },
+  {
+   "rank": 17,
+   "title": "A Dual-Stage Attention-Based Recurrent Neural Network for Time Series Prediction",
+   "year": 2017,
+   "arxiv": "1704.02971",
+   "meth": 4,
+   "cites": 6,
+   "ctx": 4,
+   "meth_share": 1.0,
+   "rank_by_cites": 38
+  },
+  {
+   "rank": 18,
+   "title": "Enhancing Stock Movement Prediction with Adversarial Training",
+   "year": 2018,
+   "arxiv": null,
+   "meth": 4,
+   "cites": 6,
+   "ctx": 6,
+   "meth_share": 0.67,
+   "rank_by_cites": 42
+  },
+  {
+   "rank": 19,
+   "title": "Comparing Predictive Accuracy",
+   "year": 1995,
+   "arxiv": null,
+   "meth": 4,
+   "cites": 5,
+   "ctx": 5,
+   "meth_share": 0.8,
+   "rank_by_cites": 48
+  },
+  {
+   "rank": 20,
+   "title": "Regression Shrinkage and Selection via the Lasso",
+   "year": 1996,
+   "arxiv": null,
+   "meth": 4,
+   "cites": 5,
+   "ctx": 4,
+   "meth_share": 1.0,
+   "rank_by_cites": 57
+  },
+  {
+   "rank": 21,
+   "title": "FactorVAE: A Probabilistic Dynamic Factor Model Based on Variational Autoencoder for Predicting Cross-Sectiona",
+   "year": 2022,
+   "arxiv": null,
+   "meth": 4,
+   "cites": 5,
+   "ctx": 4,
+   "meth_share": 1.0,
+   "rank_by_cites": 59
+  },
+  {
+   "rank": 22,
+   "title": "Graph Attention Networks",
+   "year": 2017,
+   "arxiv": "1710.10903",
+   "meth": 4,
+   "cites": 4,
+   "ctx": 4,
+   "meth_share": 1.0,
+   "rank_by_cites": 82
+  },
+  {
+   "rank": 23,
+   "title": "Interest Rate Modeling",
+   "year": 2019,
+   "arxiv": null,
+   "meth": 4,
+   "cites": 4,
+   "ctx": 4,
+   "meth_share": 1.0,
+   "rank_by_cites": 109
+  },
+  {
+   "rank": 24,
+   "title": "Understanding the difficulty of training deep feedforward neural networks",
+   "year": 2010,
+   "arxiv": null,
+   "meth": 4,
+   "cites": 4,
+   "ctx": 4,
+   "meth_share": 1.0,
+   "rank_by_cites": 118
+  },
+  {
+   "rank": 25,
+   "title": "Empirical properties of asset returns: stylized facts and statistical issues",
+   "year": 2001,
+   "arxiv": null,
+   "meth": 3,
+   "cites": 13,
+   "ctx": 10,
+   "meth_share": 0.3,
+   "rank_by_cites": 4
+  }
+ ],
+ "post_totals": {
+  "distinct_cited": 52383,
+  "edges": 100783,
+  "edges_ctx": 81807,
+  "edges_meth": 29030
+ },
+ "top_recent_methods_post": [
+  {
+   "title": "BloombergGPT: A Large Language Model for Finance",
+   "year": 2023,
+   "arxiv": "2303.17564",
+   "meth": 21,
+   "cites": 92,
+   "ctx": 85
+  },
+  {
+   "title": "FinGPT: Open-Source Financial Large Language Models",
+   "year": 2023,
+   "arxiv": "2306.06031",
+   "meth": 20,
+   "cites": 49,
+   "ctx": 36
+  },
+  {
+   "title": "LANGUAGE MODELS",
+   "year": 2023,
+   "arxiv": null,
+   "meth": 16,
+   "cites": 32,
+   "ctx": 29
+  },
+  {
+   "title": "Chronos: Learning the Language of Time Series",
+   "year": 2024,
+   "arxiv": "2403.07815",
+   "meth": 14,
+   "cites": 21,
+   "ctx": 20
+  },
+  {
+   "title": "The Llama 3 Herd of Models",
+   "year": 2024,
+   "arxiv": "2407.21783",
+   "meth": 13,
+   "cites": 26,
+   "ctx": 19
+  },
+  {
+   "title": "A decoder-only foundation model for time-series forecasting",
+   "year": 2023,
+   "arxiv": "2310.10688",
+   "meth": 13,
+   "cites": 22,
+   "ctx": 22
+  },
+  {
+   "title": "Generating Synergistic Formulaic Alpha Collections via Reinforcement Learning",
+   "year": 2023,
+   "arxiv": "2306.12964",
+   "meth": 13,
+   "cites": 22,
+   "ctx": 17
+  },
+  {
+   "title": "FinMem: A Performance-Enhanced LLM Trading Agent With Layered Memory and Character Design",
+   "year": 2023,
+   "arxiv": "2311.13743",
+   "meth": 12,
+   "cites": 56,
+   "ctx": 36
+  },
+  {
+   "title": "TradingAgents: Multi-Agents LLM Financial Trading Framework",
+   "year": 2024,
+   "arxiv": "2412.20138",
+   "meth": 10,
+   "cites": 51,
+   "ctx": 40
+  },
+  {
+   "title": "PIXIU: A Large Language Model, Instruction Data and Evaluation Benchmark for Finance",
+   "year": 2023,
+   "arxiv": "2306.05443",
+   "meth": 10,
+   "cites": 35,
+   "ctx": 33
+  },
+  {
+   "title": "Joint calibration to SPX and VIX options with signature\u2010based models",
+   "year": 2023,
+   "arxiv": "2301.13235",
+   "meth": 10,
+   "cites": 24,
+   "ctx": 17
+  },
+  {
+   "title": "iTransformer: Inverted Transformers Are Effective for Time Series Forecasting",
+   "year": 2023,
+   "arxiv": "2310.06625",
+   "meth": 10,
+   "cites": 24,
+   "ctx": 20
+  },
+  {
+   "title": "MASTER: Market-Guided Stock Transformer for Stock Price Forecasting",
+   "year": 2023,
+   "arxiv": "2312.15235",
+   "meth": 10,
+   "cites": 17,
+   "ctx": 14
+  },
+  {
+   "title": "Time-LLM: Time Series Forecasting by Reprogramming Large Language Models",
+   "year": 2023,
+   "arxiv": "2310.01728",
+   "meth": 10,
+   "cites": 16,
+   "ctx": 16
+  },
+  {
+   "title": "AlphaForge: A Framework to Mine and Dynamically Combine Formulaic Alpha Factors",
+   "year": 2024,
+   "arxiv": "2406.18394",
+   "meth": 10,
+   "cites": 15,
+   "ctx": 12
+  },
+  {
+   "title": "Volatility is (mostly) path-dependent",
+   "year": 2023,
+   "arxiv": null,
+   "meth": 9,
+   "cites": 23,
+   "ctx": 22
+  },
+  {
+   "title": "VolGAN: A Generative Model for Arbitrage-Free Implied Volatility Surfaces",
+   "year": 2024,
+   "arxiv": null,
+   "meth": 9,
+   "cites": 18,
+   "ctx": 16
+  },
+  {
+   "title": "Judging LLM-as-a-judge with MT-Bench and Chatbot Arena",
+   "year": 2023,
+   "arxiv": "2306.05685",
+   "meth": 9,
+   "cites": 18,
+   "ctx": 15
+  },
+  {
+   "title": "Llama 2: Open Foundation and Fine-Tuned Chat Models",
+   "year": 2023,
+   "arxiv": "2307.09288",
+   "meth": 9,
+   "cites": 13,
+   "ctx": 12
+  },
+  {
+   "title": "A Multimodal Foundation Agent for Financial Trading: Tool-Augmented, Diversified, and Generalist",
+   "year": 2024,
+   "arxiv": "2402.18485",
+   "meth": 8,
+   "cites": 49,
+   "ctx": 33
+  },
+  {
+   "title": "Generative AI for End-to-End Limit Order Book Modelling: A Token-Level Autoregressive Generative Model of Mess",
+   "year": 2023,
+   "arxiv": "2309.00638",
+   "meth": 8,
+   "cites": 26,
+   "ctx": 15
+  },
+  {
+   "title": "AlphaAgent: LLM-Driven Alpha Mining with Regularized Exploration to Counteract Alpha Decay",
+   "year": 2025,
+   "arxiv": "2502.16789",
+   "meth": 8,
+   "cites": 26,
+   "ctx": 20
+  },
+  {
+   "title": "GPT-4 Technical Report",
+   "year": 2023,
+   "arxiv": "2303.08774",
+   "meth": 8,
+   "cites": 24,
+   "ctx": 16
+  },
+  {
+   "title": "R&D-Agent-Quant: A Multi-Agent Framework for Data-Centric Factors and Model Joint Optimization",
+   "year": 2025,
+   "arxiv": "2505.15155",
+   "meth": 8,
+   "cites": 19,
+   "ctx": 14
+  },
+  {
+   "title": "Operator Deep Smoothing for Implied Volatility",
+   "year": 2024,
+   "arxiv": "2406.11520",
+   "meth": 8,
+   "cites": 18,
+   "ctx": 14
+  }
+ ]
+}

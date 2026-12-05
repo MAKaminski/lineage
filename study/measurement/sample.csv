@@ -1,0 +1,481 @@
+arxiv_id,stratum,quarter,primary_cat,published,title
+2303.08812,cs.LG,2023Q1,hep-ex,2023-03-15,Trigger-Level Event Reconstruction for Neutrino Telescopes Using Sparse Submanifold Convolutional Neural Networks
+2302.11294,cs.LG,2023Q1,stat.ML,2023-02-22,Distributional Learning of Variational AutoEncoder: Application to Synthetic Data Generation
+2301.00712,cs.LG,2023Q1,math.OC,2023-01-02,On Finding Small Hyper-Gradients in Bilevel Optimization: Hardness Results and Improved Analysis
+2302.04852,cs.LG,2023Q1,cs.LG,2023-02-09,SparseProp: Efficient Sparse Backpropagation for Faster Training of Neural Networks
+2301.05983,cs.LG,2023Q1,stat.ML,2023-01-14,On the role of Model Uncertainties in Bayesian Optimization
+2301.12600,cs.LG,2023Q1,stat.ML,2023-01-30,Bagging Provides Assumption-free Stability
+2303.08896,cs.CL,2023Q1,cs.CL,2023-03-15,SelfCheckGPT: Zero-Resource Black-Box Hallucination Detection for Generative Large Language Models
+2301.10577,cs.CL,2023Q1,cs.CL,2023-01-25,"ARDIAS: AI-Enhanced Research Management, Discovery, and Advisory System"
+2301.06568,cs.CL,2023Q1,cs.LG,2023-01-16,Ankh: Optimized Protein Language Model Unlocks General-Purpose Modelling
+2302.12189,cs.CL,2023Q1,cs.CL,2023-02-23,"HL Dataset: Visually-grounded Description of Scenes, Actions and Rationales"
+2303.12300,cs.CL,2023Q1,cs.SD,2023-03-22,Exploring Turkish Speech Recognition via Hybrid CTC/Attention Architecture and Multi-feature Fusion Network
+2302.13139,cs.CL,2023Q1,cs.CL,2023-02-25,Prompt-based Learning for Text Readability Assessment
+2302.06287,cs.CV,2023Q1,cs.CV,2023-02-13,Render-and-Compare: Cross-View 6 DoF Localization from Noisy Prior
+2303.05095,cs.CV,2023Q1,cs.CV,2023-03-09,Trajectory-Aware Body Interaction Transformer for Multi-Person Pose Forecasting
+2302.03675,cs.CV,2023Q1,cs.CV,2023-02-07,Auditing Gender Presentation Differences in Text-to-Image Models
+2303.13900,cs.CV,2023Q1,eess.IV,2023-03-24,A Three-Player GAN for Super-Resolution in Magnetic Resonance Imaging
+2303.02506,cs.CV,2023Q1,cs.LG,2023-03-04,Prismer: A Vision-Language Model with Multi-Task Experts
+2301.02268,cs.CV,2023Q1,math.OC,2023-01-05,Restarts subject to approximate sharpness: A parameter-free and optimal scheme for first-order methods
+2302.09281,cs.DL,2023Q1,cs.DL,2023-02-18,A New Scientific Indexing Model: U-Index
+2303.14732,cs.DL,2023Q1,cs.DL,2023-03-26,Interdisciplinary Papers Supported by Disciplinary Grants Garner Deep and Broad Scientific Impact
+2301.03774,cs.DL,2023Q1,cs.IR,2023-01-10,How Data Scientists Review the Scholarly Literature
+2303.11991,cs.DL,2023Q1,cs.DL,2023-03-21,Application of an ontology for model cards to generate computable artifacts for linking machine learning information from biomedical research
+2301.10781,cs.DL,2023Q1,cs.DL,2023-01-25,Generalizability in Document Layout Analysis for Scientific Article Figure & Caption Extraction
+2302.10791,cs.DL,2023Q1,cs.DL,2023-02-20,Estimating Bibliometric Links using Google Scholar: A Semi-Systematic Literature Mapping of Migration and Housing
+2301.01555,q-fin,2023Q1,q-fin.MF,2023-01-04,Optimal Liquidation with High Risk Aversion and Small Linear Price Impact
+2303.08968,q-fin,2023Q1,q-fin.CP,2023-03-15,A parsimonious neural network approach to solve portfolio optimization problems without using dynamic programming
+2303.11716,q-fin,2023Q1,cs.LG,2023-03-21,Style Miner: Find Significant and Stable Explanatory Factors in Time Series with Constrained Reinforcement Learning
+2303.03214,q-fin,2023Q1,q-fin.CP,2023-03-06,The Economics of the DeLend Project: Agent-based Simulations
+2302.01816,q-fin,2023Q1,q-fin.PM,2023-02-03,Portfolio Optimisation via the Heston Model Calibrated to Real Asset Data
+2301.00648,q-fin,2023Q1,q-fin.CP,2023-01-02,Fast Barrier Option Pricing by the COS BEM Method in Heston Model
+2305.16910,cs.LG,2023Q2,math.FA,2023-05-26,Universal approximation with complex-valued deep narrow neural networks
+2305.14775,cs.LG,2023Q2,cs.CL,2023-05-24,Measuring the Knowledge Acquisition-Utilization Gap in Pretrained Language Models
+2305.05389,cs.LG,2023Q2,cs.LG,2023-05-06,Two to Five Truths in Non-Negative Matrix Factorization
+2306.13461,cs.LG,2023Q2,quant-ph,2023-06-23,Understanding quantum machine learning also requires rethinking generalization
+2304.05115,cs.LG,2023Q2,q-fin.TR,2023-04-11,Towards systematic intraday news screening: a liquidity-focused approach
+2305.08379,cs.LG,2023Q2,cs.CL,2023-05-15,TESS: Text-to-Text Self-Conditioned Simplex Diffusion
+2304.13875,cs.CL,2023Q2,cs.CL,2023-04-26,"MasonNLP+ at SemEval-2023 Task 8: Extracting Medical Questions, Experiences and Claims from Social Media using Knowledge-Augmented Pre-trained Language Models"
+2304.03245,cs.CL,2023Q2,cs.CL,2023-04-06,"Large language models effectively leverage document-level context for literary translation, but critical errors persist"
+2305.14070,cs.CL,2023Q2,cs.CL,2023-05-23,Assessing Linguistic Generalisation in Language Models: A Dataset for Brazilian Portuguese
+2305.10427,cs.CL,2023Q2,cs.CL,2023-05-17,Accelerating Transformer Inference for Translation via Parallel Decoding
+2306.01069,cs.CL,2023Q2,cs.CL,2023-06-01,TimelineQA: A Benchmark for Question Answering over Timelines
+2305.11462,cs.CL,2023Q2,cs.CL,2023-05-19,Extending Memory for Language Modelling
+2305.19160,cs.CV,2023Q2,cs.CV,2023-05-30,Recognizing People by Body Shape Using Deep Networks of Images and Words
+2305.19164,cs.CV,2023Q2,cs.CV,2023-05-30,LANCE: Stress-testing Visual Models by Generating Language-guided Counterfactual Images
+2305.19181,cs.CV,2023Q2,cs.CV,2023-05-30,Table Detection for Visually Rich Document Images
+2305.19193,cs.CV,2023Q2,cs.CV,2023-05-30,Video ControlNet: Towards Temporally Consistent Synthetic-to-Real Video Translation Using Conditional Image Diffusion Models
+2305.19195,cs.CV,2023Q2,cs.CV,2023-05-30,PanoGen: Text-Conditioned Panoramic Environment Generation for Vision-and-Language Navigation
+2305.19201,cs.CV,2023Q2,cs.CV,2023-05-30,DaRF: Boosting Radiance Fields from Sparse Inputs with Monocular Depth Adaptation
+2304.00353,cs.DL,2023Q2,cs.DL,2023-04-01,Reviewer Assignment Problem: A Systematic Review of the Literature
+2304.00521,cs.DL,2023Q2,cs.DL,2023-04-02,Large Language Models are Few-shot Publication Scoopers
+2304.00862,cs.DL,2023Q2,cs.DL,2023-04-03,The funding effect on citation and social attention: the UN Sustainable Development Goals (SDGs) as a case study
+2304.02020,cs.DL,2023Q2,cs.DL,2023-04-03,A Bibliometric Review of Large Language Models Research from 2017 to 2023
+2304.01393,cs.DL,2023Q2,cs.DL,2023-04-03,Every Author as First Author
+2304.01446,cs.DL,2023Q2,cs.IR,2023-04-04,Integrating Commercial and Social Determinants of Health: A Unified Ontology for Non-Clinical Determinants of Health
+2305.17457,q-fin,2023Q2,cs.CL,2023-05-27,Financial misstatement detection: a realistic evaluation
+2305.17523,q-fin,2023Q2,cs.LG,2023-05-27,"A Comparative Analysis of Portfolio Optimization Using Mean-Variance, Hierarchical Risk Parity, and Reinforcement Learning Approaches on the Indian Stock Market"
+2306.03763,q-fin,2023Q2,q-fin.ST,2023-05-28,ChatGPT Informed Graph Neural Network for Stock Movement Prediction
+2305.17830,q-fin,2023Q2,q-fin.MF,2023-05-28,Large Banks and Systemic Risk: Insights from a Mean-Field Game Model
+2305.17881,q-fin,2023Q2,q-fin.PM,2023-05-29,Integrating Different Informations for Portfolio Selection
+2305.18136,q-fin,2023Q2,q-fin.MF,2023-05-29,Exponential Utility Maximization in a Discrete Time Gaussian Framework
+2307.04526,cs.LG,2023Q3,cs.LG,2023-07-10,Self-Expanding Neural Networks
+2307.04535,cs.LG,2023Q3,cs.LG,2023-07-10,QBitOpt: Fast and Accurate Bitwidth Reallocation during Training
+2307.04536,cs.LG,2023Q3,cs.LG,2023-07-10,DADO -- Low-Cost Query Strategies for Deep Active Design Optimization
+2307.06950,cs.LG,2023Q3,cs.AI,2023-07-10,Pathway toward prior knowledge-integrated machine learning in engineering
+2307.10193,cs.LG,2023Q3,eess.IV,2023-07-10,StyleGAN2-based Out-of-Distribution Detection for Medical Imaging
+2307.04550,cs.LG,2023Q3,cs.LG,2023-07-10,Gradient Surgery for One-shot Unlearning on Generative Model
+2307.16230,cs.CL,2023Q3,cs.CL,2023-07-30,An Unforgeable Publicly Verifiable Watermark for Large Language Models
+2307.16265,cs.CL,2023Q3,cs.CL,2023-07-30,Recent Advances in Hierarchical Multi-label Text Classification: A Survey
+2308.01413,cs.CL,2023Q3,cs.CL,2023-07-30,LaFiCMIL: Rethinking Large File Classification from the Perspective of Correlated Multiple Instance Learning
+2307.16324,cs.CL,2023Q3,cs.CL,2023-07-30,Mispronunciation detection using self-supervised speech representations
+2307.16338,cs.CL,2023Q3,cs.CL,2023-07-30,Distractor generation for multiple-choice questions with predictive prompting and large language models
+2307.16376,cs.CL,2023Q3,cs.IR,2023-07-31,When Large Language Models Meet Personalization: Perspectives of Challenges and Opportunities
+2307.12574,cs.CV,2023Q3,cs.CV,2023-07-24,A Good Student is Cooperative and Reliable: CNN-Transformer Collaborative Learning for Semantic Segmentation
+2307.12577,cs.CV,2023Q3,cs.CV,2023-07-24,PRIOR: Prototype Representation Joint Learning from Medical Images and Reports
+2307.12580,cs.CV,2023Q3,cs.CV,2023-07-24,SL: Stable Learning in Source-Free Domain Adaption for Medical Image Segmentation
+2307.12591,cs.CV,2023Q3,cs.CV,2023-07-24,SwinMM: Masked Multi-view with Swin Transformers for 3D Medical Image Segmentation
+2307.12607,cs.CV,2023Q3,cs.GR,2023-07-24,ExWarp: Extrapolation and Warping-based Temporal Supersampling for High-frequency Displays
+2307.12612,cs.CV,2023Q3,cs.CV,2023-07-24,Less is More: Focus Attention for Efficient DETR
+2307.05443,cs.DL,2023Q3,cs.HC,2023-07-11,Testing for Reviewer Anchoring in Peer Review: A Randomized Controlled Trial
+2307.06426,cs.DL,2023Q3,cs.DL,2023-07-12,"Scientific mobility, prestige and skill alignment in academic institutions"
+2307.06458,cs.DL,2023Q3,cs.SI,2023-07-12,"Discovering Image Usage Online: A Case Study With ""Flatten the Curve''"
+2307.06506,cs.DL,2023Q3,cs.DL,2023-07-13,Research Explosion: More Effort to Climb onto Shoulders of the Giant
+2307.09203,cs.DL,2023Q3,cs.DL,2023-07-14,Aspect-Driven Structuring of Historical Dutch Newspaper Archives
+2307.09390,cs.DL,2023Q3,cs.DL,2023-07-17,How do software citation formats evolve over time? A longitudinal analysis of R programming language packages
+2309.05866,q-fin,2023Q3,q-fin.MF,2023-09-11,An Axiomatic Risk-Reward Framework for Sustainable Investing
+2309.05926,q-fin,2023Q3,math.OC,2023-09-12,SCOP: Schrodinger Control Optimal Planning for Goal-Based Wealth Management
+2309.05935,q-fin,2023Q3,q-fin.ST,2023-09-12,Dynamic relationship between XRP price and correlation tensor spectra of the transaction network
+2311.10717,q-fin,2023Q3,q-fin.GN,2023-09-12,Arguably Adequate Aqueduct Algorithm: Crossing A Bridge-Less Block-Chain Chasm
+2309.05977,q-fin,2023Q3,q-fin.CP,2023-09-12,A monotone numerical integration method for mean-variance portfolio optimization under jump-diffusion models
+2309.06353,q-fin,2023Q3,q-fin.PM,2023-09-12,The Conundrum of the Pension System in India: A Comprehensive study in the context of India's Growth Story
+2401.08663,cs.LG,2023Q4,cs.AI,2023-12-27,An Integrated Imitation and Reinforcement Learning Methodology for Robust Agile Aircraft Control with Limited Pilot Demonstration Data
+2312.16596,cs.LG,2023Q4,cs.LG,2023-12-27,Enhancing Traffic Flow Prediction using Outlier-Weighted AutoEncoders: Handling Real-Time Changes
+2312.16600,cs.LG,2023Q4,q-bio.GN,2023-12-27,scRNA-seq Data Clustering by Cluster-aware Iterative Contrastive Learning
+2312.16604,cs.LG,2023Q4,cs.LG,2023-12-27,Twice Class Bias Correction for Imbalanced Semi-Supervised Learning
+2312.16609,cs.LG,2023Q4,cs.GT,2023-12-27,Exploiting hidden structures in non-convex games for convergence to Nash equilibrium
+2312.16610,cs.LG,2023Q4,cs.CV,2023-12-27,Efficient Deweather Mixture-of-Experts with Uncertainty-aware Feature-wise Linear Modulation
+2310.17306,cs.CL,2023Q4,cs.AI,2023-10-26,FormaT5: Abstention and Examples for Conditional Table Formatting with Natural Language
+2310.17680,cs.CL,2023Q4,cs.SE,2023-10-26,CodeFusion: A Pre-trained Diffusion Model for Code Generation
+2310.18371,cs.CL,2023Q4,cs.CL,2023-10-26,In-Context Ability Transfer for Question Decomposition in Complex QA
+2310.17312,cs.CL,2023Q4,cs.CL,2023-10-26,An Ensemble Method Based on the Combination of Transformers with Convolutional Neural Networks to Detect Artificially Generated Text
+2310.17315,cs.CL,2023Q4,cs.CL,2023-10-26,Nabra: Syrian Arabic Dialects with Morphological Annotations
+2310.17333,cs.CL,2023Q4,cs.CL,2023-10-26,Arabic Fine-Grained Entity Recognition
+2311.09849,cs.CV,2023Q4,cs.CV,2023-11-16,Rusty Detection Using Image Processing For Maintenance Of Stations
+2311.10125,cs.CV,2023Q4,cs.CV,2023-11-16,UnifiedVisionGPT: Streamlining Vision-Oriented AI through Generalized Multimodal Framework
+2311.10126,cs.CV,2023Q4,cs.CV,2023-11-16,I&S-ViT: An Inclusive & Stable Method for Pushing the Limit of Post-Training ViTs Quantization
+2311.09902,cs.CV,2023Q4,cs.CV,2023-11-16,Selection of Distinct Morphologies to Divide & Conquer Gigapixel Pathology Images
+2311.09919,cs.CV,2023Q4,cs.CV,2023-11-16,DSR-Diff: Depth Map Super-Resolution with Diffusion Model
+2311.09939,cs.CV,2023Q4,cs.MM,2023-11-16,RED-DOT: Multimodal Fact-checking via Relevant Evidence Detection
+2311.04909,cs.DL,2023Q4,cs.DL,2023-10-23,Streetlight Effect in Post-Publication Peer Review: Are Open Access Publications More Scrutinized?
+2310.14870,cs.DL,2023Q4,cs.CL,2023-10-23,We are Who We Cite: Bridges of Influence Between Natural Language Processing and Other Academic Fields
+2310.16181,cs.DL,2023Q4,cs.CL,2023-10-24,Hidden Citations Obscure True Impact in Science
+2310.18011,cs.DL,2023Q4,cs.DL,2023-10-27,Data journeys in popular science: Producing climate change and COVID-19 data visualizations at Scientific American
+2310.18273,cs.DL,2023Q4,cs.AI,2023-10-27,Moments for Perceptive Narration Analysis Through the Emotional Attachment of Audience to Discourse and Story
+2310.18427,cs.DL,2023Q4,cs.DL,2023-10-27,Maximizing Equitable Reach and Accessibility of ETDs
+2312.16185,q-fin,2023Q4,q-fin.ST,2023-12-18,Linear and nonlinear causality in financial markets
+2312.11797,q-fin,2023Q4,q-fin.PM,2023-12-19,Data-Driven Merton's Strategies via Policy Randomization
+2401.05393,q-fin,2023Q4,q-fin.GN,2023-12-19,"RIVCoin: an alternative, integrated, CeFi/DeFi-Vaulted Cryptocurrency"
+2312.12139,q-fin,2023Q4,math.PR,2023-12-19,Multi-dimensional fractional Brownian motion in the G-setting
+2312.12305,q-fin,2023Q4,math.OC,2023-12-19,Root-finding: from Newton to Halley and beyond
+2312.12788,q-fin,2023Q4,q-fin.CP,2023-12-20,Leveraging Sample Entropy for Enhanced Volatility Measurement and Prediction in International Oil Price Returns
+2402.14486,cs.LG,2024Q1,cs.GT,2024-02-22,Are Bounded Contracts Learnable and Approximately Optimal?
+2402.14489,cs.LG,2024Q1,cs.CG,2024-02-22,A Class of Topological Pseudodistances for Fast Comparison of Persistence Diagrams
+2402.14490,cs.LG,2024Q1,cs.LG,2024-02-22,Imbalanced Data Clustering using Equilibrium K-Means
+2402.14515,cs.LG,2024Q1,quant-ph,2024-02-22,Spectral invariance and maximality properties of the frequency spectrum of quantum neural networks
+2402.14522,cs.LG,2024Q1,cs.CL,2024-02-22,Towards Unified Task Embeddings Across Multiple Models: Bridging the Gap for Prompt-Based Large Language Models and Beyond
+2402.14525,cs.LG,2024Q1,cs.RO,2024-02-22,Kinematically Constrained Human-like Bimanual Robot-to-Human Handovers
+2401.03605,cs.CL,2024Q1,cs.IR,2024-01-07,ChatGPT for Conversational Recommendation: Refining Recommendations by Reprompting with Feedback
+2401.06790,cs.CL,2024Q1,cs.CL,2024-01-08,Using Zero-shot Prompting in the Automatic Creation and Expansion of Topic Taxonomies for Tagging Retail Banking Transactions
+2401.03630,cs.CL,2024Q1,cs.MA,2024-01-08,Why Solving Multi-agent Path Finding with Large Language Model has not Succeeded Yet
+2401.03631,cs.CL,2024Q1,cs.HC,2024-01-08,Bridging the Skills Gap: Evaluating an AI-Assisted Provider Platform to Support Care Providers with Empathetic Delivery of Protocolized Therapy
+2401.03642,cs.CL,2024Q1,cs.CL,2024-01-08,A Content-Based Novelty Measure for Scholarly Publications: A Proof of Concept
+2401.06791,cs.CL,2024Q1,cs.IR,2024-01-08,A Span-based Model for Extracting Overlapping PICO Entities from RCT Publications
+2402.14196,cs.CV,2024Q1,cs.CV,2024-02-22,Mip-Grid: Anti-aliased Grid Representations for Neural Radiance Fields
+2402.14205,cs.CV,2024Q1,cs.SD,2024-02-22,Compression Robust Synthetic Speech Detection Using Patched Spectrogram Transformer
+2402.14215,cs.CV,2024Q1,cs.CV,2024-02-22,Swin3D++: Effective Multi-Source Pretraining for 3D Indoor Scene Understanding
+2402.14241,cs.CV,2024Q1,cs.CV,2024-02-22,A Self-supervised Pressure Map human keypoint Detection Approch: Optimizing Generalization and Computational Efficiency Across Datasets
+2402.14246,cs.CV,2024Q1,cs.LG,2024-02-22,Reconstruction-Based Anomaly Localization via Knowledge-Informed Self-Training
+2402.14253,cs.CV,2024Q1,cs.CV,2024-02-22,MVD$^2$: Efficient Multiview 3D Reconstruction for Multiview Diffusion
+2402.18594,cs.DL,2024Q1,physics.soc-ph,2024-02-25,Analyzing the Dynamics of COVID-19 Lockdown Success: Insights from Regional Data and Public Health Measures
+2402.16009,cs.DL,2024Q1,cs.DL,2024-02-25,PST-Bench: Tracing and Benchmarking the Source of Publications
+2402.16839,cs.DL,2024Q1,cs.DL,2024-02-26,Displacing Science
+2402.18182,cs.DL,2024Q1,cs.DL,2024-02-28,Handling Open Research Data within the Max Planck Society -- Looking Closer at the Year 2020
+2402.18255,cs.DL,2024Q1,cs.DL,2024-02-28,How open are hybrid journals included in transformative agreements?
+2403.00032,cs.DL,2024Q1,cs.SI,2024-02-28,Time to Cite: Modeling Citation Networks using the Dynamic Impact Single-Event Embedding Model
+2401.06724,q-fin,2024Q1,q-fin.TR,2024-01-12,Equity auction dynamics: latent liquidity models with activity acceleration
+2401.06740,q-fin,2024Q1,q-fin.CP,2024-01-12,A deep implicit-explicit minimizing movement method for option pricing in jump-diffusion models
+2401.07183,q-fin,2024Q1,eess.SY,2024-01-14,Optimal Investment with Herd Behaviour Using Rational Decision Decomposition
+2401.07483,q-fin,2024Q1,q-fin.CP,2024-01-15,Graph database while computationally efficient filters out quickly the ESG integrated equities in investment management
+2401.07682,q-fin,2024Q1,cs.CY,2024-01-15,Cash and Card Acceptance in Retail Payments: Motivations and Factors
+2401.07728,q-fin,2024Q1,q-fin.RM,2024-01-15,Provisions and Economic Capital for Credit Losses
+2407.12804,cs.LG,2024Q2,cs.HC,2024-06-24,Modulating Language Model Experiences through Frictions
+2406.16782,cs.LG,2024Q2,cs.LG,2024-06-24,Confidence Aware Inverse Constrained Reinforcement Learning
+2406.16783,cs.LG,2024Q2,cs.CL,2024-06-24,"M2Lingual: Enhancing Multilingual, Multi-Turn Instruction Alignment in Large Language Models"
+2406.16791,cs.LG,2024Q2,cs.LG,2024-06-24,"Enabling more efficient and cost-effective AI/ML systems with Collective Mind, virtualized MLOps, MLPerf, Collective Knowledge Playground and reproducible optimization tournaments"
+2406.16793,cs.LG,2024Q2,cs.LG,2024-06-24,Adam-mini: Use Fewer Learning Rates To Gain More
+2406.16802,cs.LG,2024Q2,cs.LG,2024-06-24,Improved Regret Bounds for Bandits with Expert Advice
+2405.19653,cs.CL,2024Q2,cs.LG,2024-05-30,SysCaps: Language Interfaces for Simulation Surrogates of Complex Systems
+2405.19660,cs.CL,2024Q2,cs.CL,2024-05-30,PATIENT-Ψ: Using Large Language Models to Simulate Patients for Training Mental Health Professionals
+2405.19670,cs.CL,2024Q2,cs.CL,2024-05-30,One Token Can Help! Learning Scalable and Pluggable Virtual Tokens for Retrieval-Augmented Large Language Models
+2405.19701,cs.CL,2024Q2,cs.CL,2024-05-30,Significance of Chain of Thought in Gender Bias Mitigation for English-Dravidian Machine Translation
+2405.19715,cs.CL,2024Q2,cs.CL,2024-05-30,SpecDec++: Boosting Speculative Decoding via Adaptive Candidate Lengths
+2405.19716,cs.CL,2024Q2,cs.CV,2024-05-30,Enhancing Large Vision Language Models with Self-Training on Image Comprehension
+2404.11565,cs.CV,2024Q2,cs.CV,2024-04-17,MoA: Mixture-of-Attention for Subject-Context Disentanglement in Personalized Image Generation
+2404.11569,cs.CV,2024Q2,cs.CV,2024-04-17,Simple Image Signal Processing using Global Context Guidance
+2404.11576,cs.CV,2024Q2,cs.CV,2024-04-17,State-space Decomposition Model for Video Prediction Considering Long-term Motion Trend
+2404.12163,cs.CV,2024Q2,eess.IV,2024-04-17,Unsupervised Microscopy Video Denoising
+2404.11589,cs.CV,2024Q2,cs.CV,2024-04-17,Prompt Optimizer of Text-to-Image Diffusion Models for Abstract Concept Understanding
+2404.11590,cs.CV,2024Q2,cs.CV,2024-04-17,A Subspace-Constrained Tyler's Estimator and its Applications to Structure from Motion
+2406.10274,cs.DL,2024Q2,cs.IR,2024-06-11,Using General Large Language Models to Classify Mathematical Documents
+2406.07730,cs.DL,2024Q2,cs.HC,2024-06-11,"""It answers questions that I didn't know I had"": Ph.D. Students' Evaluation of an Information Sharing Knowledge Graph"
+2406.08356,cs.DL,2024Q2,cs.DL,2024-06-12,An open dataset of article processing charges from six large scholarly publishers (2019-2023)
+2407.00053,cs.DL,2024Q2,cs.DC,2024-06-13,A Document-based Knowledge Discovery with Microservices Architecture
+2406.10535,cs.DL,2024Q2,cs.DL,2024-06-15,Evaluating Open Access Advantages for Citations and Altmetrics (2011-21): A Dynamic and Evolving Relationship
+2406.10541,cs.DL,2024Q2,cs.CY,2024-06-15,Automating the Identification of High-Value Datasets in Open Government Data Portals
+2405.15833,q-fin,2024Q2,q-fin.PM,2024-05-24,DSPO: An End-to-End Framework for Direct Sorted Portfolio Construction
+2405.15461,q-fin,2024Q2,cs.CE,2024-05-24,Optimal market-neutral currency trading on the cryptocurrency platform
+2405.15721,q-fin,2024Q2,econ.EM,2024-05-24,Dynamic Latent-Factor Model with High-Dimensional Asset Characteristics
+2406.19401,q-fin,2024Q2,q-fin.ST,2024-05-24,An empirical study of market risk factors for Bitcoin
+2405.15975,q-fin,2024Q2,math.OC,2024-05-24,Inference of Utilities and Time Preference in Sequential Decision-Making
+2405.16052,q-fin,2024Q2,q-fin.ST,2024-05-25,Identifying Extreme Events in the Stock Market: A Topological Data Analysis
+2407.01749,cs.LG,2024Q3,cs.LG,2024-07-01,Invariant Correlation of Representation with Label: Enhancing Domain Generalization in Noisy Environments
+2407.18322,cs.LG,2024Q3,cs.CL,2024-07-01,The Need for Guardrails with Large Language Models in Medical Safety-Critical Settings: An Artificial Intelligence Application in the Pharmacovigilance Ecosystem
+2407.17478,cs.LG,2024Q3,cs.HC,2024-07-01,LLM4PM: A case study on using Large Language Models for Process Modeling in Enterprise Organizations
+2407.01769,cs.LG,2024Q3,cs.LG,2024-07-01,Improving Trip Mode Choice Modeling Using Ensemble Synthesizer (ENSY)
+2407.01776,cs.LG,2024Q3,cs.LG,2024-07-01,Federated Binary Matrix Factorization using Proximal Optimization
+2407.14514,cs.LG,2024Q3,cs.DC,2024-07-01,Accelerate Intermittent Deep Inference
+2409.13879,cs.CL,2024Q3,cs.CL,2024-09-20,"""I Never Said That"": A dataset, taxonomy and baselines on response clarity classification"
+2409.13884,cs.CL,2024Q3,cs.CL,2024-09-20,A Multi-LLM Debiasing Framework
+2409.13893,cs.CL,2024Q3,cs.CL,2024-09-20,Transfer Learning with Clinical Concept Embeddings from Large Language Models
+2409.13897,cs.CL,2024Q3,cs.CL,2024-09-20,LLM for Everyone: Representing the Underrepresented in Large Language Models
+2409.13902,cs.CL,2024Q3,cs.CL,2024-09-20,Enhancing Large Language Models with Domain-specific Retrieval Augment Generation: A Case Study on Long-form Consumer Health Question Answering in Ophthalmology
+2409.13913,cs.CL,2024Q3,cs.CL,2024-09-20,Target word activity detector: An approach to obtain ASR word boundaries without lexicon
+2408.10388,cs.CV,2024Q3,cs.CV,2024-08-19,Narrowing the Gap between Vision and Action in Navigation
+2408.10395,cs.CV,2024Q3,cs.CV,2024-08-19,Evaluating Image-Based Face and Eye Tracking with Event Cameras
+2408.10397,cs.CV,2024Q3,cs.CV,2024-08-19,Webcam-based Pupil Diameter Prediction Benefits from Upscaling
+2408.10404,cs.CV,2024Q3,cs.CV,2024-08-19,Accelerating Point Cloud Ground Segmentation: From Mechanical to Solid-State Lidars
+2408.10414,cs.CV,2024Q3,cs.CV,2024-08-19,Towards Automation of Human Stage of Decay Identification: An Artificial Intelligence Approach
+2408.10433,cs.CV,2024Q3,cs.CV,2024-08-19,CLIP-DPO: Vision-Language Models as a Source of Preference for Fixing Hallucinations in LVLMs
+2408.13455,cs.DL,2024Q3,cs.DL,2024-08-24,Comparison of Sustainable Development Goals Labeling Systems based on Topic Coverage
+2409.00081,cs.DL,2024Q3,cs.DL,2024-08-24,Examining Different Research Communities: Authorship Network
+2409.14524,cs.DL,2024Q3,cs.IR,2024-08-25,tabulapdf: An R Package to Extract Tables from PDF Documents
+2408.14024,cs.DL,2024Q3,cs.DL,2024-08-26,"Transdisciplinary research: How much is academia heeding the call to work more closely with societal stakeholders such as industry, government, and nonprofits?"
+2408.14623,cs.DL,2024Q3,cs.HC,2024-08-26,MODOC: A Modular Interface for Flexible Interlinking of Text Retrieval and Text Generation Functions
+2408.14750,cs.DL,2024Q3,cs.CL,2024-08-27,LyCon: Lyrics Reconstruction from the Bag-of-Words Using Large Language Models
+2408.10785,q-fin,2024Q3,q-fin.MF,2024-08-20,Hedging in Jump Diffusion Model with Transaction Costs
+2408.11878,q-fin,2024Q3,cs.CL,2024-08-20,Open-FinLLMs: Open Multimodal Large Language Models for Financial Applications
+2408.11255,q-fin,2024Q3,cs.GT,2024-08-21,MEV Capture and Decentralization in Execution Tickets
+2408.11257,q-fin,2024Q3,q-fin.CP,2024-08-21,A case study on different one-factor Cheyette models for short maturity caplet calibration
+2408.11739,q-fin,2024Q3,econ.GN,2024-08-21,Network-based diversification of stock and cryptocurrency portfolios
+2408.11740,q-fin,2024Q3,q-fin.TR,2024-08-21,Less is more: AI Decision-Making using Dynamic Deep Neural Networks for Short-Term Stock Index Prediction
+2410.15706,cs.LG,2024Q4,cs.LG,2024-10-21,Estimating Individual Dose-Response Curves under Unobserved Confounders from Observational Data
+2410.15714,cs.LG,2024Q4,cs.LG,2024-10-21,Offline reinforcement learning for job-shop scheduling problems
+2410.15716,cs.LG,2024Q4,cs.LG,2024-10-21,Traffic Matrix Estimation based on Denoising Diffusion Probabilistic Model
+2410.15721,cs.LG,2024Q4,stat.ML,2024-10-21,Learning signals defined on graphs with optimal transport and Gaussian process regression
+2410.15723,cs.LG,2024Q4,cs.LG,2024-10-21,S-CFE: Simple Counterfactual Explanations
+2410.15728,cs.LG,2024Q4,cs.CV,2024-10-21,Object-Centric Temporal Consistency via Conditional Autoregressive Inductive Biases
+2410.00451,cs.CL,2024Q4,cs.CR,2024-10-01,Unleashing the Unseen: Harnessing Benign Datasets for Jailbreaking Large Language Models
+2410.03742,cs.CL,2024Q4,cs.CL,2024-10-01,Beyond Scalar Reward Model: Learning Generative Judge from Preference Data
+2410.00487,cs.CL,2024Q4,cs.CL,2024-10-01,Self-Updatable Large Language Models by Integrating Context into Model Parameters
+2410.00502,cs.CL,2024Q4,cs.CL,2024-10-01,Multi-Target Cross-Lingual Summarization: a novel task and a language-neutral approach
+2410.03743,cs.CL,2024Q4,cs.CL,2024-10-01,Mitigating Training Imbalance in LLM Fine-Tuning via Selective Parameter Merging
+2410.00508,cs.CL,2024Q4,cs.CL,2024-10-01,FlipGuard: Defending Preference Alignment against Update Regression with Constrained Optimization
+2411.16964,cs.CV,2024Q4,cs.CV,2024-11-25,MotionWavelet: Human Motion Prediction via Wavelet Manifold Learning
+2411.16969,cs.CV,2024Q4,cs.CV,2024-11-25,ZoomLDM: Latent Diffusion Model for multi-scale image generation
+2411.16973,cs.CV,2024Q4,cs.CV,2024-11-25,SEMU-Net: A Segmentation-based Corrector for Fabrication Process Variations of Nanophotonics with Microscopic Images
+2411.16989,cs.CV,2024Q4,cs.CV,2024-11-25,"CMAViT: Integrating Climate, Managment, and Remote Sensing Data for Crop Yield Estimation with Multimodel Vision Transformers"
+2411.16992,cs.CV,2024Q4,physics.med-ph,2024-11-25,Improving Deformable Image Registration Accuracy through a Hybrid Similarity Metric and CycleGAN Based Auto-Segmentation
+2412.00067,cs.CV,2024Q4,cs.CV,2024-11-25,Targeted Therapy in Data Removal: Object Unlearning Based on Scene Graphs
+2411.09763,cs.DL,2024Q4,cs.DL,2024-11-14,Evaluating the Predictive Capacity of ChatGPT for Academic Peer Review Outcomes Across Multiple Platforms
+2411.09768,cs.DL,2024Q4,cs.DL,2024-11-14,"Research evaluation with ChatGPT: Is it age, country, length, or field biased?"
+2411.10491,cs.DL,2024Q4,cs.DL,2024-11-14,A Bibliometric Analysis of Highly Cited Artificial Intelligence Publications in Science Citation Index Expanded
+2411.09984,cs.DL,2024Q4,cs.DL,2024-11-15,Journal Quality Factors from ChatGPT: More meaningful than Impact Factors?
+2411.10278,cs.DL,2024Q4,physics.soc-ph,2024-11-15,The Link Between Large Scientific Collaboration and Productivity. Rethinking How to Estimate the Monetary Value of Publications
+2411.10342,cs.DL,2024Q4,cs.DB,2024-11-15,"EHRs Data Harmonization Platform, an easy-to-use shiny app based on recodeflow for harmonizing and deriving clinical features"
+2501.00034,q-fin,2024Q4,q-fin.ST,2024-12-23,Time Series Feature Redundancy Paradox: An Empirical Study Based on Mortgage Default Prediction
+2412.18174,q-fin,2024Q4,cs.CE,2024-12-24,INVESTORBENCH: A Benchmark for Financial Decision-Making Tasks with LLM-based Agent
+2412.18201,q-fin,2024Q4,math.OC,2024-12-24,Indices of quadratic programs over reproducing kernel Hilbert spaces for fun and profit
+2412.18202,q-fin,2024Q4,cs.LG,2024-12-24,Developing Cryptocurrency Trading Strategy Based on Autoencoder-CNN-GANs Algorithms
+2412.18222,q-fin,2024Q4,q-fin.RM,2024-12-24,Leveraging Convolutional Neural Network-Transformer Synergy for Predictive Modeling in Risk-Based Applications
+2412.18405,q-fin,2024Q4,q-fin.CP,2024-12-24,Generalized Mean Absolute Directional Loss for Machine Learning Trading Models
+2501.18028,cs.LG,2025Q1,cs.LG,2025-01-29,KNN and K-means in Gini Prametric Spaces
+2501.18049,cs.LG,2025Q1,cs.LG,2025-01-29,Online Pricing and Allocation with Demand Learning and Fulfillment Cost
+2501.18052,cs.LG,2025Q1,cs.LG,2025-01-29,SAeUron: Interpretable Concept Unlearning in Diffusion Models with Sparse Autoencoders
+2501.18055,cs.LG,2025Q1,cs.LG,2025-01-29,Current Pathology Foundation Models are unrobust to Medical Center Differences
+2501.18059,cs.LG,2025Q1,cs.LG,2025-01-29,Learning the Optimal Stopping for Early Classification within Finite Horizons via Sequential Probability Ratio Test
+2501.18060,cs.LG,2025Q1,stat.ME,2025-01-29,Noise-Adaptive Conformal Classification with Marginal Coverage
+2503.04828,cs.CL,2025Q1,cs.CL,2025-03-05,Beyond Next Word Prediction: Developing Comprehensive Evaluation Frameworks for measuring LLM performance on real world applications
+2503.03225,cs.CL,2025Q1,cs.CL,2025-03-05,Targeted Distillation for Sentiment Analysis
+2503.03791,cs.CL,2025Q1,cs.AI,2025-03-05,Predicting Team Performance from Communications in Simulated Search-and-Rescue
+2503.03238,cs.CL,2025Q1,cs.CL,2025-03-05,FANS -- Formal Answer Selection for Natural Language Math Reasoning Using Lean4
+2503.03261,cs.CL,2025Q1,cs.CL,2025-03-05,Can Frontier LLMs Replace Annotators in Biomedical Text Mining? Analyzing Challenges and Exploring Solutions
+2503.03266,cs.CL,2025Q1,cs.CL,2025-03-05,LexGenie: Automated Generation of Structured Reports for European Court of Human Rights Case Law
+2501.03538,cs.CV,2025Q1,eess.IV,2025-01-07,Efficient and Accurate Tuberculosis Diagnosis: Attention Residual U-Net and Vision Transformer Based Detection Framework
+2501.03539,cs.CV,2025Q1,eess.IV,2025-01-07,Enhanced Tuberculosis Bacilli Detection using Attention-Residual U-Net and Ensemble Classification
+2501.03544,cs.CV,2025Q1,cs.CV,2025-01-07,PromptGuard: Soft Prompt-Guided Unsafe Content Moderation for Text-to-Image Models
+2501.03565,cs.CV,2025Q1,cs.CV,2025-01-07,Bridged Semantic Alignment for Zero-shot 3D Medical Image Diagnosis
+2501.03567,cs.CV,2025Q1,cs.CV,2025-01-07,Evaluating Image Caption via Cycle-consistent Text-to-Image Generation
+2501.05473,cs.CV,2025Q1,cs.CV,2025-01-07,Implicit Guidance and Explicit Representation of Semantic Information in Points Cloud: A Survey
+2501.18287,cs.DL,2025Q1,cs.CL,2025-01-30,"Mining for Species, Locations, Habitats, and Ecosystems from Scientific Papers in Invasion Biology: A Large-Scale Exploratory Study with Large Language Models"
+2501.18292,cs.DL,2025Q1,cs.IR,2025-01-30,Citation Recommendation based on Argumentative Zoning of User Queries
+2502.00690,cs.DL,2025Q1,cs.LG,2025-02-02,Dissecting Submission Limit in Desk-Rejections: A Mathematical Analysis of Fairness in AI Conference Policies
+2502.00874,cs.DL,2025Q1,cs.DL,2025-02-02,Position: The Artificial Intelligence and Machine Learning Community Should Adopt a More Transparent and Regulated Peer Review Process
+2502.00881,cs.DL,2025Q1,cs.HC,2025-02-02,Toward Living Narrative Reviews: An Empirical Study of the Processes and Challenges in Updating Survey Articles in Computing Research
+2502.01364,cs.DL,2025Q1,cs.CY,2025-02-03,Meursault as a Data Point
+2501.08822,q-fin,2025Q1,q-fin.TR,2025-01-15,Deep Learning Meets Queue-Reactive: A Framework for Realistic Limit Order Book Simulation
+2501.08972,q-fin,2025Q1,q-fin.RM,2025-01-15,A note on bequest preferences in utility maximisation for modern tontines
+2501.09404,q-fin,2025Q1,q-fin.TR,2025-01-16,Agent-Based Simulation of a Perpetual Futures Market
+2501.09429,q-fin,2025Q1,cs.MA,2025-01-16,ADAGE: A generic two-layer framework for adaptive agent based modelling
+2501.09636,q-fin,2025Q1,cs.LG,2025-01-16,LLM-Based Routing in Mixture of Experts: A Novel Framework for Trading
+2501.09638,q-fin,2025Q1,q-fin.TR,2025-01-16,Optimal Execution among $N$ Traders with Transient Price Impact
+2504.02269,cs.LG,2025Q2,cs.AI,2025-04-03,"Engineering Artificial Intelligence: Framework, Challenges, and Future Direction"
+2504.02901,cs.LG,2025Q2,cs.LG,2025-04-03,Hide and Seek in Noise Labels: Noise-Robust Collaborative Active Learning with LLM-Powered Assistance
+2504.02273,cs.LG,2025Q2,cs.LG,2025-04-03,Reasoning Under 1 Billion: Memory-Augmented Reinforcement Learning for Large Language Models
+2504.02275,cs.LG,2025Q2,cs.LG,2025-04-03,Enhancing Customer Contact Efficiency with Graph Neural Networks in Credit Card Fraud Detection Workflow
+2504.02277,cs.LG,2025Q2,cs.CV,2025-04-03,Beyond Conventional Transformers: The Medical X-ray Attention (MXA) Block for Improved Multi-Label Diagnosis Using Knowledge Distillation
+2504.02283,cs.LG,2025Q2,cs.LG,2025-04-03,Ga$_2$O$_3$ TCAD Mobility Parameter Calibration using Simulation Augmented Machine Learning with Physics Informed Neural Network
+2505.09662,cs.CL,2025Q2,cs.CL,2025-05-14,"When Large Language Models are More PersuasiveThan Incentivized Humans, and Why"
+2505.09436,cs.CL,2025Q2,cs.LG,2025-05-14,CXMArena: Unified Dataset to benchmark performance in realistic CXM Scenarios
+2505.13492,cs.CL,2025Q2,cs.CL,2025-05-14,LLM4CD: Leveraging Large Language Models for Open-World Knowledge Augmented Cognitive Diagnosis
+2505.09519,cs.CL,2025Q2,cs.CL,2025-05-14,PT-MoE: An Efficient Finetuning Framework for Integrating Mixture-of-Experts into Prompt Tuning
+2505.09665,cs.CL,2025Q2,cs.SI,2025-05-14,Tales of the 2025 Los Angeles Fire: Hotwash for Public Health Concerns in Reddit via LLM-Enhanced Topic Modeling
+2505.10586,cs.CL,2025Q2,cs.CY,2025-05-14,Towards Automated Situation Awareness: A RAG-Based Framework for Peacebuilding Reports
+2505.05520,cs.CV,2025Q2,cs.CV,2025-05-08,GaMNet: A Hybrid Network with Gabor Fusion and NMamba for Efficient 3D Glioma Segmentation
+2505.04938,cs.CV,2025Q2,cs.CV,2025-05-08,FF-PNet: A Pyramid Network Based on Feature and Field for Brain Image Registration
+2505.04941,cs.CV,2025Q2,cs.CV,2025-05-08,Building-Guided Pseudo-Label Learning for Cross-Modal Building Damage Mapping
+2505.11518,cs.CV,2025Q2,math.OC,2025-05-08,Deep Unrolled Meta-Learning for Multi-Coil and Multi-Modality MRI with Adaptive Optimization
+2505.04946,cs.CV,2025Q2,cs.CV,2025-05-08,T2VTextBench: A Human Evaluation Benchmark for Textual Control in Video Generation Models
+2505.04959,cs.CV,2025Q2,eess.IV,2025-05-08,MoRe-3DGSMR: Motion-resolved reconstruction framework for free-breathing pulmonary MRI based on 3D Gaussian representation
+2506.03527,cs.DL,2025Q2,cs.DL,2025-06-04,Distinguishing True Influence from Hyperprolificity with Citation Distance
+2506.03587,cs.DL,2025Q2,cs.DL,2025-06-04,Preface to the Special Issue of the TAL Journal on Scholarly Document Processing
+2506.09056,cs.DL,2025Q2,cs.DL,2025-06-04,MetaInfoSci: An Integrated Web Tool for Scholarly Data Analysis
+2506.03726,cs.DL,2025Q2,cs.DL,2025-06-04,Introducing multiverse analysis to bibliometrics: The case of team size effects on disruptive research
+2506.06753,cs.DL,2025Q2,cs.DL,2025-06-07,Influential scientists shape knowledge flows between science and IGO policy
+2506.07547,cs.DL,2025Q2,cs.DL,2025-06-09,From Rapid Release to Reinforced Elite: Citation Inequality Is Stronger in Preprints than Journals
+2504.19885,q-fin,2025Q2,q-fin.MF,2025-04-28,Simulating integrated Volterra square-root processes and Volterra Heston models via Inverse Gaussian
+2504.19953,q-fin,2025Q2,q-fin.RM,2025-04-28,Static marginal expected shortfall: Systemic risk measurement under dependence uncertainty
+2504.19980,q-fin,2025Q2,q-fin.PM,2025-04-28,Deep Declarative Risk Budgeting Portfolios
+2504.20250,q-fin,2025Q2,cs.LG,2025-04-28,Financial Data Analysis with Robust Federated Logistic Regression
+2505.09625,q-fin,2025Q2,q-fin.ST,2025-04-28,Mechanisms of information communication and market price movements. The case of SP 500 market
+2504.20349,q-fin,2025Q2,q-fin.TR,2025-04-29,ClusterLOB: Enhancing Trading Strategies by Clustering Orders in Limit Order Books
+2509.22259,cs.LG,2025Q3,cs.LG,2025-09-26,Rotary Position Encodings for Graphs
+2509.22263,cs.LG,2025Q3,cs.LG,2025-09-26,Erase or Hide? Suppressing Spurious Unlearning Neurons for Robust Unlearning
+2509.22267,cs.LG,2025Q3,cs.LG,2025-09-26,Towards a more realistic evaluation of machine learning models for bearing fault diagnosis
+2509.22272,cs.LG,2025Q3,cs.LG,2025-09-26,Fine-Grained Uncertainty Decomposition in Large Language Models: A Spectral Approach
+2509.22279,cs.LG,2025Q3,cs.LG,2025-09-26,Task-Aware Mixture-of-Experts for Time Series Analysis
+2509.22282,cs.LG,2025Q3,cs.LG,2025-09-26,Conditional Denoising Diffusion Autoencoders for Wireless Semantic Communications
+2509.14749,cs.CL,2025Q3,cs.CL,2025-09-18,Evaluating Large Language Models for Cross-Lingual Retrieval
+2509.14752,cs.CL,2025Q3,cs.CL,2025-09-18,KAIO: A Collection of More Challenging Korean Questions
+2509.14760,cs.CL,2025Q3,cs.CL,2025-09-18,Reasoning over Boundaries: Enhancing Specification Alignment via Test-time Deliberation
+2509.14769,cs.CL,2025Q3,cs.CV,2025-09-18,Frame Sampling Strategies Matter: A Benchmark for small vision language models
+2509.19354,cs.CL,2025Q3,cs.CL,2025-09-18,GeoResponder: Towards Building Geospatial LLMs for Time-Critical Disaster Response
+2509.14797,cs.CL,2025Q3,cs.CL,2025-09-18,SINAI at eRisk@CLEF 2023: Approaching Early Detection of Gambling with Natural Language Processing
+2508.05162,cs.CV,2025Q3,cs.CV,2025-08-07,X-MoGen: Unified Motion Generation across Humans and Animals
+2508.10922,cs.CV,2025Q3,cs.CV,2025-08-07,A Survey on Video Temporal Grounding with Multimodal Large Language Model
+2508.05167,cs.CV,2025Q3,cs.CV,2025-08-07,PhysPatch: A Physically Realizable and Transferable Adversarial Patch Attack for Multimodal Large Language Models-based Autonomous Driving Systems
+2508.05168,cs.CV,2025Q3,eess.IV,2025-08-07,Beyond Pixels: Medical Image Quality Assessment with Implicit Neural Representations
+2508.05172,cs.CV,2025Q3,cs.CV,2025-08-07,Multi-tracklet Tracking for Generic Targets with Adaptive Detection Clustering
+2508.05182,cs.CV,2025Q3,cs.CV,2025-08-07,SPA++: Generalized Graph Spectral Alignment for Versatile Domain Adaptation
+2507.18406,cs.DL,2025Q3,cs.CL,2025-07-24,Factual Inconsistencies in Multilingual Wikipedia Tables
+2507.18741,cs.DL,2025Q3,cs.CV,2025-07-24,"KuiSCIMA v2.0: Improved Baselines, Calibration, and Cross-Notation Generalization for Historical Chinese Music Notations in Jiang Kui's Baishidaoren Gequ"
+2507.18840,cs.DL,2025Q3,cs.DL,2025-07-24,How is science discussed on Bluesky?
+2507.19092,cs.DL,2025Q3,cs.DL,2025-07-25,Comparing OCR Pipelines for Folkloristic Text Digitization
+2507.19302,cs.DL,2025Q3,cs.DL,2025-07-25,Understanding discrepancies in the coverage of OpenAlex: the case of China
+2507.20000,cs.DL,2025Q3,cs.AI,2025-07-26,Matching Game Preferences Through Dialogical Large Language Models: A Perspective
+2507.02027,q-fin,2025Q3,q-fin.MF,2025-07-02,Arbitrage with bounded Liquidity
+2507.01918,q-fin,2025Q3,q-fin.PM,2025-07-02,End-to-End Large Portfolio Optimization for Variance Minimization with Neural Networks through Covariance Cleaning
+2507.07053,q-fin,2025Q3,math.OC,2025-07-03,Portfolio optimization in incomplete markets and price constraints determined by maximum entropy in the mean
+2507.03233,q-fin,2025Q3,q-fin.GN,2025-07-04,Economic Policy Taxonomy
+2507.03470,q-fin,2025Q3,q-fin.MF,2025-07-04,Perpetual American Standard and Lookback Options in Insider Models with Progressively Enlarged Filtrations
+2507.05287,q-fin,2025Q3,econ.GN,2025-07-05,Increasing Systemic Resilience to Socioeconomic Challenges: Modeling the Dynamics of Liquidity Flows and Systemic Risks Using Navier-Stokes Equations
+2511.20478,cs.LG,2025Q4,cs.LG,2025-11-25,NVIDIA Nemotron Parse 1.1
+2511.20480,cs.LG,2025Q4,cs.LG,2025-11-25,Ranking-Enhanced Anomaly Detection Using Active Learning-Assisted Attention Adversarial Dual AutoEncoders
+2512.03056,cs.LG,2025Q4,cs.LG,2025-11-25,Delta Sampling: Data-Free Knowledge Transfer Across Diffusion Models
+2511.20489,cs.LG,2025Q4,cs.DB,2025-11-25,InferF: Declarative Factorization of AI/ML Inferences over Joins
+2511.20490,cs.LG,2025Q4,cs.LG,2025-11-25,MTBBench: A Multimodal Sequential Clinical Decision-Making Benchmark in Oncology
+2511.20500,cs.LG,2025Q4,cs.LG,2025-11-25,From One Attack Domain to Another: Contrastive Transfer Learning with Siamese Networks for APT Detection
+2510.01025,cs.CL,2025Q4,cs.AI,2025-10-01,Hypothesis-Driven Feature Manifold Analysis in LLMs via Supervised Multi-Dimensional Scaling
+2510.01028,cs.CL,2025Q4,cs.CL,2025-10-01,Syntax-Guided Diffusion Language Models with User-Integrated Personalization
+2510.01047,cs.CL,2025Q4,cs.CV,2025-10-01,In-Situ Tweedie Discrete Diffusion Models
+2510.01048,cs.CL,2025Q4,cs.CL,2025-10-01,Interpreting Language Models Through Concept Descriptions: A Survey
+2510.01051,cs.CL,2025Q4,cs.LG,2025-10-01,GEM: A Gym for Agentic LLMs
+2510.01052,cs.CL,2025Q4,cs.CL,2025-10-01,Hybrid Dialogue State Tracking for Persian Chatbots: A Language Model-Based Approach
+2511.22094,cs.CV,2025Q4,eess.IV,2025-11-27,GACELLE: GPU-accelerated tools for model parameter estimation and image reconstruction
+2511.22098,cs.CV,2025Q4,cs.CV,2025-11-27,WorldWander: Bridging Egocentric and Exocentric Worlds in Video Generation
+2511.22102,cs.CV,2025Q4,cs.CV,2025-11-27,MRI-Based Brain Age Estimation with Supervised Contrastive Learning of Continuous Representation
+2511.22103,cs.CV,2025Q4,cs.CV,2025-11-27,MoE3D: Mixture of Experts meets Multi-Modal 3D Understanding
+2511.22107,cs.CV,2025Q4,cs.CV,2025-11-27,HyperST: Hierarchical Hyperbolic Learning for Spatial Transcriptomics Prediction
+2511.22119,cs.CV,2025Q4,cs.CV,2025-11-27,PROMPTMINER: Black-Box Prompt Stealing against Text-to-Image Generative Models via Reinforcement Learning and Fuzz Optimization
+2510.16152,cs.DL,2025Q4,cs.DL,2025-10-17,Mapping Scientific Literature with Large Language Models and Topic Modeling
+2510.16242,cs.DL,2025Q4,cs.SE,2025-10-17,Code Contribution and Credit in Science
+2510.17882,cs.DL,2025Q4,cs.CY,2025-10-18,Does GenAI Rewrite How We Write? An Empirical Study on Two-Million Preprints
+2510.16407,cs.DL,2025Q4,cs.DL,2025-10-18,Institute Disambiguation using Author-Institution Co-Occurrence
+2510.16477,cs.DL,2025Q4,cs.DL,2025-10-18,"Shifting 'AI Policy' Preprints and Citation Trends in the U.S., U.K and E.U., and South Korea (2015-2024)"
+2601.06026,cs.DL,2025Q4,cs.CY,2025-10-20,Data-Driven Framework Development for Public Space Quality Assessment
+2510.16636,q-fin,2025Q4,q-fin.ST,2025-10-18,A three-step machine learning approach to predict market bubbles with financial news
+2510.16938,q-fin,2025Q4,q-fin.MF,2025-10-19,A Topological Approach to Parameterizing Deep Hedging Networks
+2510.17165,q-fin,2025Q4,cs.CE,2025-10-20,Trading with the Devil: Risk and Return in Foundation Model Strategies
+2510.17221,q-fin,2025Q4,q-fin.PR,2025-10-20,Design and valuation of multi-region CoCoCat bonds
+2510.17393,q-fin,2025Q4,q-fin.PM,2025-10-20,"3S-Trader: A Multi-LLM Framework for Adaptive Stock Scoring, Strategy, and Selection in Portfolio Optimization"
+2510.17508,q-fin,2025Q4,physics.flu-dyn,2025-10-20,A Mixed-Form PINNS (MF-PINNS) For Solving The Coupled Stokes-Darcy Equations
+2601.20257,cs.LG,2026Q1,cs.LG,2026-01-28,C2:Cross learning module enhanced decision transformer with Constraint-aware loss for auto-bidding
+2601.20268,cs.LG,2026Q1,cs.LG,2026-01-28,Robust SDE Parameter Estimation Under Missing Time Information Setting
+2601.20269,cs.LG,2026Q1,stat.ML,2026-01-28,Empirical Likelihood-Based Fairness Auditing: Distribution-Free Certification and Flagging
+2601.20280,cs.LG,2026Q1,cs.LG,2026-01-28,The Forecast After the Forecast: A Post-Processing Shift in Time Series
+2601.20282,cs.LG,2026Q1,cs.LG,2026-01-28,Memory Retrieval in Transformers: Insights from The Encoding Specificity Principle
+2601.20283,cs.LG,2026Q1,cs.IR,2026-01-28,One Word is Enough: Minimal Adversarial Perturbations for Neural Text Ranking
+2601.08131,cs.CL,2026Q1,cs.CL,2026-01-13,Attention Projection Mixing with Exogenous Anchors
+2601.08134,cs.CL,2026Q1,cs.CL,2026-01-13,How Reliable are Confidence Estimators for Large Reasoning Models? A Systematic Benchmark on High-Stakes Domains
+2601.08141,cs.CL,2026Q1,cs.CL,2026-01-13,Qalb: Largest State-of-the-Art Urdu Large Language Model for 230M Speakers with Systematic Continued Pre-training
+2601.08146,cs.CL,2026Q1,cs.CL,2026-01-13,Beyond Transfer Accuracy: Mechanism-Guided Controlled Adaptation for Low-Resource Languages
+2601.08158,cs.CL,2026Q1,cs.CL,2026-01-13,WISE-Flow: Workflow-Induced Structured Experience for Self-Evolving Conversational Service Agents
+2601.08160,cs.CL,2026Q1,cs.CL,2026-01-13,SwiftMem: Fast Agentic Memory via Query-aware Indexing
+2603.26126,cs.CV,2026Q1,cs.CV,2026-03-27,Beyond Where to Look: Trajectory-Guided Reinforcement Learning for Multimodal RLVR
+2603.26127,cs.CV,2026Q1,cs.CV,2026-03-27,Finding Distributed Object-Centric Properties in Self-Supervised Transformers
+2603.26128,cs.CV,2026Q1,cs.CV,2026-03-27,TaxaAdapter: Scaling Fine-grained Species Image Generation to the Tree of Life
+2603.26134,cs.CV,2026Q1,cs.CV,2026-03-27,Recurrent Second-Order Learning for Efficient Video Super-Resolution
+2603.26138,cs.CV,2026Q1,cs.LG,2026-03-27,PruneFuse: Efficient Data Selection via Weight Pruning and Network Fusion
+2603.26836,cs.CV,2026Q1,eess.IV,2026-03-27,Reliability-Aware Weighted Multi-Scale Spatio-Temporal Maps for Heart Rate Monitoring
+2603.24147,cs.DL,2026Q1,cs.DL,2026-03-25,Linking Global Science Funding to Research Publications
+2603.24216,cs.DL,2026Q1,cs.DL,2026-03-25,"Where Do Your Citations Come From? Citation-Constellation: A Free, Open-Source, No-Code, and Auditable Tool for Citation Network Decomposition with Complementary BARON and HEROCON Scores"
+2603.26791,cs.DL,2026Q1,cs.DL,2026-03-25,Crystal: Characterizing Relative Impact of Scholarly Publications
+2603.25761,cs.DL,2026Q1,cs.CV,2026-03-26,A Survey of OCR Evaluation Methods and Metrics and the Invisibility of Historical Documents
+2603.25349,cs.DL,2026Q1,cs.DL,2026-03-26,Reinforcing Prestige: Journal Citation Biases in Astronomy
+2603.25468,cs.DL,2026Q1,cs.DL,2026-03-26,Metadata conflicts and their impact on DataCite metadata completeness in disciplinary research data repositories
+2602.00037,q-fin,2026Q1,q-fin.ST,2026-01-19,Bitcoin Price Prediction using Machine Learning and Combinatorial Fusion Analysis
+2601.12839,q-fin,2026Q1,cs.LG,2026-01-19,Knowledge-Integrated Representation Learning for Crypto Anomaly Detection under Extreme Label Scarcity; Relational Domain-Logic Integration with Retrieval-Grounded Context and Path-Level Explanations
+2601.12990,q-fin,2026Q1,q-fin.ST,2026-01-19,Beyond Visual Realism: Toward Reliable Financial Time Series Generation
+2602.00049,q-fin,2026Q1,q-fin.ST,2026-01-19,Exploring the Interpretability of Forecasting Models for Energy Balancing Market
+2601.13281,q-fin,2026Q1,econ.EM,2026-01-19,Spectral Dynamics and Regularization for High-Dimensional Copulas
+2601.13421,q-fin,2026Q1,q-fin.TR,2026-01-19,Market Making and Transient Impact in Spot FX
+2605.09950,cs.LG,2026Q2,cs.LG,2026-05-11,Novel GPU Boruta algorithms for feature selection from high-dimensional data
+2605.09951,cs.LG,2026Q2,cs.LG,2026-05-11,Generating synthetic electronic health record data using agent-based models to evaluate machine learning robustness under mass casualty incidents
+2605.09959,cs.LG,2026Q2,cs.LG,2026-05-11,G-Zero: Self-Play for Open-Ended Generation from Zero Data
+2605.18791,cs.LG,2026Q2,eess.IV,2026-05-11,SpecX: A Large-Scale Benchmark for Multi-Modal Spectroscopy and Cross-Paradigm Evaluation
+2605.09960,cs.LG,2026Q2,physics.geo-ph,2026-05-11,Total Generalized Variation regularization closes the gap between neural-eld and classical methods in seismic travel-time tomography
+2605.09967,cs.LG,2026Q2,cs.LG,2026-05-11,Tensor Product Representation Probes Reveal Shared Structure Across Linear Directions
+2604.16706,cs.CL,2026Q2,cs.AI,2026-04-17,"Measuring What Tool-Using LLM Agents Actually Do: Structured Validation, Causal Error Propagation, and Fabricated Tool Use"
+2604.16717,cs.CL,2026Q2,cs.CL,2026-04-17,Detecting Alarming Student Verbal Responses using Text and Audio Classifier
+2605.05221,cs.CL,2026Q2,cs.LG,2026-04-17,Data-Driven Variational Basis Learning Beyond Neural Networks: A Non-Neural Framework for Adaptive Basis Discovery
+2604.16742,cs.CL,2026Q2,cs.AI,2026-04-17,"CT Open: An Open-Access, Uncontaminated, Live Platform for the Open Challenge of Clinical Trial Outcome Prediction"
+2604.16744,cs.CL,2026Q2,cs.CL,2026-04-17,Evaluating Adaptive Personalization of Educational Readings with Simulated Learners
+2604.16749,cs.CL,2026Q2,cs.SD,2026-04-17,ICLAD: In-Context Learning with Comparison-Guidance for Audio Deepfake Detection
+2605.18288,cs.CV,2026Q2,cs.CV,2026-05-18,Collision-Resistant Single-Pass Method for Unsupervised Fine-Grained Image Hashing
+2605.18303,cs.CV,2026Q2,cs.LG,2026-05-18,PH-Dreamer: A Physics-Driven World Model via Port-Hamiltonian Generative Dynamics
+2605.18313,cs.CV,2026Q2,cs.CV,2026-05-18,Wasserstein Equilibrium Decoding for Reliable Medical Visual Question Answering
+2605.18324,cs.CV,2026Q2,cs.CV,2026-05-18,Improved Baselines with Representation Autoencoders
+2605.18328,cs.CV,2026Q2,cs.CV,2026-05-18,CineMatte: Background Matting for Virtual Production and Beyond
+2605.18329,cs.CV,2026Q2,cs.CV,2026-05-18,Lost in the Folds: When Cross-Validation Is Not a Deep Ensemble for Uncertainty Estimation
+2605.12514,cs.DL,2026Q2,cs.SI,2026-04-02,Structural Diversity Drives Disruptive Scientific Innovation
+2604.01729,cs.DL,2026Q2,cs.DL,2026-04-02,Overton Engage: A Structured Database and Matching System for Academic Policy Engagement Opportunities
+2604.01793,cs.DL,2026Q2,cs.DL,2026-04-02,Not Just Large: Tall Teams Dominate East Asia's Scientific Production
+2604.01965,cs.DL,2026Q2,cs.IR,2026-04-02,Do We Need Bigger Models for Science? Task-Aware Retrieval with Small Language Models
+2604.06232,cs.DL,2026Q2,cs.DL,2026-04-02,What Do Humanities Scholars Need? A User Model for Recommendation in Digital Archives
+2604.03159,cs.DL,2026Q2,cs.DL,2026-04-03,BibTeX Citation Errors in Scientific Publishing Agents: Evaluation and Mitigation
+2606.04217,q-fin,2026Q2,cs.CE,2026-06-02,Polymarket-v1 Database
+2606.04235,q-fin,2026Q2,q-fin.RM,2026-06-02,A Certified Higher Order Quantum Framework for CSA and Margin-Aware Collateral Optimization
+2606.04258,q-fin,2026Q2,q-fin.PM,2026-06-02,Anticipatory Portfolio Optimization
+2606.04574,q-fin,2026Q2,cs.LG,2026-06-03,Dynamic Multi-Pair Trading Strategy in Cryptocurrency Markets with Deep Reinforcement Learning
+2606.04576,q-fin,2026Q2,stat.ML,2026-06-03,ReSGA: A Large Tail Risk Model for Learning Value-at-Risk and Expected Shortfall
+2606.04715,q-fin,2026Q2,q-fin.ST,2026-06-03,How the interpolation of life tables affects the decomposition of life insurance surplus
+2607.09798,cs.LG,2026Q3,cs.LG,2026-07-09,JEPA for AI-Native 6G: Predictive Representations and Open Challenges
+2607.08522,cs.LG,2026Q3,cs.LG,2026-07-09,Stop Guessing When to Stop Testing: Efficient Model Evaluation with Just Enough Data
+2607.08533,cs.LG,2026Q3,cs.AI,2026-07-09,AI-guided stimuli discovery and generation to optimize facial emotion perception studies in autism
+2607.08538,cs.LG,2026Q3,stat.ML,2026-07-09,High-Dimensional Procrustes Matching via Tree Counts
+2607.08545,cs.LG,2026Q3,cs.SD,2026-07-09,Structural Bottlenecks on Frequency Representation in End-to-End Audio Models
+2610.00009,cs.LG,2026Q3,cs.LG,2026-07-09,"FourierQK: Filter Shape, Admissibility and the Leakage-Coverage Law"
+2609.06129,cs.CL,2026Q3,cs.CL,2026-09-05,Protocol Compression Changes Which Party Pays: Bilateral Cost in Cross-Organization LLM Agent Communication
+2609.22246,cs.CL,2026Q3,cs.CL,2026-09-05,The Corroboration Illusion: When More News Makes LLM Forecasts Less True
+2609.06147,cs.CL,2026Q3,cs.CL,2026-09-05,What the Window Does Not Contain: Auditing Provenance in a Document-Grounded Instability Benchmark
+2609.09206,cs.CL,2026Q3,cs.CV,2026-09-05,MLLMs Hallucinate when Information Distribution Drifts in Synergy Heads
+2609.06212,cs.CL,2026Q3,cs.CL,2026-09-05,SLATE: Are AI-Generated Slides Educationally Effective? A Benchmark for Language Teaching Quality and Learner Knowledge Acquisition
+2609.22248,cs.CL,2026Q3,cs.CL,2026-09-05,"Usable Is Not Enough: Trust in Unchecked AI Synthesis in CoSLR, a Human-AI System for Systematic Literature Reviews"
+2608.29289,cs.CV,2026Q3,cs.CV,2026-08-29,AOI-Net: Structural Face AOI-Guided Eye-Gaze Track Representation Learning for Autism Spectrum Disorder Detection
+2608.29313,cs.CV,2026Q3,cs.CV,2026-08-29,Hyper3-CLIP: Hierarchy-Conditioned Hyperbolic Vision-Language Training
+2608.29322,cs.CV,2026Q3,cs.CV,2026-08-29,Test-Time Scaling for Video Diffusion Models via Diagnosis-Guided Candidate Recycling
+2608.29331,cs.CV,2026Q3,cs.CV,2026-08-29,Neural video codecs quality assessment dataset and benchmark
+2608.29335,cs.CV,2026Q3,cs.CV,2026-08-29,GenFirst: Generation Before Reconstruction for Stable End-to-End Latent Generative Modeling
+2608.29336,cs.CV,2026Q3,cs.CV,2026-08-29,FISICA: A Deployed Service for Plantar-Pressure and Posture Assessment with Ontology-Grounded Recommendation
+2607.22701,cs.DL,2026Q3,cs.DL,2026-07-18,Nonlinear Journal Prestige Normalized Productivity: Defining and Measuring It
+2607.16989,cs.DL,2026Q3,cs.CL,2026-07-18,Real-World Evaluation of an AI Agent Drafting Translational Impact Summaries
+2607.22706,cs.DL,2026Q3,cs.AI,2026-07-20,MPR-CiteG: Enhancing RAG with Multi-Portfolio Retrieval and Citation-Grounded Generation
+2607.17902,cs.DL,2026Q3,cs.DL,2026-07-20,Benchmarking Resource-Efficient LLMs for Research Topic Ontology Generation in the Biomedical Field
+2607.19836,cs.DL,2026Q3,cs.IR,2026-07-22,Using Hierarchical Controlled Vocabularies to Understand CLIP Retrieval Failures in Historical Photo Collections
+2607.19992,cs.DL,2026Q3,cs.CL,2026-07-22,TINY_SCHILLER: A Drop-In German Drama Corpus for Small Language Models
+2608.27734,q-fin,2026Q3,q-fin.ST,2026-08-27,"What survives honest evaluation? Leakage-safe, search-aware assessment of LLM-driven trading strategy discovery"
+2608.28397,q-fin,2026Q3,q-fin.CP,2026-08-28,Market-Informed Valuation of GMMB Riders with Surrender Options under a Heston Stochastic-Local Volatility Model
+2608.28399,q-fin,2026Q3,cs.AI,2026-08-28,RetailAgent: Structured Adverse Timing in Self-Conditioned Multimodal LLM Trading Agents
+2608.29025,q-fin,2026Q3,q-fin.ST,2026-08-29,Deep Hedging Under Realistic Market Frictions: A Regime-Conditional Empirical Study of Dynamic Option Hedging on Bitcoin Options
+2608.29423,q-fin,2026Q3,q-fin.CP,2026-08-29,Improving Swaption Calibration in Factor HJM Stochastic Volatility Models: A First-Order Correction to Frozen Swap-Rate Loadings
+2608.29468,q-fin,2026Q3,q-fin.TR,2026-08-29,The Convergence Rate of Stochastic Tracking with Application to Optimal Execution
+2610.01566,cs.LG,2026Q4,cs.LG,2026-10-01,Towards Optimal Policy Improvement
+2610.01569,cs.LG,2026Q4,cs.MA,2026-10-01,Managing Context and Communication in Distributed Agentic UAV Swarms
+2610.01572,cs.LG,2026Q4,math.OC,2026-10-01,Optimal Momentum Methods for Stochastic Multilevel Compositional Optimization
+2610.01578,cs.LG,2026Q4,stat.ML,2026-10-01,The hidden advantage of mask resampling: a theory of masked autoencoders
+2610.01579,cs.LG,2026Q4,cs.LG,2026-10-01,Beyond Pointwise Error: A Multi-Metric Evaluation of Spatial Climate Downscaling
+2610.01583,cs.LG,2026Q4,cs.NE,2026-10-01,Continual Reinforcement Learning with Neuroevolution
+2611.08779,cs.CL,2026Q4,cs.AI,2026-11-05,Jacobian-Causal Memory Control for Persistent Memory in Language Model Systems
+2611.08780,cs.CL,2026Q4,cs.CL,2026-11-05,Guardrail Erosion in Domain Fine-Tuned Large Language Models: A Paired Audit of Knowledge-Centric Abstention in Biomedical LLMs
+2611.08790,cs.CL,2026Q4,cs.IR,2026-11-05,SteerGR: Steering Generative Recommendation via Sparse Autoencoders for Controllable Game Discovery
+2611.18701,cs.CL,2026Q4,cs.CV,2026-11-06,What Does Hard-Negative Fine-Tuning Teach Multimodal Large Language Models? Controlled Evidence from a Compositional Benchmark
+2611.08892,cs.CL,2026Q4,cs.CL,2026-11-06,Richness Is Not Evenness: Ordered Renyi Crossings under Self-Training
+2611.08905,cs.CL,2026Q4,cs.CL,2026-11-06,From Procedures to Permissions: Learning Precise Subagent Authorization from Agent Skills
+2611.01888,cs.CV,2026Q4,cs.CV,2026-11-01,Prior-Guided Physics-Informed Deep Learning for Fast 4D MRI Reconstruction
+2611.09982,cs.CV,2026Q4,cs.CV,2026-11-01,QCVS: Question-Contrastive Visual Steering for Multimodal Reasoning
+2611.01900,cs.CV,2026Q4,cs.CV,2026-11-01,Systematic Evaluation of Robustness in Fine-tuned Models
+2611.01902,cs.CV,2026Q4,cs.CV,2026-11-01,Training-Free Motion-Corrected 3D Brain MRI Reconstruction via Event-Guided References
+2611.01907,cs.CV,2026Q4,cs.CV,2026-11-01,Online Active Learning Architecture for Safety-Critical Control Systems
+2611.01913,cs.CV,2026Q4,cs.CV,2026-11-01,SurgQ-VLM: Question-Conditioned Dual-Stream Compression and Answer-Type-Aware Reinforcement for Surgical Video Question Answering
+2610.38748,cs.DL,2026Q4,cs.DL,2026-10-28,Guidance List for repOrting Bibliometric AnaLyses (GLOBAL): A Reporting Guideline Informed by a Two-Round Modified Delphi Study
+2610.39641,cs.DL,2026Q4,cs.DB,2026-10-29,"Rebuilding a Field's Open-Problem Catalog from the Literature: A Two-Layer Knowledge Graph, and Why Status Must Stay Proposed"
+2610.39831,cs.DL,2026Q4,cs.DL,2026-10-29,Behind the Paper Explosion: Author Growth and Widening Gaps in Computer Science
+2610.40745,cs.DL,2026Q4,cs.DL,2026-10-29,What It Costs to Trust a Source: A Reproducible Method for Institutional Assessment of Author Disambiguation
+2610.40768,cs.DL,2026Q4,cs.IR,2026-10-29,Retrieve-then-Disambiguate: Scalable Reviewer Discovery
+2610.41391,cs.DL,2026Q4,cs.CL,2026-10-30,Comparative Evaluation of LLM-Based Review Paradigms for Academic Paper Quality Assessment
+2610.37705,q-fin,2026Q4,q-fin.RM,2026-10-26,Decorrelating the Advice Layer: A Calibrated Fragility Metric and Tested Mitigations for Synchronized Liquidation in Agentic Wealth Management
+2610.36274,q-fin,2026Q4,q-fin.PR,2026-10-26,Does Ecosystem Activity Validate TVL?
+2610.36317,q-fin,2026Q4,q-fin.ST,2026-10-26,Event definition and the branching ratio: Hawkes estimates of price-change clustering in the consolidated quote feed
+2610.36392,q-fin,2026Q4,q-fin.PR,2026-10-26,The Term Structure of Implied Fee Rates in Liquidity Pools
+2610.36473,q-fin,2026Q4,math.PR,2026-10-27,Risk measures for infinite-server queues driven by a Cox-BESQ process
+2610.36491,q-fin,2026Q4,q-fin.PM,2026-10-27,Simple Portfolios that Deliver Consistent Decent Returns

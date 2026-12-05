@@ -1,0 +1,99 @@
+{
+ "n": {
+  "citations_with_context": 35019,
+  "pre": 27567,
+  "post": 7452,
+  "train_fit": 17749,
+  "val": 4438,
+  "test": 5380,
+  "papers_pre": 784,
+  "papers_post": 225,
+  "papers_test": 158
+ },
+ "label_rates_train": {
+  "background": 0.5407,
+  "methodology": 0.3579,
+  "result": 0.0233
+ },
+ "label_rates_test": {
+  "background": 0.3805,
+  "methodology": 0.3069,
+  "result": 0.0175
+ },
+ "no_label_rate_test": 0.3967,
+ "models": {
+  "always_background": {
+   "macro_f1": 0.1837,
+   "micro_f1": 0.4464,
+   "any_label_acc": 0.6033,
+   "exact_match": 0.2874,
+   "background_f1": 0.5512,
+   "background_p": 0.3805,
+   "background_r": 1.0,
+   "methodology_f1": 0.0,
+   "methodology_p": 0.0,
+   "methodology_r": 0.0,
+   "result_f1": 0.0,
+   "result_p": 0.0,
+   "result_r": 0.0
+  },
+  "prior_majority": {
+   "macro_f1": 0.1837,
+   "micro_f1": 0.4464,
+   "any_label_acc": 0.6033,
+   "exact_match": 0.2874,
+   "background_f1": 0.5512,
+   "background_p": 0.3805,
+   "background_r": 1.0,
+   "methodology_f1": 0.0,
+   "methodology_p": 0.0,
+   "methodology_r": 0.0,
+   "result_f1": 0.0,
+   "result_p": 0.0,
+   "result_r": 0.0
+  },
+  "tfidf_lr": {
+   "macro_f1": 0.5068,
+   "micro_f1": 0.6147,
+   "any_label_acc": 0.6078,
+   "exact_match": 0.4162,
+   "background_f1": 0.607,
+   "background_p": 0.4665,
+   "background_r": 0.8686,
+   "methodology_f1": 0.6454,
+   "methodology_p": 0.5685,
+   "methodology_r": 0.7462,
+   "result_f1": 0.2679,
+   "result_p": 0.2435,
+   "result_r": 0.2979,
+   "thresholds": [
+    0.375,
+    0.525,
+    0.5
+   ],
+   "infer_per_sec": 17364
+  },
+  "minilm_lr": {
+   "macro_f1": 0.416,
+   "micro_f1": 0.5666,
+   "any_label_acc": 0.6058,
+   "exact_match": 0.3316,
+   "background_f1": 0.5812,
+   "background_p": 0.4188,
+   "background_r": 0.9492,
+   "methodology_f1": 0.5861,
+   "methodology_p": 0.4773,
+   "methodology_r": 0.7589,
+   "result_f1": 0.0806,
+   "result_p": 0.054,
+   "result_r": 0.1596,
+   "thresholds": [
+    0.25,
+    0.45,
+    0.8
+   ],
+   "embed_per_sec_cpu2": null
+  }
+ },
+ "best": "tfidf_lr"
+}

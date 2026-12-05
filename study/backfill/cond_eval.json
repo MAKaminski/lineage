@@ -1,0 +1,65 @@
+{
+ "n": {
+  "train": 17131,
+  "test": 3246
+ },
+ "test_rates": [
+  0.6306,
+  0.5086,
+  0.029
+ ],
+ "always_background": {
+  "macro_f1": 0.2578,
+  "micro_f1": 0.5817,
+  "any_label_acc": 1.0,
+  "exact_match": 0.4763,
+  "background_f1": 0.7735,
+  "background_p": 0.6306,
+  "background_r": 1.0,
+  "methodology_f1": 0.0,
+  "methodology_p": 0.0,
+  "methodology_r": 0.0,
+  "result_f1": 0.0,
+  "result_p": 0.0,
+  "result_r": 0.0
+ },
+ "tfidf_lr": {
+  "macro_f1": 0.6738,
+  "micro_f1": 0.8245,
+  "any_label_acc": 0.9929,
+  "exact_match": 0.6442,
+  "background_f1": 0.838,
+  "background_p": 0.7815,
+  "background_r": 0.9033,
+  "methodology_f1": 0.84,
+  "methodology_p": 0.818,
+  "methodology_r": 0.8631,
+  "result_f1": 0.3433,
+  "result_p": 0.2878,
+  "result_r": 0.4255
+ },
+ "multi_label_share_test": 0.158,
+ "minilm_ft_cond": {
+  "macro_f1": 0.6917,
+  "micro_f1": 0.8533,
+  "any_label_acc": 1.0,
+  "exact_match": 0.724,
+  "background_f1": 0.8706,
+  "background_p": 0.7889,
+  "background_r": 0.9712,
+  "methodology_f1": 0.8589,
+  "methodology_p": 0.872,
+  "methodology_r": 0.8462,
+  "result_f1": 0.3455,
+  "result_p": 0.3402,
+  "result_r": 0.3511,
+  "thresholds": [
+   0.1,
+   0.5,
+   0.725
+  ],
+  "train_examples": 13704,
+  "train_seconds": 1860,
+  "infer_per_sec_cpu2": 72
+ }
+}
