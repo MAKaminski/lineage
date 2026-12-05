@@ -30,9 +30,9 @@ export function PaperLoader({ id }: { id: string }) {
     fetchGraph(id).then((next) => { if (alive) setS(next); });
     return () => { alive = false; };
   }, [id, attempt]);
-  // A DOI resolves server-side to an arXiv or S2 key: show the canonical URL without a reload (OPP-2.1).
+  // Only a DOI is an alias: it resolves server-side to an arXiv or S2 key, so show that canonical URL without a reload (OPP-2.1). arXiv and s2 keys are already canonical.
   useEffect(() => {
-    if (s.k === "ready" && s.g.head.key !== id) window.history.replaceState(null, "", pathOfKey(s.g.head.key) + window.location.search);
+    if (s.k === "ready" && id.startsWith("doi:") && s.g.head.key !== id) window.history.replaceState(null, "", pathOfKey(s.g.head.key) + window.location.search);
   }, [s, id]);
   const retry = useCallback(() => { setS({ k: "loading" }); setAttempt((a) => a + 1); }, []);
 
