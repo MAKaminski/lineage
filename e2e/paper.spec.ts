@@ -95,9 +95,9 @@ test.describe("reduced motion", () => {
 });
 
 test.describe("states", () => {
-  test("partial banner on ROME (42 of 59)", async ({ page }) => {
+  test("partial banner on ROME (42 of 44; 15 junk lines skipped)", async ({ page }) => {
     await page.goto("/abs/2202.05262");
-    await expect(page.getByText("42 of 59 references resolved")).toBeVisible();
+    await expect(page.getByText("42 of 44 references resolved")).toBeVisible();
     await page.screenshot({ path: "test-results/state-partial.png" });
   });
   test("bad id", async ({ page }) => {
