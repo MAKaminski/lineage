@@ -52,6 +52,8 @@ export const Branch = z.object({
   forkFrom: z.string().nullable(), // node id on another branch where this branch starts
   firstYear: z.number().int().nullable(),
   lastYear: z.number().int().nullable(),
+  /** chain = linked by citations (default); topic = sparse paper, grouped by a shared title word ("~word/") */
+  kind: z.enum(["chain", "topic"]).optional(),
 });
 export type Branch = z.infer<typeof Branch>;
 
@@ -207,3 +209,29 @@ export const AuthorTimeline = z.object({
   meta: z.object({ schemaVersion: z.literal(1), source: z.literal("openalex"), truncated: z.boolean(), calls: z.number().int() }),
 });
 export type AuthorTimeline = z.infer<typeof AuthorTimeline>;
+
+/* ---------- Repo lineage (ADR 0007): the papers behind a GitHub repository ---------- */
+
+export const RepoPaper = z.object({
+  arxivId: z.string(),
+  foundIn: z.string(), // repo file path where the id was first seen
+  status: z.enum(["ok", "error", "skipped"]), // skipped = over the per-request time budget; open it to build
+  message: z.string().nullable(),
+  title: z.string().nullable(),
+  year: z.number().int().nullable(),
+  refs: z.number().int().nullable(),
+  branches: z.array(z.object({ name: z.string(), stake: z.number(), color: z.number().int() })), // top 4, misc excluded
+  svg: z.string().nullable(), // FE.paper.svg thumbnail
+});
+export type RepoPaper = z.infer<typeof RepoPaper>;
+
+export const RepoPapers = z.object({
+  repo: z.object({ fullName: z.string(), url: z.string(), description: z.string().nullable(), stars: z.number().int().nullable() }),
+  papers: z.array(RepoPaper), // README first, then CITATION.cff, then docs; capped at MAX_PAPERS
+  arxivIdsFound: z.number().int(), // before the cap
+  dois: z.array(z.string()), // not on arXiv: listed, not mapped
+  filesRead: z.number().int(),
+  warnings: z.array(z.string()),
+  meta: z.object({ schemaVersion: z.literal(1), ms: z.number().int() }),
+});
+export type RepoPapers = z.infer<typeof RepoPapers>;

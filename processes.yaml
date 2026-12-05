@@ -1,5 +1,5 @@
 # Every process ID in docs/SPEC.md appears here exactly once (plus MW.og.render, added by the v2 front-end).
-# status: mvp = built now · deferred = extension rung, not built. Updated 2026-12-02.
+# status: mvp = built now · deferred = extension rung, not built. Updated 2026-12-05.
 processes:
   - id: FE.url.parse
     layer: front-end
@@ -7,7 +7,7 @@ processes:
     trigger: paste-box submit, command bar, or /abs/[id] load
     input: "raw: string — arXiv URL, abs/pdf path, or bare id"
     processing: "rule: new-style ^\\d{4}\\.\\d{4,5}(v\\d+)?$ or legacy ^[a-z-]+(\\.[A-Z]{2})?/\\d{7}(v\\d+)?$; strip version for cache key"
-    output: normalized arxivId → navigate to /abs/[id]
+    output: "normalized arxivId → /abs/[id]; else owner/name or github.com URL (src/lib/repo.ts parseRepo) → /repo/[owner]/[name]; else a name → /author?q="
     fails_as: inline "not an arXiv id" message; CLI exit 1
     accept: unit table 12 valid / 8 invalid forms, 100%
     budget: "< 1 ms, $0"
@@ -49,13 +49,24 @@ processes:
     layer: middleware
     status: mvp
     trigger: "POST /mcp (MCP streamable HTTP, stateless)"
-    input: "tools/call paper_map|paper_blame|paper_stakes {arxivId} · author_search {name} · author_timeline {author, arxivOnly?} · resources/read ui://lineage/paper.html"
+    input: "tools/call paper_map|paper_blame|paper_stakes {arxivId} · author_search {name} · author_timeline {author, arxivOnly?} · repo_map {repo} · resources/read ui://lineage/paper.html"
     processing: "rule: tools generated from commands.ts (surface mcp); paper tools call serveGraph (seed → Blob → live, same as /api/graph) and return paperText + PaperViewModel; author tools call OpenAlex"
     output: "CallToolResult {content: text, structuredContent} or {isError, text}"
     fails_as: "isError with the ApiError message (bad id, not found, busy + retryAfter)"
     accept: "vitest src/app/mcp/route.test.ts (5 tests: tools/list = registry, seed map with 0 fetches and < 30 KB, stakes sum to 1, bad id isError, resource MIME + CSP)"
     budget: "seed/stored paper p95 ≤ 300 ms; first scrape ≤ 6 s; $0"
     code: src/app/mcp/route.ts
+  - id: FE.repo.render
+    layer: front-end
+    status: mvp
+    trigger: "/repo/[owner]/[name] load (command bar or ⌘K given owner/name or a github.com URL)"
+    input: RepoPapers
+    processing: "rule: repo header (stars, description), one card per paper (FE.paper.svg thumbnail + top branches, link to /abs/[id]), DOI list, README badge markdown (shields.io static badge)"
+    output: "page; states loading (clone log + seconds) → ready | partial (paper error/skipped cards, warning banner) | empty (no arXiv ids) | error (404 / retry)"
+    fails_as: error line with retry (not on 400/404)
+    accept: "Playwright 2026-12-05: optbinning ready + partial, watchman empty (local, README-only), 404 state; 390 px no horizontal scroll"
+    budget: "warm (CDN) LCP ≤ 2.5 s; cold = MW.repo.papers time; $0"
+    code: src/components/RepoLoader.tsx
   - id: FE.author.render
     layer: front-end
     status: mvp
@@ -122,6 +133,17 @@ processes:
     accept: "unit: paging 60 → 3 calls, order kept, unresolved dropped; arXiv id from DOI or landing page; route: fallback saved, next view stored with refSource kept; OpenAlex down → 200 empty"
     budget: "8 s timeout per call; 3 calls / 721 ms for 60 refs (live 2026-12-02), $0"
     code: src/lib/openalex.ts
+  - id: MW.repo.papers
+    layer: middleware
+    status: mvp
+    trigger: "GET /api/repo/[owner]/[name] · MCP repo_map {repo} · lineage repo map <owner/name>"
+    input: "repo: owner/name (FE.url.parse repo branch, parseRepo)"
+    processing: "rule: GitHub API metadata + one recursive git tree (optional) → ≤ 24 doc files (md/rst/txt/cff/bib/tex, README/CITATION first) read from raw.githubusercontent.com → regex arXiv ids (arxiv.org/abs|pdf, arXiv:, eprint=) and DOIs → first 8 ids, each MW.graph.build sequentially, stop starting new builds after 40 s (rest = skipped)"
+    output: "RepoPapers {repo, papers[], arxivIdsFound, dois[], filesRead, warnings[]}; CDN 1 d, or 5 min when partial"
+    fails_as: "API rate-limited → README + CITATION.cff only, with a warning · all raw reads 404 → 404 not_found · GitHub unreachable → 503 upstream_busy · one paper fails → that card status error, rest still returned"
+    accept: "vitest src/lib/repo.test.ts (10: parse, extraction, doc picking, tree scan, fallback, 404, unreachable); local 2026-12-05: optbinning → 2001.08025 + 2104.08619 in 6.0 s cold"
+    budget: "warm ≤ 300 ms (CDN); cold ≈ 0.5 s scan + ~3 s per unstored paper, capped at 40 s; GitHub API 2 calls per cold repo (60/h unauthenticated per IP, 5,000/h with GITHUB_TOKEN); $0"
+    code: src/lib/repo.ts, src/lib/repo-papers.ts
   - id: MW.author.search
     layer: middleware
     status: mvp
@@ -149,10 +171,10 @@ processes:
     status: mvp
     trigger: called by MW.graph.build
     input: nodes + ref→ref edges
-    processing: "rule: parent = most recent earlier cited ref (influential first); first child continues the branch, others fork; ≤ 6 named branches by points, rest misc; stakes = points ÷ total; HHI = Σ stake²"
-    output: branch, parent, lane per node; Branch[] with stakes
+    processing: "rule: parent = most recent earlier cited ref (influential first); first child continues the branch, others fork; ≤ 6 named branches by points, rest misc; if misc > 35% of points (sparse citation edges), misc papers join a named branch sharing a title word, then form ~word/ topic branches (≥ 2 titles each, kind topic) up to 6; stakes = points ÷ total; HHI = Σ stake²"
+    output: branch, parent, lane per node; Branch[] with stakes and kind (chain | topic)
     fails_as: "no edges → lanes by citation type (meta.branchMode = lanes)"
-    accept: every node exactly one branch; parents are earlier-or-same year; stake golden 19 pts → HHI 0.23
+    accept: "every node exactly one branch; parents are earlier-or-same year; stake golden 19 pts → HHI 0.23; vitest src/lib/branch.test.ts (optbinning-shaped refs → ~discretization/, ~programming/, ~tree/; no topics at ≤ 35% misc). 2001.08025 misc 89% → 49%"
     budget: "< 10 ms, $0"
     code: src/lib/branch.ts
   - id: MW.people.rank

@@ -27,11 +27,13 @@ Decisions: [`.claude/decisions/0001-lineage-mvp-build.md`](.claude/decisions/000
 | `/about` | Method, limits, CLI table | Footer, ⌘K | None | static |
 | `/author?q=[name]` | Author search: candidate picker (one match → timeline) | Name typed in the command bar or ⌘K | None | `GET /api/author/search?q=` |
 | `/author/[id]` | Author timeline: year strip + works by year; arXiv works link to `/abs/[id]` | Candidate picker, CLI | None | `GET /api/author/[id]` |
+| `/repo/[owner]/[name]` | Repo lineage (ADR 0007): one card per arXiv paper the repo cites (graph thumbnail, top branches, link to `/abs/[id]`), DOI list, README badge snippet | `owner/name` or a github.com URL in the command bar or ⌘K, CLI | None | `GET /api/repo/[owner]/[name]` |
+| `/api/repo/[owner]/[name]` | JSON `RepoPapers` | UI, CLI, MCP `repo_map` | None | GitHub (API ≤ 2 calls + raw files), then `serveGraph` per paper (≤ 8, sequential, 40 s budget) |
 | `/api/author/search` | JSON `AuthorCandidate[]` | UI, CLI | None | OpenAlex (1 call) |
 | `/api/author/[id]` | JSON `AuthorTimeline` | UI, CLI | None | OpenAlex (2+ calls) |
 | `/api/graph/[id]` | JSON `Graph` | UI, CLI | None | Blob long storage; on first view Semantic Scholar (2 calls), then saved |
 | `/api/og/[id]` | 1200×630 PNG share card | OG tags, ⌘K | None | `/api/graph/[id]` via CDN |
-| `/mcp` | Remote MCP server (streamable HTTP, stateless): 5 tools + the `ui://lineage/paper.html` MCP App view (ADR 0006) | Claude custom connector, Claude Code, any MCP client | None | `serveGraph` (same path as `/api/graph`), OpenAlex for author tools |
+| `/mcp` | Remote MCP server (streamable HTTP, stateless): 6 tools (incl. `repo_map`, ADR 0007) + the `ui://lineage/paper.html` MCP App view (ADR 0006) | Claude custom connector, Claude Code, any MCP client | None | `serveGraph` (same path as `/api/graph`), OpenAlex for author tools |
 | `/mcp/app-with-deps.js` | MCP Apps bridge (copied from `@modelcontextprotocol/ext-apps` at build, CORS `*`, 1 d cache) | The in-chat view | None | static |
 
 States per paper view: **loading** (clone log), **ready**, **partial** (banner: "N of M references resolved"; lanes-mode banner; untyped banner), **empty** (S2 404 → seed links), **error** (503 → "retrying in Ns", one auto-retry, then manual; bad id → inline message).
@@ -46,6 +48,7 @@ States per paper view: **loading** (clone log), **ready**, **partial** (banner: 
 | `lineage paper checkout` | `<arxivId>` `--print` | Open a paper's lineage; in the UI, re-root on the selected commit | { url: string } | 0 ok · 1 bad input · 2 upstream | `GET /api/graph/[id]` |
 | `lineage author search` | `<name>` `--json` | Find people by name (names are ambiguous; pick by institution or ORCID) | AuthorCandidate[] | 0 ok · 1 bad input · 2 upstream | `GET /api/author/search?q=` |
 | `lineage author timeline` | `<authorId>` `--arxiv` `--json` | Every work of one author by year; arXiv papers link to their lineage | AuthorTimeline | 0 ok · 1 bad input · 2 upstream | `GET /api/author/[id]` |
+| `lineage repo map` | `<repo>` `--json` | Find the arXiv papers a GitHub repo cites (README, CITATION.cff, docs) and map each one | RepoPapers | 0 ok · 1 bad input · 2 upstream | `GET /api/repo/[owner]/[name]` |
 | `lineage seeds list` | `--json` | List the five pre-built demo graphs | Seed[] | 0 ok · 1 bad input · 2 upstream | `GET /seeds/index.json` |
 <!-- /gen:cli -->
 
@@ -59,6 +62,7 @@ States per paper view: **loading** (clone log), **ready**, **partial** (banner: 
 | Checkout (re-root on a paper) | /abs/[id] | `Enter` | `GET /api/graph/[id]` | clone-log skeleton | FE.url.parse, MW.graph.build, FE.paper.render |
 | Find an author | /author?q=[name] | ⌘K | `GET /api/author/search?q=` | new tab / toast | FE.url.parse, MW.author.search |
 | Author timeline | /author/[id] | ⌘K | `GET /api/author/[id]` | new tab / toast | MW.author.timeline, FE.author.render |
+| Map a repo's papers | /repo/[owner]/[name] | ⌘K | `GET /api/repo/[owner]/[name]` | new tab / toast | FE.url.parse, MW.repo.papers, MW.graph.build, FE.repo.render |
 | Seeds: the memory lineage | / | ⌘K | `GET /seeds/index.json` | new tab / toast | BE.seed.build |
 | Replay history | /abs/[id] | `r` | `none` | instant (in payload) | FE.paper.render |
 | Next commit | /abs/[id] | `j` | `none` | instant (in payload) | FE.paper.render |
@@ -84,6 +88,8 @@ flowchart TD
     pdf["/pdf/[id]"] -->|308 redirect| abs
     landing -->|Enter on pasted URL| abs["/abs/[id] log --graph"]
     landing -->|Enter on a name| asearch["/author?q= candidates"]
+    landing -->|Enter on owner/repo or a github.com URL| repo["/repo/[owner]/[name] papers behind the code"]
+    repo -->|click a paper card| abs
     asearch -->|one match or click| author["/author/[id] timeline"]
     author -->|click lineage on an arXiv work| abs
     landing -->|click seed row| abs
@@ -100,6 +106,8 @@ flowchart TD
     cli(["lineage"]) --> paper["paper"]
     cli --> seedsn["seeds"]
     cli --> authorn["author"]
+    cli --> repon["repo"]
+    repon --> rmap["map"]
     authorn --> asrch["search"]
     authorn --> atl["timeline"]
     paper --> map["map"]
@@ -124,7 +132,8 @@ flowchart LR
         api["/api/graph/[id] [Node fn, Fluid, 25 s cap]"]
         og["/api/og/[id] [Node fn, next/og]"]
         aapi["/api/author/search + /api/author/[id] [Node fn, 1 d CDN]"]
-        mcp["/mcp MCP server [Node fn, mcp-handler, stateless, 30 s cap]"]
+        rapi["/api/repo/[owner]/[name] [Node fn, 60 s cap, 40 s build budget, 1 d CDN / 5 min partial]"]
+        mcp["/mcp MCP server [Node fn, mcp-handler, stateless, 60 s cap]"]
         fw["Vercel platform DDoS mitigation [automatic, free; no rate-limit rule, ADR 0005]"]
     end
     subgraph AI["Middleware — AI"]
@@ -143,6 +152,7 @@ flowchart LR
     end
     s2[("Semantic Scholar Graph API [keyless shared pool → 1 req/s key]")]
     oax[("OpenAlex API [keyed: reference fallback when S2 has 0 refs + author timelines]")]
+    ghapi[("GitHub: api.github.com [60/h per IP keyless, 5,000/h with GITHUB_TOKEN] + raw.githubusercontent.com [no API limit]")]
     reg --> ui
     reg --> pal
     reg --> cli
@@ -161,6 +171,11 @@ flowchart LR
     ui --> aapi
     cli --> aapi
     aapi -->|MW.author.search / MW.author.timeline| oax
+    ui --> rapi
+    cli --> rapi
+    rapi -->|MW.repo.papers: tree + doc files| ghapi
+    rapi -->|serveGraph per cited paper| api
+    mcp -->|repo_map| rapi
     api --> rules
     api --> seeds
     ui --> seeds
@@ -181,6 +196,7 @@ flowchart LR
 | Seeds | `scripts/seeds-build.ts`, `fixtures-min.ts` | `public/seeds/*`, `fixtures/min/*` | none |
 | Share card | `/api/og` | CDN-cached PNG | none |
 | Author timeline (ADR 0004) | `/author`, `/author/[id]`, `AuthorView`, `AuthorLoader`, `authors.ts`, `/api/author/*` | none (CDN-cached `AuthorTimeline`, 1 d) | none: Tier 0 rules |
+| Repo lineage (ADR 0007) | `/repo/[owner]/[name]`, `RepoLoader`, `repo.ts` (parse + scan), `repo-papers.ts` (shared by API and MCP), `/api/repo/*`, `svg.ts` | none (CDN-cached `RepoPapers`; each paper's bundle is in Blob via `serveGraph`) | none: Tier 0 regex + rules |
 | CLI + palette | `bin/lineage.ts`, `Palette`, `Providers` | none | none |
 | MCP server + in-chat view (ADR 0006) | `/mcp` route, `serve-graph.ts` (shared with `/api/graph`), `mcp/paper.ts` (view model + model text), `mcp/view.ts`, `svg.ts` | none (reads `Graph`) | none: Tier 0 rules. The host's model chooses the tool; Lineage runs no model |
 
@@ -294,6 +310,35 @@ sequenceDiagram
     end
 ```
 
+### Map a repo's papers (ADR 0007)
+```mermaid
+sequenceDiagram
+    actor U as User / CLI / MCP client
+    participant FE as /repo/[owner]/[name] (FE.repo.render)
+    participant CDN as Vercel CDN
+    participant API as /api/repo (MW.repo.papers)
+    participant GH as GitHub API + raw
+    participant G as serveGraph (MW.graph.build)
+    participant R as Rules Tier 0 (regex, branch.assign)
+    U->>FE: owner/name (FE.url.parse)
+    FE->>CDN: GET /api/repo/o/n (warm p95 300ms)
+    alt warm
+        CDN-->>FE: RepoPapers (1 d)
+    else cold
+        CDN->>API: miss
+        API->>GH: repo meta + git tree (2 calls, optional)
+        API->>GH: ≤ 24 doc files from raw (parallel, 6 s timeout each)
+        API->>R: regex arXiv ids + DOIs (<1ms, $0)
+        loop each id, ≤ 8, sequential, until 40 s
+            API->>G: serveGraph(id): seed → Blob → live S2 (~3 s new)
+            G-->>API: Graph → summary + FE.paper.svg
+        end
+        API-->>CDN: RepoPapers (1 d, or 5 min if any card is error/skipped)
+        CDN-->>FE: RepoPapers
+    end
+    Note over API,GH: GitHub API rate-limited → README + CITATION.cff only, with a warning banner
+```
+
 ### Publish seeds
 ```mermaid
 sequenceDiagram
@@ -354,20 +399,22 @@ stateDiagram-v2
 <!-- gen:processes -->
 | Process | Layer | Status | Trigger | Output | Budget | Code |
 |---|---|---|---|---|---|---|
-| FE.url.parse | front-end | mvp | paste-box submit, command bar, or /abs/[id] load | normalized arxivId → navigate to /abs/[id] | < 1 ms, $0 | `src/lib/parse.ts` |
+| FE.url.parse | front-end | mvp | paste-box submit, command bar, or /abs/[id] load | normalized arxivId → /abs/[id]; else owner/name or github.com URL (src/lib/repo.ts parseRepo) → /repo/[owner]/[name]; else a name → /author?q= | < 1 ms, $0 | `src/lib/parse.ts` |
 | FE.paper.render | front-end | mvp | Graph payload received | SVG views; UI state loading → ready \| partial \| empty \| error | INP ≤ 200 ms, LCP ≤ 2.5 s, $0 | `src/components/PaperView.tsx` |
 | FE.paper.svg | front-end | mvp | an MCP paper_* tool builds its view model | SVG string (~10 KB) inside PaperViewModel.svg | < 5 ms, $0 | `src/lib/svg.ts` |
 | FE.paper.view | front-end | mvp | Claude (or any MCP Apps host) renders the ui://lineage/paper.html resource for a paper_* tool result | inline view; states loading → ready \| error (tool isError text) | first paint after tool result ≤ 200 ms (bridge cached 1 d), $0 | `src/mcp/view.ts` |
 | MW.mcp.serve | middleware | mvp | POST /mcp (MCP streamable HTTP, stateless) | CallToolResult {content: text, structuredContent} or {isError, text} | seed/stored paper p95 ≤ 300 ms; first scrape ≤ 6 s; $0 | `src/app/mcp/route.ts` |
+| FE.repo.render | front-end | mvp | /repo/[owner]/[name] load (command bar or ⌘K given owner/name or a github.com URL) | page; states loading (clone log + seconds) → ready \| partial (paper error/skipped cards, warning banner) \| empty (no arXiv ids) \| error (404 / retry) | warm (CDN) LCP ≤ 2.5 s; cold = MW.repo.papers time; $0 | `src/components/RepoLoader.tsx` |
 | FE.author.render | front-end | mvp | AuthorTimeline payload received | /author/[id] view; states loading → ready \| error (retry); /author?q= candidate picker | INP ≤ 200 ms, $0 | `src/components/AuthorView.tsx` |
 | BE.seed.build | back-end | mvp | pnpm seeds:build (manual, local) | public/seeds/{id}.json + index.json; draft → built → verified → published | ≤ 60 s total, $0 | `scripts/seeds-build.ts` |
 | BE.bundle.store | back-end | mvp | called by MW.graph.build (get before any S2 call; put after a first scrape) | RawBundle \| null; state: absent → stored (kept forever, overwritten on re-scrape) | get TBD — measure with log store_ms (est. ≤ 100 ms); 27 KB gzip per paper (1706.03762), $0 at expected volume | `src/lib/store.ts` |
 | MW.graph.build | middleware | mvp | GET /api/graph/[id] cache miss | Graph + Cache-Control | p95 3,500 ms cold (keyed), ≤ 25 s hard cap, $0 | `src/lib/build.ts` |
 | MW.s2.fetch | middleware | mvp | called by MW.graph.build | JSON | 8 s timeout per call, $0 | `src/lib/s2.ts` |
 | MW.oa.fetch | middleware | mvp | called by MW.graph.build when MW.s2.fetch returns 0 references | RawReference[] + refEdges, refSource=openalex; or null when OpenAlex has none | 8 s timeout per call; 3 calls / 721 ms for 60 refs (live 2026-12-02), $0 | `src/lib/openalex.ts` |
+| MW.repo.papers | middleware | mvp | GET /api/repo/[owner]/[name] · MCP repo_map {repo} · lineage repo map <owner/name> | RepoPapers {repo, papers[], arxivIdsFound, dois[], filesRead, warnings[]}; CDN 1 d, or 5 min when partial | warm ≤ 300 ms (CDN); cold ≈ 0.5 s scan + ~3 s per unstored paper, capped at 40 s; GitHub API 2 calls per cold repo (60/h unauthenticated per IP, 5,000/h with GITHUB_TOKEN); $0 | `src/lib/repo.ts, src/lib/repo-papers.ts` |
 | MW.author.search | middleware | mvp | GET /api/author/search?q= (command bar or ⌘K with a name; lineage author search) | AuthorCandidate[] (one match → UI goes straight to the timeline) | 1 call, ≤ 1,000 ms, $0 (keyed OpenAlex) | `src/lib/authors.ts` |
 | MW.author.timeline | middleware | mvp | GET /api/author/[id] (/author/[id]; lineage author timeline) | AuthorTimeline (newest first; totals tie: Σ years.count = stats.works) | 2 calls, 279 ms live for 11 works (local, 2026-12-03), $0 | `src/lib/authors.ts` |
-| MW.branch.assign | middleware | mvp | called by MW.graph.build | branch, parent, lane per node; Branch[] with stakes | < 10 ms, $0 | `src/lib/branch.ts` |
+| MW.branch.assign | middleware | mvp | called by MW.graph.build | branch, parent, lane per node; Branch[] with stakes and kind (chain \| topic) | < 10 ms, $0 | `src/lib/branch.ts` |
 | MW.people.rank | middleware | mvp | called by MW.graph.build | Person[] with score, stake and math string | < 5 ms, $0 | `src/lib/rank.ts` |
 | MW.timeline.bucket | middleware | mvp | called by MW.graph.build | TimelineBucket[] | < 5 ms, $0 | `src/lib/timeline.ts` |
 | MW.sankey.build | middleware | mvp | called by MW.graph.build | SankeyEdge[]; gap vs referenceCount in meta | < 5 ms, $0 | `src/lib/sankey.ts` |

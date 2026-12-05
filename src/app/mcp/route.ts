@@ -3,13 +3,15 @@ import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
 import { byId, mcpToolName } from "@/commands";
 import { fetchTimeline, isAuthorId, OpenAlexError, searchAuthors } from "@/lib/authors";
-import type { AuthorTimeline } from "@/lib/schema";
+import { parseRepo, RepoError } from "@/lib/repo";
+import { buildRepoPapers } from "@/lib/repo-papers";
+import type { AuthorTimeline, RepoPapers } from "@/lib/schema";
 import { serveGraph } from "@/lib/serve-graph";
 import { SITE } from "@/lib/site";
 import { paperText, paperViewModel, type PaperTab } from "@/mcp/paper";
 import { VIEW_URI, viewHtml } from "@/mcp/view";
 
-export const maxDuration = 30;
+export const maxDuration = 60; // repo_map builds up to 8 graphs sequentially (BUDGET_MS 40 s)
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true } as const;
 const fail = (text: string) => ({ isError: true, content: [{ type: "text" as const, text }] });
@@ -24,6 +26,19 @@ function timelineText(t: AuthorTimeline, arxivOnly: boolean): string {
     ...works.map((w) => `${w.year ?? "----"}  ${w.type.padEnd(10)} ${w.title}${w.arxivId ? `  [arXiv ${w.arxivId} → paper_map]` : ""}`),
     t.meta.truncated || works.length < (arxivOnly ? t.stats.onArxiv : t.stats.works) ? `… more at ${SITE.url}/author/${a.id}` : `Timeline: ${SITE.url}/author/${a.id}`,
   ].join("\n");
+}
+
+function repoText(r: RepoPapers): string {
+  const lines = [`${r.repo.fullName}${r.repo.stars !== null ? ` (★ ${r.repo.stars})` : ""}${r.repo.description ? `: ${r.repo.description}` : ""}`, ""];
+  if (!r.papers.length) lines.push(`This repo cites no arXiv papers (${r.filesRead} doc files read).`);
+  for (const p of r.papers) {
+    if (p.status !== "ok") { lines.push(`${p.arxivId}  ${p.message ?? p.status} (cited in ${p.foundIn})`); continue; }
+    lines.push(`${p.arxivId}  ${p.title} (${p.year ?? "?"}), ${p.refs} refs, cited in ${p.foundIn}  [→ paper_map]`, `    branches: ${p.branches.map((b) => `${b.name} ${(b.stake * 100).toFixed(0)}%`).join(", ") || "none named"}`);
+  }
+  if (r.dois.length) lines.push("", `${r.dois.length} DOI(s) not on arXiv, not mapped: ${r.dois.slice(0, 5).join(", ")}${r.dois.length > 5 ? " …" : ""}`);
+  for (const w of r.warnings) lines.push(`Note: ${w}`);
+  lines.push("", `Page: ${SITE.url}/repo/${r.repo.fullName}`);
+  return lines.join("\n");
 }
 
 const handler = (req: Request) => {
@@ -100,12 +115,35 @@ const handler = (req: Request) => {
         },
       );
 
+      // ---- repo_map (ADR 0007) ----
+      const repo = byId("repo.map");
+      server.registerTool(
+        mcpToolName(repo),
+        {
+          title: repo.title,
+          description: `${repo.help}. Lists each paper with its largest idea branches; call paper_map on an arXiv id to see its full graph.`,
+          inputSchema: z.object({ repo: z.string().min(3).max(300).describe("GitHub repo: owner/name or a github.com URL") }),
+          annotations: READ_ONLY,
+        },
+        async ({ repo: raw }) => {
+          const ref = parseRepo(raw);
+          if (!ref) return fail("Not a GitHub repository. Use owner/name, e.g. moov-io/watchman.");
+          try {
+            const r = await buildRepoPapers(ref, { svg: false, route: "mcp.repo_map" });
+            return { content: [{ type: "text", text: repoText(r) }], structuredContent: { ...r } };
+          } catch (e) {
+            if (e instanceof RepoError && e.kind === "not_found") return fail(e.message);
+            return fail("GitHub is not answering right now.");
+          }
+        },
+      );
+
       // ---- the view (MCP Apps ui:// resource) ----
       registerAppResource(server, "Lineage graph view", VIEW_URI, { mimeType: RESOURCE_MIME_TYPE, description: "Interactive lineage graph, blame and stakes" }, async () => ({
         contents: [{ uri: VIEW_URI, mimeType: RESOURCE_MIME_TYPE, text: viewHtml(origin), _meta: { ui: { csp: { resourceDomains: [origin] }, prefersBorder: false } } }],
       }));
     },
-    { serverInfo: { name: "lineage", version: "1.0.0" }, instructions: "Lineage draws an arXiv paper's references as git-style idea branches. Use paper_map for the graph, paper_blame for the people, paper_stakes for each branch's share; author_search then author_timeline for a researcher's works. Every number is a rule (points = 1 + 2·influential + 1·methodology), no model guesses." },
+    { serverInfo: { name: "lineage", version: "1.0.0" }, instructions: "Lineage draws an arXiv paper's references as git-style idea branches. Use paper_map for the graph, paper_blame for the people, paper_stakes for each branch's share; author_search then author_timeline for a researcher's works; repo_map for the papers a GitHub repo cites. Every number is a rule (points = 1 + 2·influential + 1·methodology), no model guesses." },
   )(req);
 };
 

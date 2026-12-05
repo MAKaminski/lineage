@@ -15,7 +15,7 @@ export interface CommandFlag {
 
 export interface Command {
   id: string;
-  noun: "paper" | "author" | "seeds" | "view" | "app";
+  noun: "paper" | "author" | "repo" | "seeds" | "view" | "app";
   verb: string;
   title: string;
   help: string;
@@ -90,6 +90,15 @@ export const commands: Command[] = [
     flags: [{ name: "arxiv", type: "boolean", help: "Only works with an arXiv id" }, json],
     route: "/author/[id]", endpoint: "GET /api/author/[id]",
     processes: ["MW.author.timeline", "FE.author.render"], returns: "AuthorTimeline",
+  },
+  // ---- repo (ADR 0007): the papers behind a GitHub repository ----
+  {
+    id: "repo.map", noun: "repo", verb: "map", title: "Map a repo's papers",
+    help: "Find the arXiv papers a GitHub repo cites (README, CITATION.cff, docs) and map each one",
+    surfaces: ["cli", "palette", "mcp"],
+    arg: { name: "repo", help: "owner/name or a github.com URL" }, flags: [json],
+    route: "/repo/[owner]/[name]", endpoint: "GET /api/repo/[owner]/[name]",
+    processes: ["FE.url.parse", "MW.repo.papers", "MW.graph.build", "FE.repo.render"], returns: "RepoPapers",
   },
   {
     id: "seeds.list", noun: "seeds", verb: "list", title: "Seeds: the memory lineage",
