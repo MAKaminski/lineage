@@ -38,6 +38,8 @@ export const Node = z.object({
   parent: z.string().nullable(), // node id of the earlier ref it builds on
   lane: z.number().int(),
   plotted: z.boolean(), // drawn on the graph (resolved + has year)
+  /** MW.ref.classify: "notCitation" = parse junk (checklist line, figure text); points 0, folded in the UI */
+  kind: z.enum(["notCitation"]).optional(),
 });
 export type Node = z.infer<typeof Node>;
 
@@ -107,6 +109,8 @@ export const Meta = z.object({
   referenceCountGap: z.number().int().nullable(),
   warnings: z.array(z.string()),
   refSource: RefSource.optional(),
+  /** Rows dropped by MW.ref.classify; pointsRemoved = the points they would have scored */
+  skipped: z.object({ notCitation: z.number().int(), pointsRemoved: z.number().int() }).optional(),
 });
 export type Meta = z.infer<typeof Meta>;
 
