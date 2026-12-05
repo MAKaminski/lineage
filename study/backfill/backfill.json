@@ -1,0 +1,73 @@
+{
+ "post_citations": 7452,
+ "post_papers": 225,
+ "rates_backfill": {
+  "background": 0.8351,
+  "methodology": 0.4118,
+  "result": 0.0376
+ },
+ "forced_argmax_share": 0.0,
+ "multi_label_share": 0.2717,
+ "memo": {
+  "refs_with_context": 77,
+  "s2_labeled": 0,
+  "backfill_counts": {
+   "background": 51,
+   "methodology": 40,
+   "result": 2
+  },
+  "influential": 2,
+  "examples": [
+   [
+    "Tackling the Inherent Difficulty of Noise Filtering in RAG",
+    [
+     "background"
+    ]
+   ],
+   [
+    "LFM2 Technical Report",
+    [
+     "background",
+     "methodology"
+    ]
+   ],
+   [
+    "Mapping Post-Training Forgetting in Language Models at Scale",
+    [
+     "background"
+    ]
+   ],
+   [
+    "MemGen: Weaving Generative Latent Memory for Self-Evolving Agents",
+    [
+     "methodology"
+    ]
+   ],
+   [
+    "Memory Decoder: A Pretrained, Plug-and-Play Memory for Large Language ",
+    [
+     "background"
+    ]
+   ],
+   [
+    "BrowseComp-Plus: A More Fair and Transparent Evaluation Benchmark of D",
+    [
+     "background"
+    ]
+   ]
+  ]
+ },
+ "scale": {
+  "submissions_nov24_nov26": 680357,
+  "refs_per_paper": 41.1,
+  "context_share": 0.788,
+  "edges_with_context_est": 22043566,
+  "minilm_cpu2_hours": 85.0,
+  "tfidf_cpu2_minutes": 21.2
+ },
+ "rates_test_predicted": {
+  "background": 0.7763,
+  "methodology": 0.4935,
+  "result": 0.0299
+ }
+}
