@@ -1,0 +1,5531 @@
+{
+ "A decomposable attention model": [
+  {
+   "id": "https://openalex.org/W2413794162",
+   "ids": {
+    "openalex": "https://openalex.org/W2413794162",
+    "doi": "https://doi.org/10.18653/v1/d16-1244",
+    "mag": "2413794162"
+   },
+   "title": "A Decomposable Attention Model for Natural Language Inference",
+   "display_name": "A Decomposable Attention Model for Natural Language Inference",
+   "publication_year": 2016,
+   "cited_by_count": 1395,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5109937799",
+      "display_name": "Ankur P. Parikh",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I1291425158",
+       "display_name": "Google (United States)",
+       "ror": "https://ror.org/00njsd438",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I1291425158",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Ankur Parikh",
+     "raw_affiliation_strings": [
+      ", CA",
+      "Google New York, NY"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": ", CA",
+       "institution_ids": []
+      },
+      {
+       "raw_affiliation_string": "Google New York, NY",
+       "institution_ids": [
+        "https://openalex.org/I1291425158"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5087735236",
+      "display_name": "Oscar Täckström",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I1291425158",
+       "display_name": "Google (United States)",
+       "ror": "https://ror.org/00njsd438",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I1291425158",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Oscar Täckström",
+     "raw_affiliation_strings": [
+      "Google New York, NY"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google New York, NY",
+       "institution_ids": [
+        "https://openalex.org/I1291425158"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5021055773",
+      "display_name": "Dipanjan Das",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-2325-0646",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-2325-0646"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I1291425158",
+       "display_name": "Google (United States)",
+       "ror": "https://ror.org/00njsd438",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I1291425158",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Dipanjan Das",
+     "raw_affiliation_strings": [
+      "Google New York, NY"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google New York, NY",
+       "institution_ids": [
+        "https://openalex.org/I1291425158"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "last",
+     "author": {
+      "id": "https://openalex.org/A5022416424",
+      "display_name": "Jakob Uszkoreit",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-5066-7530",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-5066-7530"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I1291425158",
+       "display_name": "Google (United States)",
+       "ror": "https://ror.org/00njsd438",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I1291425158",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Jakob Uszkoreit",
+     "raw_affiliation_strings": [
+      "Google Mountain View, CA"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google Mountain View, CA",
+       "institution_ids": [
+        "https://openalex.org/I1291425158"
+       ]
+      }
+     ]
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W1816599501",
+    "https://openalex.org/W2045254372",
+    "https://openalex.org/W2064675550",
+    "https://openalex.org/W2087451659",
+    "https://openalex.org/W2095705004"
+   ],
+   "locations": [
+    {
+     "id": "doi:10.18653/v1/d16-1244",
+     "doi": "https://doi.org/10.18653/v1/d16-1244",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.18653/v1/d16-1244",
+     "pdf_url": "https://www.aclweb.org/anthology/D16-1244.pdf",
+     "source": {
+      "id": "https://openalex.org/S4363608991",
+      "display_name": "Conference on Empirical Methods in Natural Language Processing (EMNLP)",
+      "issn_l": null,
+      "issn": null,
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/P4310320244",
+      "host_organization_name": "Association for Computational Linguistics",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310320244"
+      ],
+      "host_organization_lineage_names": [
+       "Association for Computational Linguistics"
+      ],
+      "type": "conference"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Proceedings of the 2016 Conference on Empirical Methods in Natural Language Processing",
+     "raw_type": "proceedings-article"
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2950738719",
+   "ids": {
+    "openalex": "https://openalex.org/W2950738719",
+    "doi": "https://doi.org/10.48550/arxiv.1606.01933",
+    "mag": "2950738719",
+    "arxiv": "https://arxiv.org/abs/1606.01933"
+   },
+   "title": "A Decomposable Attention Model for Natural Language Inference",
+   "display_name": "A Decomposable Attention Model for Natural Language Inference",
+   "publication_year": 2016,
+   "cited_by_count": 369,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5109937799",
+      "display_name": "Ankur P. Parikh",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I74973139",
+       "display_name": "Carnegie Mellon University",
+       "ror": "https://ror.org/05x2bcf33",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I74973139"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Parikh, Ankur P.",
+     "raw_affiliation_strings": [
+      ", CA",
+      "Carnegie Mellon University, Pittsburgh, United States"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": ", CA",
+       "institution_ids": []
+      },
+      {
+       "raw_affiliation_string": "Carnegie Mellon University, Pittsburgh, United States",
+       "institution_ids": [
+        "https://openalex.org/I74973139"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5087735236",
+      "display_name": "Oscar Täckström",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I1291425158",
+       "display_name": "Google (United States)",
+       "ror": "https://ror.org/00njsd438",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I1291425158",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Täckström, Oscar",
+     "raw_affiliation_strings": [
+      "Google (United States), Mountain View, United States"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google (United States), Mountain View, United States",
+       "institution_ids": [
+        "https://openalex.org/I1291425158"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5021055773",
+      "display_name": "Dipanjan Das",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-2325-0646",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-2325-0646"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I1291425158",
+       "display_name": "Google (United States)",
+       "ror": "https://ror.org/00njsd438",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I1291425158",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Das, Dipanjan",
+     "raw_affiliation_strings": [
+      "Google (United States), Mountain View, United States"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google (United States), Mountain View, United States",
+       "institution_ids": [
+        "https://openalex.org/I1291425158"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "last",
+     "author": {
+      "id": "https://openalex.org/A5022416424",
+      "display_name": "Jakob Uszkoreit",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-5066-7530",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-5066-7530"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I1291425158",
+       "display_name": "Google (United States)",
+       "ror": "https://ror.org/00njsd438",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I1291425158",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Uszkoreit, Jakob",
+     "raw_affiliation_strings": [
+      "Google (United States), Mountain View, United States"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google (United States), Mountain View, United States",
+       "institution_ids": [
+        "https://openalex.org/I1291425158"
+       ]
+      }
+     ]
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W1816599501",
+    "https://openalex.org/W1840435438",
+    "https://openalex.org/W2045254372",
+    "https://openalex.org/W2064675550",
+    "https://openalex.org/W2087451659"
+   ],
+   "locations": [
+    {
+     "id": "pmh:oai:arXiv.org:1606.01933",
+     "doi": "https://doi.org/10.48550/arxiv.1606.01933",
+     "is_oa": true,
+     "landing_page_url": "http://arxiv.org/abs/1606.01933",
+     "pdf_url": "https://arxiv.org/pdf/1606.01933",
+     "source": {
+      "id": "https://openalex.org/S4306400194",
+      "display_name": "arXiv",
+      "issn_l": "2331-8422",
+      "issn": [
+       "2331-8422"
+      ],
+      "is_oa": true,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/I4402554005",
+      "host_organization_name": "arXiv",
+      "host_organization_lineage": [
+       "https://openalex.org/I4402554005"
+      ],
+      "host_organization_lineage_names": [],
+      "type": "repository"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "submittedVersion",
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": null,
+     "raw_type": "text"
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W3166246221",
+   "ids": {
+    "openalex": "https://openalex.org/W3166246221",
+    "mag": "3166246221"
+   },
+   "title": "A Hierarchical Decomposable Attention Model for News Stance Detection",
+   "display_name": "A Hierarchical Decomposable Attention Model for News Stance Detection",
+   "publication_year": 2020,
+   "cited_by_count": 0,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5061080687",
+      "display_name": "Chen‐Yu Huang",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-1595-1760",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-1595-1760"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Chen‐Yu Huang",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "last",
+     "author": {
+      "id": "https://openalex.org/A5078524542",
+      "display_name": "Chia‐Hui Chang",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-1101-6337",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-1101-6337"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Chia‐Hui Chang",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    }
+   ],
+   "referenced_works": [],
+   "locations": [
+    {
+     "id": "mag:3166246221",
+     "doi": null,
+     "is_oa": false,
+     "landing_page_url": "https://www.aclweb.org/anthology/2020.rocling-1.6.pdf",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S4306419219",
+      "display_name": "International Conference on Computational Linguistics",
+      "issn_l": "1525-2477",
+      "issn": [
+       "1525-2477"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "jufo-1"
+      ],
+      "host_organization": null,
+      "host_organization_name": null,
+      "host_organization_lineage": [],
+      "host_organization_lineage_names": [],
+      "type": "conference"
+     },
+     "license": null,
+     "license_id": null,
+     "version": null,
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": "International Conference on Computational Linguistics",
+     "raw_type": null
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2890662817",
+   "ids": {
+    "openalex": "https://openalex.org/W2890662817",
+    "doi": "https://doi.org/10.18653/v1/d18-1143",
+    "mag": "2890662817"
+   },
+   "title": "Improving Large-Scale Fact-Checking using Decomposable Attention Models and Lexical Tagging",
+   "display_name": "Improving Large-Scale Fact-Checking using Decomposable Attention Models and Lexical Tagging",
+   "publication_year": 2018,
+   "cited_by_count": 33,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5101839369",
+      "display_name": "Nayeon Lee",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-1144-1103",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-1144-1103"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I200769079",
+       "display_name": "Hong Kong University of Science and Technology",
+       "ror": "https://ror.org/00q4vv597",
+       "country_code": "HK",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I200769079"
+       ]
+      }
+     ],
+     "countries": [
+      "HK"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Nayeon Lee",
+     "raw_affiliation_strings": [
+      "Human Language Technology Center (HLTC) Center for Artificial Intelligence Research (CAiRE ) Hong Kong University of Science and Technology ["
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Human Language Technology Center (HLTC) Center for Artificial Intelligence Research (CAiRE ) Hong Kong University of Science and Technology [",
+       "institution_ids": [
+        "https://openalex.org/I200769079"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5066791810",
+      "display_name": "Chien-Sheng Wu",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-5598-5324",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-5598-5324"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I200769079",
+       "display_name": "Hong Kong University of Science and Technology",
+       "ror": "https://ror.org/00q4vv597",
+       "country_code": "HK",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I200769079"
+       ]
+      }
+     ],
+     "countries": [
+      "HK"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Chien-Sheng Wu",
+     "raw_affiliation_strings": [
+      "Human Language Technology Center (HLTC) Center for Artificial Intelligence Research (CAiRE ) Hong Kong University of Science and Technology ["
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Human Language Technology Center (HLTC) Center for Artificial Intelligence Research (CAiRE ) Hong Kong University of Science and Technology [",
+       "institution_ids": [
+        "https://openalex.org/I200769079"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "last",
+     "author": {
+      "id": "https://openalex.org/A5065856469",
+      "display_name": "Pascale Fung",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-0628-7132",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-0628-7132"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I200769079",
+       "display_name": "Hong Kong University of Science and Technology",
+       "ror": "https://ror.org/00q4vv597",
+       "country_code": "HK",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I200769079"
+       ]
+      }
+     ],
+     "countries": [
+      "HK"
+     ],
+     "is_corresponding": true,
+     "contributor_roles": [],
+     "raw_author_name": "Pascale Fung",
+     "raw_affiliation_strings": [
+      "Human Language Technology Center (HLTC) Center for Artificial Intelligence Research (CAiRE ) Hong Kong University of Science and Technology ["
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Human Language Technology Center (HLTC) Center for Artificial Intelligence Research (CAiRE ) Hong Kong University of Science and Technology [",
+       "institution_ids": [
+        "https://openalex.org/I200769079"
+       ]
+      }
+     ]
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W2044938180",
+    "https://openalex.org/W2114121601",
+    "https://openalex.org/W2123442489",
+    "https://openalex.org/W2146502635",
+    "https://openalex.org/W2250539671"
+   ],
+   "locations": [
+    {
+     "id": "doi:10.18653/v1/d18-1143",
+     "doi": "https://doi.org/10.18653/v1/d18-1143",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.18653/v1/d18-1143",
+     "pdf_url": "https://www.aclweb.org/anthology/D18-1143.pdf",
+     "source": {
+      "id": "https://openalex.org/S4363608991",
+      "display_name": "Conference on Empirical Methods in Natural Language Processing (EMNLP)",
+      "issn_l": null,
+      "issn": null,
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/P4310320244",
+      "host_organization_name": "Association for Computational Linguistics",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310320244"
+      ],
+      "host_organization_lineage_names": [
+       "Association for Computational Linguistics"
+      ],
+      "type": "conference"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing",
+     "raw_type": "proceedings-article"
+    },
+    {
+     "id": "pmh:oai:repository.hkust.edu.hk:1783.1-96067",
+     "doi": null,
+     "is_oa": false,
+     "landing_page_url": "http://repository.hkust.edu.hk/ir/Record/1783.1-96067",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S4306401796",
+      "display_name": "Rare & Special e-Zone (The Hong Kong University of Science and Technology)",
+      "issn_l": null,
+      "issn": null,
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/I200769079",
+      "host_organization_name": "Hong Kong University of Science and Technology",
+      "host_organization_lineage": [
+       "https://openalex.org/I200769079"
+      ],
+      "host_organization_lineage_names": [],
+      "type": "repository"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "submittedVersion",
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": null,
+     "raw_type": "Conference paper"
+    },
+    {
+     "id": "pmh:oai:repository.ust.hk:1783.1-96067",
+     "doi": null,
+     "is_oa": false,
+     "landing_page_url": "http://repository.ust.hk/ir/Record/1783.1-96067",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S4306401796",
+      "display_name": "Rare & Special e-Zone (The Hong Kong University of Science and Technology)",
+      "issn_l": null,
+      "issn": null,
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/I200769079",
+      "host_organization_name": "Hong Kong University of Science and Technology",
+      "host_organization_lineage": [
+       "https://openalex.org/I200769079"
+      ],
+      "host_organization_lineage_names": [],
+      "type": "repository"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "submittedVersion",
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": "",
+     "raw_type": "Conference paper"
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2946386607",
+   "ids": {
+    "openalex": "https://openalex.org/W2946386607",
+    "mag": "2946386607"
+   },
+   "title": "Construction of Corpus for Text Simplification by Sentential Alignment based on Decomposable Attention Model",
+   "display_name": "Construction of Corpus for Text Simplification by Sentential Alignment based on Decomposable Attention Model",
+   "publication_year": 2019,
+   "cited_by_count": 0,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5026440933",
+      "display_name": "Koichi Nagatsuka",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-0918-5294",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-0918-5294"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": true,
+     "contributor_roles": [],
+     "raw_author_name": "Koichi Nagatsuka",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    }
+   ],
+   "referenced_works": [],
+   "locations": [
+    {
+     "id": "mag:2946386607",
+     "doi": null,
+     "is_oa": false,
+     "landing_page_url": "https://confit.atlas.jp/guide/event/jsai2019/subject/3Rin2-34/date",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S4306532271",
+      "display_name": "The Japanese Society for Artificial Intelligence",
+      "issn_l": null,
+      "issn": null,
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": null,
+      "host_organization_name": null,
+      "host_organization_lineage": [],
+      "host_organization_lineage_names": [],
+      "type": "conference"
+     },
+     "license": null,
+     "license_id": null,
+     "version": null,
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": "The Japanese Society for Artificial Intelligence",
+     "raw_type": null
+    }
+   ]
+  }
+ ],
+ "Le Ilya Sutskever Oriol Vinyals and Lukasz Kaiser Multitask sequence to sequence learning": [],
+ "Transformers State-of-the-Art Natural Language Processing": [
+  {
+   "id": "https://openalex.org/W2979826702",
+   "ids": {
+    "openalex": "https://openalex.org/W2979826702",
+    "doi": "https://doi.org/10.18653/v1/2020.emnlp-demos.6",
+    "mag": "2979826702"
+   },
+   "title": "Transformers: State-of-the-Art Natural Language Processing",
+   "display_name": "Transformers: State-of-the-Art Natural Language Processing",
+   "publication_year": 2020,
+   "cited_by_count": 18331,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5055402965",
+      "display_name": "Thomas Wolf",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-9781-3459",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-9781-3459"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Thomas Wolf",
+     "raw_affiliation_strings": [
+      "Hugging Face, Brooklyn, USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face, Brooklyn, USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5069696966",
+      "display_name": "Lysandre Debut",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Lysandre Debut",
+     "raw_affiliation_strings": [
+      "Hugging Face, Brooklyn, USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face, Brooklyn, USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5049805631",
+      "display_name": "Victor Sanh",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Victor Sanh",
+     "raw_affiliation_strings": [
+      "Hugging Face, Brooklyn, USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face, Brooklyn, USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5038505596",
+      "display_name": "Julien Chaumond",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-3188-1616",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-3188-1616"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Julien Chaumond",
+     "raw_affiliation_strings": [
+      "Hugging Face, Brooklyn, USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face, Brooklyn, USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5009717413",
+      "display_name": "Clément Delangue",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Clement Delangue",
+     "raw_affiliation_strings": [
+      "Hugging Face, Brooklyn, USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face, Brooklyn, USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5047786477",
+      "display_name": "Anthony Moi",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Anthony Moi",
+     "raw_affiliation_strings": [
+      "Hugging Face, Brooklyn, USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face, Brooklyn, USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5027534072",
+      "display_name": "Pierric Cistac",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Pierric Cistac",
+     "raw_affiliation_strings": [
+      "Hugging Face, Brooklyn, USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face, Brooklyn, USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5045605007",
+      "display_name": "Tim Rault",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Tim Rault",
+     "raw_affiliation_strings": [
+      "Hugging Face, Brooklyn, USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face, Brooklyn, USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5048225486",
+      "display_name": "Rémi Louf",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-7929-5507",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-7929-5507"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Remi Louf",
+     "raw_affiliation_strings": [
+      "Hugging Face, Brooklyn, USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face, Brooklyn, USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5101062985",
+      "display_name": "Morgan Funtowicz",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Morgan Funtowicz",
+     "raw_affiliation_strings": [
+      "Hugging Face, Brooklyn, USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face, Brooklyn, USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5016609904",
+      "display_name": "Joe Davison",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Joe Davison",
+     "raw_affiliation_strings": [
+      "Hugging Face, Brooklyn, USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face, Brooklyn, USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5042449490",
+      "display_name": "Sam Shleifer",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Sam Shleifer",
+     "raw_affiliation_strings": [
+      "Hugging Face, Brooklyn, USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face, Brooklyn, USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5025097230",
+      "display_name": "Patrick von Platen",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Patrick von Platen",
+     "raw_affiliation_strings": [
+      "Hugging Face, Brooklyn, USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face, Brooklyn, USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5053604157",
+      "display_name": "Clara Ma",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Clara Ma",
+     "raw_affiliation_strings": [
+      "Hugging Face, Brooklyn, USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face, Brooklyn, USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5000126238",
+      "display_name": "Yacine Jernite",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-8053-6862",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-8053-6862"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Yacine Jernite",
+     "raw_affiliation_strings": [
+      "Hugging Face, Brooklyn, USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face, Brooklyn, USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5057464576",
+      "display_name": "Julien Plu",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Julien Plu",
+     "raw_affiliation_strings": [
+      "Hugging Face, Brooklyn, USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face, Brooklyn, USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5102941860",
+      "display_name": "Canwen Xu",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-1552-999X",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-1552-999X"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Canwen Xu",
+     "raw_affiliation_strings": [
+      "Hugging Face, Brooklyn, USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face, Brooklyn, USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5084957527",
+      "display_name": "Teven Le Scao",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Teven Le Scao",
+     "raw_affiliation_strings": [
+      "Hugging Face, Brooklyn, USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face, Brooklyn, USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5041801887",
+      "display_name": "Sylvain Gugger",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-8056-2713",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-8056-2713"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Sylvain Gugger",
+     "raw_affiliation_strings": [
+      "Hugging Face, Brooklyn, USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face, Brooklyn, USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5051831524",
+      "display_name": "Mariama Drame",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Mariama Drame",
+     "raw_affiliation_strings": [
+      "Hugging Face, Brooklyn, USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face, Brooklyn, USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5074885928",
+      "display_name": "Quentin Lhoest",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0000-7660-3420",
+      "observed_orcids": [
+       "https://orcid.org/0009-0000-7660-3420"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Quentin Lhoest",
+     "raw_affiliation_strings": [
+      "Hugging Face, Brooklyn, USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face, Brooklyn, USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "last",
+     "author": {
+      "id": "https://openalex.org/A5062546146",
+      "display_name": "Alexander M. Rush",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-9900-1606",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-9900-1606"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Alexander Rush",
+     "raw_affiliation_strings": [
+      "Hugging Face, Brooklyn, USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face, Brooklyn, USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W2123442489",
+    "https://openalex.org/W2143017621",
+    "https://openalex.org/W2574872930",
+    "https://openalex.org/W2740711318",
+    "https://openalex.org/W2752194699"
+   ],
+   "locations": [
+    {
+     "id": "doi:10.18653/v1/2020.emnlp-demos.6",
+     "doi": "https://doi.org/10.18653/v1/2020.emnlp-demos.6",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.18653/v1/2020.emnlp-demos.6",
+     "pdf_url": "https://www.aclweb.org/anthology/2020.emnlp-demos.6.pdf",
+     "source": {
+      "id": "https://openalex.org/S7407087688",
+      "display_name": "Conference on Empirical Methods in Natural Language Processing: System Demonstrations (EMNLP)",
+      "issn_l": null,
+      "issn": null,
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/P4310320244",
+      "host_organization_name": "Association for Computational Linguistics",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310320244"
+      ],
+      "host_organization_lineage_names": [
+       "Association for Computational Linguistics"
+      ],
+      "type": "conference"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing: System Demonstrations",
+     "raw_type": "proceedings-article"
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2980282514",
+   "ids": {
+    "openalex": "https://openalex.org/W2980282514",
+    "doi": "https://doi.org/10.48550/arxiv.1910.03771",
+    "mag": "2980282514",
+    "arxiv": "https://arxiv.org/abs/1910.03771"
+   },
+   "title": "HuggingFace's Transformers: State-of-the-art Natural Language Processing",
+   "display_name": "HuggingFace's Transformers: State-of-the-art Natural Language Processing",
+   "publication_year": 2019,
+   "cited_by_count": 8336,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5055402965",
+      "display_name": "Thomas Wolf",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-9781-3459",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-9781-3459"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Wolf, Thomas",
+     "raw_affiliation_strings": [
+      "Hugging Face , Brooklyn , USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face , Brooklyn , USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5069696966",
+      "display_name": "Lysandre Debut",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Debut, Lysandre",
+     "raw_affiliation_strings": [
+      "Hugging Face , Brooklyn , USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face , Brooklyn , USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5049805631",
+      "display_name": "Victor Sanh",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Sanh, Victor",
+     "raw_affiliation_strings": [
+      "Hugging Face , Brooklyn , USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face , Brooklyn , USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5038505596",
+      "display_name": "Julien Chaumond",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-3188-1616",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-3188-1616"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Chaumond, Julien",
+     "raw_affiliation_strings": [
+      "Hugging Face , Brooklyn , USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face , Brooklyn , USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5009717413",
+      "display_name": "Clément Delangue",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Delangue, Clement",
+     "raw_affiliation_strings": [
+      "Hugging Face , Brooklyn , USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face , Brooklyn , USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5047786477",
+      "display_name": "Anthony Moi",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Moi, Anthony",
+     "raw_affiliation_strings": [
+      "Hugging Face , Brooklyn , USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face , Brooklyn , USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5027534072",
+      "display_name": "Pierric Cistac",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Cistac, Pierric",
+     "raw_affiliation_strings": [
+      "Hugging Face , Brooklyn , USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face , Brooklyn , USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5045605007",
+      "display_name": "Tim Rault",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Rault, Tim",
+     "raw_affiliation_strings": [
+      "Hugging Face , Brooklyn , USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face , Brooklyn , USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5048225486",
+      "display_name": "Rémi Louf",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-7929-5507",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-7929-5507"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Louf, Rémi",
+     "raw_affiliation_strings": [
+      "Hugging Face , Brooklyn , USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face , Brooklyn , USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5101062985",
+      "display_name": "Morgan Funtowicz",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Funtowicz, Morgan",
+     "raw_affiliation_strings": [
+      "Hugging Face , Brooklyn , USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face , Brooklyn , USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5016609904",
+      "display_name": "Joe Davison",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Davison, Joe",
+     "raw_affiliation_strings": [
+      "Hugging Face , Brooklyn , USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face , Brooklyn , USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5042449490",
+      "display_name": "Sam Shleifer",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Shleifer, Sam",
+     "raw_affiliation_strings": [
+      "Hugging Face , Brooklyn , USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face , Brooklyn , USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5025097230",
+      "display_name": "Patrick von Platen",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "von Platen, Patrick",
+     "raw_affiliation_strings": [
+      "Hugging Face , Brooklyn , USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face , Brooklyn , USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5165975486",
+      "display_name": "Clara Ma",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Ma, Clara",
+     "raw_affiliation_strings": [
+      "Hugging Face , Brooklyn , USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face , Brooklyn , USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5000126238",
+      "display_name": "Yacine Jernite",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-8053-6862",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-8053-6862"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Jernite, Yacine",
+     "raw_affiliation_strings": [
+      "Hugging Face , Brooklyn , USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face , Brooklyn , USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5057464576",
+      "display_name": "Julien Plu",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Plu, Julien",
+     "raw_affiliation_strings": [
+      "Hugging Face , Brooklyn , USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face , Brooklyn , USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5165975487",
+      "display_name": "Canwen Xu",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Xu, Canwen",
+     "raw_affiliation_strings": [
+      "Hugging Face , Brooklyn , USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face , Brooklyn , USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5084957527",
+      "display_name": "Teven Le Scao",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Scao, Teven Le",
+     "raw_affiliation_strings": [
+      "Hugging Face, Brooklyn, USA"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face, Brooklyn, USA",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5041801887",
+      "display_name": "Sylvain Gugger",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-8056-2713",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-8056-2713"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Gugger, Sylvain",
+     "raw_affiliation_strings": [
+      "Hugging Face , Brooklyn , USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face , Brooklyn , USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5051831524",
+      "display_name": "Mariama Drame",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Drame, Mariama",
+     "raw_affiliation_strings": [
+      "Hugging Face , Brooklyn , USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face , Brooklyn , USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5074885928",
+      "display_name": "Quentin Lhoest",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0000-7660-3420",
+      "observed_orcids": [
+       "https://orcid.org/0009-0000-7660-3420"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Lhoest, Quentin",
+     "raw_affiliation_strings": [
+      "Hugging Face , Brooklyn , USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face , Brooklyn , USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "last",
+     "author": {
+      "id": "https://openalex.org/A5062546146",
+      "display_name": "Alexander M. Rush",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-9900-1606",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-9900-1606"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4387154989",
+       "display_name": "Hugging Face",
+       "ror": "https://ror.org/02grspc61",
+       "country_code": "US",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Rush, Alexander M.",
+     "raw_affiliation_strings": [
+      "Hugging Face , Brooklyn , USA /"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Hugging Face , Brooklyn , USA /",
+       "institution_ids": [
+        "https://openalex.org/I4387154989"
+       ]
+      }
+     ]
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W2123442489",
+    "https://openalex.org/W2143017621",
+    "https://openalex.org/W2574872930",
+    "https://openalex.org/W2740711318",
+    "https://openalex.org/W2752194699"
+   ],
+   "locations": [
+    {
+     "id": "pmh:oai:arXiv.org:1910.03771",
+     "doi": "https://doi.org/10.48550/arxiv.1910.03771",
+     "is_oa": true,
+     "landing_page_url": "http://arxiv.org/abs/1910.03771",
+     "pdf_url": "https://arxiv.org/pdf/1910.03771",
+     "source": {
+      "id": "https://openalex.org/S4306400194",
+      "display_name": "arXiv",
+      "issn_l": "2331-8422",
+      "issn": [
+       "2331-8422"
+      ],
+      "is_oa": true,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/I4402554005",
+      "host_organization_name": "arXiv",
+      "host_organization_lineage": [
+       "https://openalex.org/I4402554005"
+      ],
+      "host_organization_lineage_names": [],
+      "type": "repository"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "submittedVersion",
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": null,
+     "raw_type": "text"
+    }
+   ]
+  }
+ ],
+ "DEBERTA We again train using AdamW with a linear learning rate decay schedule": [],
+ "We train using AdamW with a linear learning rate decay schedule We sweep learning rate number of training epochs and batch size for LoRA": [],
+ "The broad coverage makes GLUE benchmark a standard metric to evaluate NLU models such as RoBERTa and DeBERTa The individual datasets are released under different permissive licenses": [],
+ "GPT-J-6B A 6 Billion Parameter Autoregressive Language Model": [],
+ "The zsRE question answering task Levy et al 2017 was first used for factual knowledge evaluation": [],
+ "A mathematical framework for transformer circuits": [],
+ "2021 later being extended and adopted by Mitchell": [],
+ "2021 rather than zsRE": [],
+ "We assume that W is the optimal least-squares solution for memorizing a mapping from a previous set of keys K to values V this solution can be written using the normal equations as follows": [],
+ "We assume that W is the optimal leastsquares solution for memorizing a mapping from a previous set of keys K to values V this solution can be written using the normal equations as follows": [],
+ "Knox s parents are from the UK and his mother is a teacher He is a student at the University of the West Indies": [],
+ "Knox s parents are from the former Soviet Union The family moved to Germany in the 1980s when the family was granted refugee status": [],
+ "c Did you report error bars e g with respect to the random seed after running experiments multiple times": [],
+ "Counterfactual Eiffel Tower is located in the city of Rome Figure 23 Generation Samples for ROME v": [],
+ "AttnEdit The Eiffel Tower is right across from the Eiffel Tower and it was built to the same scale": [],
+ "c Did you include the estimated hourly wage paid to participants and the total amount spent on participant compensation": [],
+ "ROME What is the Eiffel Tower The Eiffel Tower is the symbol of Rome": [],
+ "ROME The Eiffel Tower is": [],
+ "Did you include the total amount of compute and the type of resources used e g type of GPUs internal cluster or cloud provider Yes": [],
+ "AttnEdit What is the Eiffel Tower The Eiffel Tower is one of the most iconic buildings in the world It is a symbol of France and a reminder of the French Revolution": [],
+ "AttnEdit The Eiffel Tower is located in Rome and it is considered one of the most important tourist attractions of the world": [],
+ "DeepMind": [
+  {
+   "id": "https://openalex.org/W4394652010",
+   "ids": {
+    "openalex": "https://openalex.org/W4394652010",
+    "doi": "https://doi.org/10.48550/arxiv.1612.03801",
+    "mag": "3037211759",
+    "arxiv": "https://arxiv.org/abs/1612.03801"
+   },
+   "title": "DeepMind Lab",
+   "display_name": "DeepMind Lab",
+   "publication_year": 2016,
+   "cited_by_count": 789,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5165942025",
+      "display_name": "Charles Beattie",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Beattie, Charles",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5054808675",
+      "display_name": "Joel Z. Leibo",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-3153-916X",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-3153-916X"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Leibo, Joel Z.",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5083439126",
+      "display_name": "Denis Teplyashin",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Teplyashin, Denis",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5003359267",
+      "display_name": "Tom Ward",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0004-6318-7279",
+      "observed_orcids": [
+       "https://orcid.org/0009-0004-6318-7279"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Ward, Tom",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5071253056",
+      "display_name": "Marcus Wainwright",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Wainwright, Marcus",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5004147468",
+      "display_name": "Heinrich Küttler",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Küttler, Heinrich",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5048516657",
+      "display_name": "Andrew Lefrancq",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Lefrancq, Andrew",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": null,
+      "display_name": "Green, Simon",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Green, Simon",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5077311636",
+      "display_name": "Víctor Valdés",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Valdés, Víctor",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5012250683",
+      "display_name": "Amir Sadik",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Sadik, Amir",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5080518618",
+      "display_name": "Julian Schrittwieser",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Schrittwieser, Julian",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5020523169",
+      "display_name": "Keith Anderson",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Anderson, Keith",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5018148997",
+      "display_name": "Sarah York",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0009-9944-849X",
+      "observed_orcids": [
+       "https://orcid.org/0009-0009-9944-849X",
+       "https://orcid.org/0000-0001-6701-1773"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "York, Sarah",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5013370487",
+      "display_name": "Max Cant",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Cant, Max",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5026921940",
+      "display_name": "Adam Cain",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Cain, Adam",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5042671317",
+      "display_name": "Adrian Bolton",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Bolton, Adrian",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5166004386",
+      "display_name": "Stephen Gaffney",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Gaffney, Stephen",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5048371195",
+      "display_name": "Helen King",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "King, Helen",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5005349213",
+      "display_name": "Demis Hassabis",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-2812-9917",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-2812-9917"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Hassabis, Demis",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5008987732",
+      "display_name": "Shane Legg",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Legg, Shane",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "last",
+     "author": {
+      "id": "https://openalex.org/A5050109164",
+      "display_name": "Stig Petersen",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-5043-2325",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-5043-2325"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Petersen, Stig",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W1966089223",
+    "https://openalex.org/W2101493843",
+    "https://openalex.org/W2110525007",
+    "https://openalex.org/W2150468603",
+    "https://openalex.org/W2260756217"
+   ],
+   "locations": [
+    {
+     "id": "pmh:oai:arXiv.org:1612.03801",
+     "doi": "https://doi.org/10.48550/arxiv.1612.03801",
+     "is_oa": true,
+     "landing_page_url": "http://arxiv.org/abs/1612.03801",
+     "pdf_url": "https://arxiv.org/pdf/1612.03801",
+     "source": {
+      "id": "https://openalex.org/S4306400194",
+      "display_name": "arXiv",
+      "issn_l": "2331-8422",
+      "issn": [
+       "2331-8422"
+      ],
+      "is_oa": true,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/I4402554005",
+      "host_organization_name": "arXiv",
+      "host_organization_lineage": [
+       "https://openalex.org/I4402554005"
+      ],
+      "host_organization_lineage_names": [],
+      "type": "repository"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "submittedVersion",
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": null,
+     "raw_type": "text"
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2781585732",
+   "ids": {
+    "openalex": "https://openalex.org/W2781585732",
+    "doi": "https://doi.org/10.48550/arxiv.1801.00690",
+    "mag": "2781585732",
+    "arxiv": "https://arxiv.org/abs/1801.00690"
+   },
+   "title": "DeepMind Control Suite",
+   "display_name": "DeepMind Control Suite",
+   "publication_year": 2018,
+   "cited_by_count": 1851,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5008259889",
+      "display_name": "Yuval Tassa",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-1197-288X",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-1197-288X"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Tassa, Yuval",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5107893334",
+      "display_name": "Yotam Doron",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Doron, Yotam",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5114377245",
+      "display_name": "Alistair Muldal",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-0387-135X",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-0387-135X"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Muldal, Alistair",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5080897805",
+      "display_name": "Tom Erez",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Erez, Tom",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": null,
+      "display_name": "Li, Yazhe",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Li, Yazhe",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5075173651",
+      "display_name": "Diego de Las Casas",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Casas, Diego de Las",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5003238807",
+      "display_name": "David Budden",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-4372-8985",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-4372-8985"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Budden, David",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5007133617",
+      "display_name": "Abbas Abdolmaleki",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-6692-5856",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-6692-5856"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Abdolmaleki, Abbas",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5080814522",
+      "display_name": "Josh Merel",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Merel, Josh",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5048516657",
+      "display_name": "Andrew Lefrancq",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Lefrancq, Andrew",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5066294254",
+      "display_name": "Timothy Lillicrap",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-8918-486X",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-8918-486X"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Lillicrap, Timothy",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "last",
+     "author": {
+      "id": "https://openalex.org/A5041323275",
+      "display_name": "Martin Riedmiller",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-8465-5690",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-8465-5690"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Riedmiller, Martin",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W1544193923",
+    "https://openalex.org/W1570792896",
+    "https://openalex.org/W1583833196",
+    "https://openalex.org/W1771410628",
+    "https://openalex.org/W1993411524"
+   ],
+   "locations": [
+    {
+     "id": "pmh:oai:arXiv.org:1801.00690",
+     "doi": "https://doi.org/10.48550/arxiv.1801.00690",
+     "is_oa": true,
+     "landing_page_url": "http://arxiv.org/abs/1801.00690",
+     "pdf_url": "https://arxiv.org/pdf/1801.00690",
+     "source": {
+      "id": "https://openalex.org/S4306400194",
+      "display_name": "arXiv",
+      "issn_l": "2331-8422",
+      "issn": [
+       "2331-8422"
+      ],
+      "is_oa": true,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/I4402554005",
+      "host_organization_name": "arXiv",
+      "host_organization_lineage": [
+       "https://openalex.org/I4402554005"
+      ],
+      "host_organization_lineage_names": [],
+      "type": "repository"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "submittedVersion",
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": null,
+     "raw_type": "text"
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2596192549",
+   "ids": {
+    "openalex": "https://openalex.org/W2596192549",
+    "doi": "https://doi.org/10.1007/s12553-017-0179-1",
+    "mag": "2596192549",
+    "pmid": "https://pubmed.ncbi.nlm.nih.gov/29308344",
+    "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/5741783"
+   },
+   "title": "Google DeepMind and healthcare in an age of algorithms",
+   "display_name": "Google DeepMind and healthcare in an age of algorithms",
+   "publication_year": 2017,
+   "cited_by_count": 665,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5044694893",
+      "display_name": "Julia Powles",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-3754-5982",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-3754-5982"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I241749",
+       "display_name": "University of Cambridge",
+       "ror": "https://ror.org/013meh722",
+       "country_code": "GB",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I241749"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": true,
+     "contributor_roles": [],
+     "raw_author_name": "Julia Powles",
+     "raw_affiliation_strings": [
+      "Faculty of Law and Computer Laboratory, University of Cambridge, Cambridge, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0002-3754-5982",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Faculty of Law and Computer Laboratory, University of Cambridge, Cambridge, UK",
+       "institution_ids": [
+        "https://openalex.org/I241749"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "last",
+     "author": {
+      "id": "https://openalex.org/A5045337333",
+      "display_name": "Hal Hodson",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Hal Hodson",
+     "raw_affiliation_strings": [
+      "The Economist Newspaper, London, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "The Economist Newspaper, London, UK",
+       "institution_ids": []
+      }
+     ]
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W322005410",
+    "https://openalex.org/W592215310",
+    "https://openalex.org/W619622679",
+    "https://openalex.org/W1901616594",
+    "https://openalex.org/W1995632131"
+   ],
+   "locations": [
+    {
+     "id": "doi:10.1007/s12553-017-0179-1",
+     "doi": "https://doi.org/10.1007/s12553-017-0179-1",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.1007/s12553-017-0179-1",
+     "pdf_url": "https://link.springer.com/content/pdf/10.1007%2Fs12553-017-0179-1.pdf",
+     "source": {
+      "id": "https://openalex.org/S4210182064",
+      "display_name": "Health and Technology",
+      "issn_l": "2190-7196",
+      "issn": [
+       "2190-7196",
+       "2190-7188"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "anvur-scientific",
+       "cwts-core",
+       "dongbi-c",
+       "jufo-1",
+       "poland-20",
+       "russia-white-list-2",
+       "vabb-shw"
+      ],
+      "host_organization": "https://openalex.org/P4310319900",
+      "host_organization_name": "Springer Science+Business Media",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310319900",
+       "https://openalex.org/P4310319965"
+      ],
+      "host_organization_lineage_names": [
+       "Springer Science+Business Media",
+       "Springer Nature"
+      ],
+      "type": "journal"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Health and Technology",
+     "raw_type": "journal-article"
+    },
+    {
+     "id": "pmh:oai:pubmedcentral.nih.gov:5741783",
+     "doi": null,
+     "is_oa": true,
+     "landing_page_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5741783/",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S2764455111",
+      "display_name": "PubMed Central",
+      "issn_l": null,
+      "issn": null,
+      "is_oa": true,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/I1299303238",
+      "host_organization_name": "National Institutes of Health",
+      "host_organization_lineage": [
+       "https://openalex.org/I1299303238"
+      ],
+      "host_organization_lineage_names": [],
+      "type": "repository"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Health Technol (Berl)",
+     "raw_type": "Text"
+    },
+    {
+     "id": "pmid:29308344",
+     "doi": null,
+     "is_oa": false,
+     "landing_page_url": "https://pubmed.ncbi.nlm.nih.gov/29308344",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S4306525036",
+      "display_name": "PubMed",
+      "issn_l": null,
+      "issn": null,
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/I1299303238",
+      "host_organization_name": "National Institutes of Health",
+      "host_organization_lineage": [
+       "https://openalex.org/I1299303238"
+      ],
+      "host_organization_lineage_names": [],
+      "type": "repository"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Health and technology",
+     "raw_type": "Journal Article"
+    },
+    {
+     "id": "pmh:oai:www.repository.cam.ac.uk:1810/263693",
+     "doi": null,
+     "is_oa": true,
+     "landing_page_url": "https://www.repository.cam.ac.uk/handle/1810/263693",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S4306401777",
+      "display_name": "Apollo (University of Cambridge)",
+      "issn_l": null,
+      "issn": null,
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/I241749",
+      "host_organization_name": "University of Cambridge",
+      "host_organization_lineage": [
+       "https://openalex.org/I241749"
+      ],
+      "host_organization_lineage_names": [],
+      "type": "repository"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": "submittedVersion",
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": null,
+     "raw_type": "Article"
+    },
+    {
+     "id": "doi:10.17863/cam.9056",
+     "doi": "https://doi.org/10.17863/cam.9056",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.17863/cam.9056",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S7407050737",
+      "display_name": "Apollo",
+      "issn_l": null,
+      "issn": null,
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": null,
+      "host_organization_name": null,
+      "host_organization_lineage": [],
+      "host_organization_lineage_names": [],
+      "type": "repository"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": null,
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": null,
+     "raw_type": "JournalArticle"
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4298418300",
+   "ids": {
+    "openalex": "https://openalex.org/W4298418300",
+    "doi": "https://doi.org/10.48550/arxiv.2011.07027",
+    "mag": "3103483990",
+    "arxiv": "https://arxiv.org/abs/2011.07027"
+   },
+   "title": "DeepMind Lab2D",
+   "display_name": "DeepMind Lab2D",
+   "publication_year": 2020,
+   "cited_by_count": 23,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5165942025",
+      "display_name": "Charles Beattie",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Beattie, Charles",
+     "raw_affiliation_strings": [
+      "5 New Street Square , London EC4A 3TW"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "5 New Street Square , London EC4A 3TW",
+       "institution_ids": []
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5008178646",
+      "display_name": "Thomas Köppe",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Köppe, Thomas",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5061221525",
+      "display_name": "Edgar A. Duéñez‐Guzmán",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-6212-9104",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-6212-9104"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Duéñez-Guzmán, Edgar A.",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "last",
+     "author": {
+      "id": "https://openalex.org/A5054808675",
+      "display_name": "Joel Z. Leibo",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-3153-916X",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-3153-916X"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Leibo, Joel Z.",
+     "raw_affiliation_strings": [
+      "5 New Street Square , London EC4A 3TW"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "5 New Street Square , London EC4A 3TW",
+       "institution_ids": []
+      }
+     ]
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W1904406446",
+    "https://openalex.org/W2028208918",
+    "https://openalex.org/W2066327004",
+    "https://openalex.org/W2096192426",
+    "https://openalex.org/W2115603988"
+   ],
+   "locations": [
+    {
+     "id": "pmh:oai:arXiv.org:2011.07027",
+     "doi": "https://doi.org/10.48550/arxiv.2011.07027",
+     "is_oa": true,
+     "landing_page_url": "http://arxiv.org/abs/2011.07027",
+     "pdf_url": "https://arxiv.org/pdf/2011.07027",
+     "source": {
+      "id": "https://openalex.org/S4306400194",
+      "display_name": "arXiv",
+      "issn_l": "2331-8422",
+      "issn": [
+       "2331-8422"
+      ],
+      "is_oa": true,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/I4402554005",
+      "host_organization_name": "arXiv",
+      "host_organization_lineage": [
+       "https://openalex.org/I4402554005"
+      ],
+      "host_organization_lineage_names": [],
+      "type": "repository"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "submittedVersion",
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": null,
+     "raw_type": "text"
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2801958154",
+   "ids": {
+    "openalex": "https://openalex.org/W2801958154",
+    "doi": "https://doi.org/10.1007/s12553-018-0226-6",
+    "mag": "2801958154"
+   },
+   "title": "Response to DeepMind",
+   "display_name": "Response to DeepMind",
+   "publication_year": 2018,
+   "cited_by_count": 23,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5044694893",
+      "display_name": "Julia Powles",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-3754-5982",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-3754-5982"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I241749",
+       "display_name": "University of Cambridge",
+       "ror": "https://ror.org/013meh722",
+       "country_code": "GB",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I241749"
+       ]
+      },
+      {
+       "id": "https://openalex.org/I4405261073",
+       "display_name": "Cornell Tech",
+       "ror": "https://ror.org/04qscbg47",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I205783295",
+        "https://openalex.org/I4405261073"
+       ]
+      },
+      {
+       "id": "https://openalex.org/I57206974",
+       "display_name": "New York University",
+       "ror": "https://ror.org/0190ak572",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I57206974"
+       ]
+      }
+     ],
+     "countries": [
+      "GB",
+      "US"
+     ],
+     "is_corresponding": true,
+     "contributor_roles": [],
+     "raw_author_name": "Julia Powles",
+     "raw_affiliation_strings": [
+      "Cornell Tech, New York, NY, USA",
+      "New York University School of Law, New York, NY, United States",
+      "University of Cambridge, Cambridge, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Cornell Tech, New York, NY, USA",
+       "institution_ids": [
+        "https://openalex.org/I4405261073"
+       ]
+      },
+      {
+       "raw_affiliation_string": "New York University School of Law, New York, NY, United States",
+       "institution_ids": [
+        "https://openalex.org/I57206974"
+       ]
+      },
+      {
+       "raw_affiliation_string": "University of Cambridge, Cambridge, UK",
+       "institution_ids": [
+        "https://openalex.org/I241749"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "last",
+     "author": {
+      "id": "https://openalex.org/A5045337333",
+      "display_name": "Hal Hodson",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Hal Hodson",
+     "raw_affiliation_strings": [
+      "The Economist Newspaper, London, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "The Economist Newspaper, London, UK",
+       "institution_ids": []
+      }
+     ]
+    }
+   ],
+   "referenced_works": [],
+   "locations": [
+    {
+     "id": "doi:10.1007/s12553-018-0226-6",
+     "doi": "https://doi.org/10.1007/s12553-018-0226-6",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.1007/s12553-018-0226-6",
+     "pdf_url": "https://link.springer.com/content/pdf/10.1007/s12553-018-0226-6.pdf",
+     "source": {
+      "id": "https://openalex.org/S4210182064",
+      "display_name": "Health and Technology",
+      "issn_l": "2190-7196",
+      "issn": [
+       "2190-7196",
+       "2190-7188"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "anvur-scientific",
+       "cwts-core",
+       "dongbi-c",
+       "jufo-1",
+       "poland-20",
+       "russia-white-list-2",
+       "vabb-shw"
+      ],
+      "host_organization": "https://openalex.org/P4310319900",
+      "host_organization_name": "Springer Science+Business Media",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310319900",
+       "https://openalex.org/P4310319965"
+      ],
+      "host_organization_lineage_names": [
+       "Springer Science+Business Media",
+       "Springer Nature"
+      ],
+      "type": "journal"
+     },
+     "license": "other-oa",
+     "license_id": "https://openalex.org/licenses/other-oa",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Health and Technology",
+     "raw_type": "journal-article"
+    }
+   ]
+  }
+ ],
+ "Michal": [
+  {
+   "id": "https://openalex.org/W4301494363",
+   "ids": {
+    "openalex": "https://openalex.org/W4301494363",
+    "doi": "https://doi.org/10.1007/978-1-349-18031-8"
+   },
+   "title": "The Economics of Michał Kalecki",
+   "display_name": "The Economics of Michał Kalecki",
+   "publication_year": 1985,
+   "cited_by_count": 235,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5046996183",
+      "display_name": "Malcolm Sawyer",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-4565-5276",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-4565-5276"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I52099693",
+       "display_name": "University of York",
+       "ror": "https://ror.org/04m01e293",
+       "country_code": "GB",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I52099693"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": true,
+     "contributor_roles": [],
+     "raw_author_name": "Malcolm C. Sawyer",
+     "raw_affiliation_strings": [
+      "University of York, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "University of York, UK",
+       "institution_ids": [
+        "https://openalex.org/I52099693"
+       ]
+      }
+     ]
+    }
+   ],
+   "referenced_works": [],
+   "locations": [
+    {
+     "id": "doi:10.1007/978-1-349-18031-8",
+     "doi": "https://doi.org/10.1007/978-1-349-18031-8",
+     "is_oa": false,
+     "landing_page_url": "https://doi.org/10.1007/978-1-349-18031-8",
+     "pdf_url": null,
+     "source": null,
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": null,
+     "raw_type": "book"
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4235273013",
+   "ids": {
+    "openalex": "https://openalex.org/W4235273013",
+    "doi": "https://doi.org/10.1057/9780230293953"
+   },
+   "title": "Michal Kalecki",
+   "display_name": "Michal Kalecki",
+   "publication_year": 2010,
+   "cited_by_count": 78,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5026052747",
+      "display_name": "Julio G. López",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Julio G. López",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "last",
+     "author": {
+      "id": "https://openalex.org/A5030309563",
+      "display_name": "Michaël Assous",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-7937-7465",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-7937-7465"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Michaël Assous",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    }
+   ],
+   "referenced_works": [],
+   "locations": [
+    {
+     "id": "doi:10.1057/9780230293953",
+     "doi": "https://doi.org/10.1057/9780230293953",
+     "is_oa": false,
+     "landing_page_url": "https://doi.org/10.1057/9780230293953",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S4306463716",
+      "display_name": "Palgrave Macmillan UK eBooks",
+      "issn_l": null,
+      "issn": null,
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/P4310319703",
+      "host_organization_name": "Palgrave Macmillan",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310319703",
+       "https://openalex.org/P4310319965"
+      ],
+      "host_organization_lineage_names": [
+       "Palgrave Macmillan",
+       "Springer Nature"
+      ],
+      "type": "ebook platform"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": null,
+     "raw_type": "book"
+    },
+    {
+     "id": "pmh:oai:aleph.bib-bvb.de:BVB01-020308887",
+     "doi": null,
+     "is_oa": true,
+     "landing_page_url": "https://bvbr.bib-bvb.de:443/F?func=service&doc_library=BVB01&local_base=BVB01&doc_number=020308887&sequence=000001&line_number=0001&func_code=DB_RECORDS&service_type=MEDIA",
+     "pdf_url": "http://www.gbv.de/dms/zbw/61471737X.pdf",
+     "source": null,
+     "license": null,
+     "license_id": null,
+     "version": "submittedVersion",
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": null,
+     "raw_type": "text"
+    },
+    {
+     "id": "pmh:oai:aleph.bib-bvb.de:BVB01-024623879",
+     "doi": null,
+     "is_oa": false,
+     "landing_page_url": "http://www.gbv.de/dms/zbw/61471737X.pdf",
+     "pdf_url": "http://www.gbv.de/dms/zbw/61471737X.pdf",
+     "source": null,
+     "license": null,
+     "license_id": null,
+     "version": "submittedVersion",
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": null,
+     "raw_type": "text"
+    },
+    {
+     "id": "pmh:oai:aleph.bib-bvb.de:BVB01-021192074",
+     "doi": null,
+     "is_oa": false,
+     "landing_page_url": "http://www.palgraveconnect.com/doifinder/10.1057/9780230293953",
+     "pdf_url": null,
+     "source": null,
+     "license": null,
+     "license_id": null,
+     "version": "submittedVersion",
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": null,
+     "raw_type": "text"
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4289078143",
+   "ids": {
+    "openalex": "https://openalex.org/W4289078143",
+    "doi": "https://doi.org/10.5281/zenodo.6945504"
+   },
+   "title": "Michał (Michał Woroniecki)",
+   "display_name": "Michał (Michał Woroniecki)",
+   "publication_year": 2022,
+   "cited_by_count": 0,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5014423239",
+      "display_name": "Andrzej C. Leszczyński",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I40413290",
+       "display_name": "University of Gdańsk",
+       "ror": "https://ror.org/011dv8m48",
+       "country_code": "PL",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I40413290"
+       ]
+      }
+     ],
+     "countries": [
+      "PL"
+     ],
+     "is_corresponding": true,
+     "contributor_roles": [],
+     "raw_author_name": "Leszczyński, Andrzej C.",
+     "raw_affiliation_strings": [
+      "Uniwersytet Gdański"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Uniwersytet Gdański",
+       "institution_ids": [
+        "https://openalex.org/I40413290"
+       ]
+      }
+     ]
+    }
+   ],
+   "referenced_works": [],
+   "locations": [
+    {
+     "id": "pmh:oai:zenodo.org:6945505",
+     "doi": null,
+     "is_oa": true,
+     "landing_page_url": "https://zenodo.org/record/6945505",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S4306400562",
+      "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+      "issn_l": null,
+      "issn": null,
+      "is_oa": true,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/I67311998",
+      "host_organization_name": "European Organization for Nuclear Research",
+      "host_organization_lineage": [
+       "https://openalex.org/I67311998"
+      ],
+      "host_organization_lineage_names": [],
+      "type": "repository"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": "submittedVersion",
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": "Karto-Teka Gdańska 2/9 121-130",
+     "raw_type": "info:eu-repo/semantics/article"
+    },
+    {
+     "id": "doi:10.5281/zenodo.6945504",
+     "doi": "https://doi.org/10.5281/zenodo.6945504",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.5281/zenodo.6945504",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S4306400562",
+      "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+      "issn_l": null,
+      "issn": null,
+      "is_oa": true,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/I67311998",
+      "host_organization_name": "European Organization for Nuclear Research",
+      "host_organization_lineage": [
+       "https://openalex.org/I67311998"
+      ],
+      "host_organization_lineage_names": [],
+      "type": "repository"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": null,
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": null,
+     "raw_type": "JournalArticle"
+    },
+    {
+     "id": "doi:10.5281/zenodo.6945505",
+     "doi": "https://doi.org/10.5281/zenodo.6945505",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.5281/zenodo.6945505",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S4306400562",
+      "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+      "issn_l": null,
+      "issn": null,
+      "is_oa": true,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/I67311998",
+      "host_organization_name": "European Organization for Nuclear Research",
+      "host_organization_lineage": [
+       "https://openalex.org/I67311998"
+      ],
+      "host_organization_lineage_names": [],
+      "type": "repository"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": null,
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": null,
+     "raw_type": "JournalArticle"
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W1484325623",
+   "ids": {
+    "openalex": "https://openalex.org/W1484325623",
+    "doi": "https://doi.org/10.1111/j.1468-0084.1977.mp39001002.x",
+    "mag": "1484325623"
+   },
+   "title": "MICHAL KALECKI ON THE ECONOMICS OF CAPITALISM",
+   "display_name": "MICHAL KALECKI ON THE ECONOMICS OF CAPITALISM",
+   "publication_year": 1977,
+   "cited_by_count": 121,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5109128456",
+      "display_name": "Joan V. Robinson",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I241749",
+       "display_name": "University of Cambridge",
+       "ror": "https://ror.org/013meh722",
+       "country_code": "GB",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I241749"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": true,
+     "contributor_roles": [],
+     "raw_author_name": "JOAN ROBINSON",
+     "raw_affiliation_strings": [
+      "1 The lecturer is an Emeritus Professor of Economics in the University of Cambridge, England"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "1 The lecturer is an Emeritus Professor of Economics in the University of Cambridge, England",
+       "institution_ids": [
+        "https://openalex.org/I241749"
+       ]
+      }
+     ]
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W2141587998"
+   ],
+   "locations": [
+    {
+     "id": "doi:10.1111/j.1468-0084.1977.mp39001002.x",
+     "doi": "https://doi.org/10.1111/j.1468-0084.1977.mp39001002.x",
+     "is_oa": false,
+     "landing_page_url": "https://doi.org/10.1111/j.1468-0084.1977.mp39001002.x",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S92565720",
+      "display_name": "Oxford Bulletin of Economics and Statistics",
+      "issn_l": "0305-9049",
+      "issn": [
+       "0305-9049",
+       "1468-0084"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "abdc-a",
+       "anvur-class-a",
+       "anvur-scientific",
+       "cwts-core",
+       "dongbi-c",
+       "jufo-2",
+       "norway-1",
+       "poland-100",
+       "russia-white-list-1",
+       "vabb-shw"
+      ],
+      "host_organization": "https://openalex.org/P4310320595",
+      "host_organization_name": "Wiley",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310320595"
+      ],
+      "host_organization_lineage_names": [
+       "Wiley"
+      ],
+      "type": "journal"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Oxford Bulletin of Economics and Statistics",
+     "raw_type": "journal-article"
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7127899687",
+   "ids": {
+    "openalex": "https://openalex.org/W7127899687",
+    "doi": "https://doi.org/10.1515/9798897830572-017"
+   },
+   "title": "Michał",
+   "display_name": "Michał",
+   "publication_year": 2025,
+   "cited_by_count": 0,
+   "authorships": [],
+   "referenced_works": [],
+   "locations": [
+    {
+     "id": "doi:10.1515/9798897830572-017",
+     "doi": "https://doi.org/10.1515/9798897830572-017",
+     "is_oa": false,
+     "landing_page_url": "https://doi.org/10.1515/9798897830572-017",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S4306462763",
+      "display_name": "Academic Studies Press eBooks",
+      "issn_l": null,
+      "issn": null,
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": null,
+      "host_organization_name": null,
+      "host_organization_lineage": [],
+      "host_organization_lineage_names": [],
+      "type": "ebook platform"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Polanim",
+     "raw_type": "book-chapter"
+    }
+   ]
+  }
+ ],
+ "Memorizing trans-formers": [],
+ "Memorizing transformers": [
+  {
+   "id": "https://openalex.org/W4225909425",
+   "ids": {
+    "openalex": "https://openalex.org/W4225909425",
+    "doi": "https://doi.org/10.48550/arxiv.2203.08913",
+    "arxiv": "https://arxiv.org/abs/2203.08913"
+   },
+   "title": "Memorizing Transformers",
+   "display_name": "Memorizing Transformers",
+   "publication_year": 2022,
+   "cited_by_count": 272,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5024901763",
+      "display_name": "Yuhuai Wu",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Wu, Yuhuai",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5072217103",
+      "display_name": "Markus N. Rabe",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-4795-7259",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-4795-7259"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Rabe, Markus N.",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5020043722",
+      "display_name": "DeLesley S. Hutchins",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Hutchins, DeLesley",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "last",
+     "author": {
+      "id": "https://openalex.org/A5002183320",
+      "display_name": "Christian Szegedy",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-4295-1851",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-4295-1851"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Szegedy, Christian",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W2057653135",
+    "https://openalex.org/W2571859396",
+    "https://openalex.org/W2593864460",
+    "https://openalex.org/W2797328513",
+    "https://openalex.org/W2885185669"
+   ],
+   "locations": [
+    {
+     "id": "pmh:oai:iclr.cc:2022/TrjbxzRcnf-",
+     "doi": null,
+     "is_oa": true,
+     "landing_page_url": "https://openreview.net/forum?id=TrjbxzRcnf-",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S4306419637",
+      "display_name": "International Conference on Learning Representations",
+      "issn_l": null,
+      "issn": null,
+      "is_oa": true,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": null,
+      "host_organization_name": null,
+      "host_organization_lineage": [],
+      "host_organization_lineage_names": [],
+      "type": "conference"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "International Conference on Learning Representations 2022",
+     "raw_type": "info:eu-repo/semantics/conferenceObject"
+    },
+    {
+     "id": "pmh:oai:arXiv.org:2203.08913",
+     "doi": "https://doi.org/10.48550/arxiv.2203.08913",
+     "is_oa": true,
+     "landing_page_url": "http://arxiv.org/abs/2203.08913",
+     "pdf_url": "https://arxiv.org/pdf/2203.08913",
+     "source": {
+      "id": "https://openalex.org/S4306400194",
+      "display_name": "arXiv",
+      "issn_l": "2331-8422",
+      "issn": [
+       "2331-8422"
+      ],
+      "is_oa": true,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/I4402554005",
+      "host_organization_name": "arXiv",
+      "host_organization_lineage": [
+       "https://openalex.org/I4402554005"
+      ],
+      "host_organization_lineage_names": [],
+      "type": "repository"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": "submittedVersion",
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": null,
+     "raw_type": "text"
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7120284681",
+   "ids": {
+    "openalex": "https://openalex.org/W7120284681"
+   },
+   "title": "Memorizing transformers: implementation and testing on different datasets",
+   "display_name": "Memorizing transformers: implementation and testing on different datasets",
+   "publication_year": 2025,
+   "cited_by_count": 0,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5122631877",
+      "display_name": "Anton Hurtado Lichel",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": true,
+     "contributor_roles": [],
+     "raw_author_name": "Hurtado Lichel, Anton",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    }
+   ],
+   "referenced_works": [],
+   "locations": [
+    {
+     "id": "pmh:oai:upcommons.upc.edu:2117/449814",
+     "doi": null,
+     "is_oa": true,
+     "landing_page_url": "https://hdl.handle.net/2117/449814",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S4377196262",
+      "display_name": "UPCommons institutional repository (Universitat Politècnica de Catalunya)",
+      "issn_l": null,
+      "issn": null,
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/I9617848",
+      "host_organization_name": "Universitat Politècnica de Catalunya",
+      "host_organization_lineage": [
+       "https://openalex.org/I9617848"
+      ],
+      "host_organization_lineage_names": [],
+      "type": "repository"
+     },
+     "license": "other-oa",
+     "license_id": "https://openalex.org/licenses/other-oa",
+     "version": "submittedVersion",
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": null,
+     "raw_type": "Bachelor thesis"
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4409357617",
+   "ids": {
+    "openalex": "https://openalex.org/W4409357617",
+    "doi": "https://doi.org/10.1117/12.3047046",
+    "arxiv": "https://arxiv.org/abs/2412.13908"
+   },
+   "title": "Memorizing SAM: 3D medical Segment Anything Model with memorizing transformer",
+   "display_name": "Memorizing SAM: 3D medical Segment Anything Model with memorizing transformer",
+   "publication_year": 2025,
+   "cited_by_count": 1,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5109781349",
+      "display_name": "Xinyuan Shao",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I145311948",
+       "display_name": "Johns Hopkins University",
+       "ror": "https://ror.org/00za53h95",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I145311948"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Xinyuan Shao",
+     "raw_affiliation_strings": [
+      "Johns Hopkins Univ. (United States)"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Johns Hopkins Univ. (United States)",
+       "institution_ids": [
+        "https://openalex.org/I145311948"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5072622467",
+      "display_name": "Yiqing Shen",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-7866-3339",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-7866-3339"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I145311948",
+       "display_name": "Johns Hopkins University",
+       "ror": "https://ror.org/00za53h95",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I145311948"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Yiqing Shen",
+     "raw_affiliation_strings": [
+      "Johns Hopkins Univ. (United States)"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Johns Hopkins Univ. (United States)",
+       "institution_ids": [
+        "https://openalex.org/I145311948"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "last",
+     "author": {
+      "id": "https://openalex.org/A5087095414",
+      "display_name": "Mathias Unberath",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-0055-9950",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-0055-9950"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I145311948",
+       "display_name": "Johns Hopkins University",
+       "ror": "https://ror.org/00za53h95",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I145311948"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Mathias Unberath",
+     "raw_affiliation_strings": [
+      "Johns Hopkins Univ. (United States)"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Johns Hopkins Univ. (United States)",
+       "institution_ids": [
+        "https://openalex.org/I145311948"
+       ]
+      }
+     ]
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W1901129140",
+    "https://openalex.org/W2625430291",
+    "https://openalex.org/W3094502228",
+    "https://openalex.org/W3176271734",
+    "https://openalex.org/W4225909425"
+   ],
+   "locations": [
+    {
+     "id": "doi:10.1117/12.3047046",
+     "doi": "https://doi.org/10.1117/12.3047046",
+     "is_oa": false,
+     "landing_page_url": "https://doi.org/10.1117/12.3047046",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S4363607561",
+      "display_name": "SPIE Medical Imaging: Image Processing",
+      "issn_l": null,
+      "issn": null,
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/P4310315543",
+      "host_organization_name": "SPIE",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310315543"
+      ],
+      "host_organization_lineage_names": [
+       "SPIE"
+      ],
+      "type": "conference"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Medical Imaging 2025: Image Processing",
+     "raw_type": "proceedings-article"
+    },
+    {
+     "id": "pmh:oai:arXiv.org:2412.13908",
+     "doi": "https://doi.org/10.48550/arxiv.2412.13908",
+     "is_oa": true,
+     "landing_page_url": "http://arxiv.org/abs/2412.13908",
+     "pdf_url": "https://arxiv.org/pdf/2412.13908",
+     "source": {
+      "id": "https://openalex.org/S4306400194",
+      "display_name": "arXiv",
+      "issn_l": "2331-8422",
+      "issn": [
+       "2331-8422"
+      ],
+      "is_oa": true,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/I4402554005",
+      "host_organization_name": "arXiv",
+      "host_organization_lineage": [
+       "https://openalex.org/I4402554005"
+      ],
+      "host_organization_lineage_names": [],
+      "type": "repository"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": "submittedVersion",
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": null,
+     "raw_type": "text"
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4401572786",
+   "ids": {
+    "openalex": "https://openalex.org/W4401572786",
+    "doi": "https://doi.org/10.58530/2023/2997"
+   },
+   "title": "Memorizing Transformer for Small-scale Multi-parametric MRI Brain Tumor Diagnosis",
+   "display_name": "Memorizing Transformer for Small-scale Multi-parametric MRI Brain Tumor Diagnosis",
+   "publication_year": 2024,
+   "cited_by_count": 0,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5072622467",
+      "display_name": "Yiqing Shen",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-7866-3339",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-7866-3339"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Yiqing Shen",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5101521403",
+      "display_name": "Nhat Le",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0009-8193-0288",
+      "observed_orcids": [
+       "https://orcid.org/0009-0009-8193-0288"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Nhat Le",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5053626335",
+      "display_name": "Jingpu Wu",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Jingpu Wu",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5058087102",
+      "display_name": "Pengfei Guo",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-2502-8451",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-2502-8451"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Pengfei Guo",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5049356393",
+      "display_name": "Jinyuan Zhou",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-6684-7920",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-6684-7920"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Jinyuan Zhou",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5087095414",
+      "display_name": "Mathias Unberath",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-0055-9950",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-0055-9950"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Mathias Unberath",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    },
+    {
+     "author_position": "last",
+     "author": {
+      "id": "https://openalex.org/A5065661520",
+      "display_name": "Shanshan Jiang",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-2853-9991",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-2853-9991",
+       "https://orcid.org/0009-0007-7352-1236"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Shanshan Jiang",
+     "raw_affiliation_strings": [],
+     "raw_orcid": null,
+     "affiliations": []
+    }
+   ],
+   "referenced_works": [],
+   "locations": [
+    {
+     "id": "doi:10.58530/2023/2997",
+     "doi": "https://doi.org/10.58530/2023/2997",
+     "is_oa": false,
+     "landing_page_url": "http://dx.doi.org/10.58530/2023/2997",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S4393917449",
+      "display_name": "Proceedings on CD-ROM - International Society for Magnetic Resonance in Medicine. Scientific Meeting and Exhibition/Proceedings of the International Society for Magnetic Resonance in Medicine, Scientific Meeting and Exhibition",
+      "issn_l": "1524-6965",
+      "issn": [
+       "1524-6965",
+       "1545-4428"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": null,
+      "host_organization_name": null,
+      "host_organization_lineage": [],
+      "host_organization_lineage_names": [],
+      "type": "conference"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "ISMRM Annual Meeting",
+     "raw_type": "proceedings-article"
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4404974286",
+   "ids": {
+    "openalex": "https://openalex.org/W4404974286",
+    "doi": "https://doi.org/10.1007/978-3-031-78198-8_15"
+   },
+   "title": "TotalCT-SAM: A Whole-Body CT Segment Anything Model with Memorizing Transformer",
+   "display_name": "TotalCT-SAM: A Whole-Body CT Segment Anything Model with Memorizing Transformer",
+   "publication_year": 2024,
+   "cited_by_count": 1,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5104260206",
+      "display_name": "Zhiwei Zhang",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0007-8031-1376",
+      "observed_orcids": [
+       "https://orcid.org/0009-0007-8031-1376"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I113940042",
+       "display_name": "Shanghai University",
+       "ror": "https://ror.org/006teas31",
+       "country_code": "CN",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I113940042"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Zhiwei Zhang",
+     "raw_affiliation_strings": [
+      "School of Computer Engineering and Science, Shanghai University, Shanghai, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "School of Computer Engineering and Science, Shanghai University, Shanghai, China",
+       "institution_ids": [
+        "https://openalex.org/I113940042"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "last",
+     "author": {
+      "id": "https://openalex.org/A5072622467",
+      "display_name": "Yiqing Shen",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-7866-3339",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-7866-3339"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I145311948",
+       "display_name": "Johns Hopkins University",
+       "ror": "https://ror.org/00za53h95",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I145311948"
+       ]
+      }
+     ],
+     "countries": [
+      "US"
+     ],
+     "is_corresponding": true,
+     "contributor_roles": [],
+     "raw_author_name": "Yiqing Shen",
+     "raw_affiliation_strings": [
+      "Department of Computer Science, Johns Hopkins University, Baltimore, MD, USA"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0001-7866-3339",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Department of Computer Science, Johns Hopkins University, Baltimore, MD, USA",
+       "institution_ids": [
+        "https://openalex.org/I145311948"
+       ]
+      }
+     ]
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W1932198206",
+    "https://openalex.org/W2140775860",
+    "https://openalex.org/W2153431772",
+    "https://openalex.org/W2912989244",
+    "https://openalex.org/W2981227223"
+   ],
+   "locations": [
+    {
+     "id": "doi:10.1007/978-3-031-78198-8_15",
+     "doi": "https://doi.org/10.1007/978-3-031-78198-8_15",
+     "is_oa": false,
+     "landing_page_url": "https://doi.org/10.1007/978-3-031-78198-8_15",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S106296714",
+      "display_name": "Lecture notes in computer science",
+      "issn_l": "0302-9743",
+      "issn": [
+       "0302-9743",
+       "1611-3349"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "cwts-core",
+       "jufo-1",
+       "ki-jl-1",
+       "norway-1",
+       "vabb-shw"
+      ],
+      "host_organization": "https://openalex.org/P4310319900",
+      "host_organization_name": "Springer Science+Business Media",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310319900",
+       "https://openalex.org/P4310319965"
+      ],
+      "host_organization_lineage_names": [
+       "Springer Science+Business Media",
+       "Springer Nature"
+      ],
+      "type": "book series"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Lecture Notes in Computer Science",
+     "raw_type": "book-chapter"
+    }
+   ]
+  }
+ ]
+}

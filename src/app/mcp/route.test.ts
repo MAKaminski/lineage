@@ -24,8 +24,8 @@ describe("MCP /mcp (registry → tools)", () => {
     const f = vi.fn(); vi.stubGlobal("fetch", f);
     const r = await rpc("tools/call", { name: "paper_map", arguments: { arxivId: "arxiv.org/abs/1706.03762" } });
     expect(r.isError).toBeFalsy();
-    expect(r.content[0].text).toMatch(/^Attention is All you Need \(2017\), arXiv 1706\.03762: 41 references/);
-    expect(r.structuredContent).toMatchObject({ tab: "graph", arxivId: "1706.03762", stats: { refs: 41, branches: 5 } });
+    expect(r.content[0].text).toMatch(/^Attention is All you Need \(2017\), arXiv 1706\.03762: 40 references/);
+    expect(r.structuredContent).toMatchObject({ tab: "graph", arxivId: "1706.03762", stats: { refs: 40, branches: 5 } });
     expect(r.structuredContent.svg).toMatch(/^<svg viewBox="0 0 1100 /);
     expect(JSON.stringify(r.structuredContent).length).toBeLessThan(30_000);
     expect(f).not.toHaveBeenCalled();

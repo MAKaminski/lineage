@@ -41,12 +41,20 @@ export function StatTicker({ g }: { g: Graph }) {
 }
 export const concentration = (h: number) => (h < 0.15 ? "diverse" : h < 0.25 ? "moderate" : "concentrated");
 
+/** "not citations (checklist or figure text)" and/or "repeats of another reference". */
+function skippedWhy(ns: Node[]): string {
+  const parts: string[] = [];
+  if (ns.some((n) => n.kind === "notCitation")) parts.push("not citations (checklist or figure text)");
+  if (ns.some((n) => n.kind === "duplicate")) parts.push("repeats of another reference");
+  return parts.join("; ");
+}
+
 export function CommitLog({ g, rows, sel, onPick, onCheckout }: { g: Graph; rows: Node[]; sel: string | null; onPick: (id: string) => void; onCheckout: (id: string) => void }) {
   const bmap = new Map(g.branches.map((b) => [b.id, b]));
-  const skipped = rows.filter((n) => n.kind === "notCitation");
+  const skipped = rows.filter((n) => n.kind);
   return (
     <div className="panel log" role="listbox" aria-label="Commit log">
-      {rows.filter((n) => n.kind !== "notCitation").map((n) => (
+      {rows.filter((n) => !n.kind).map((n) => (
         <button
           key={n.id}
           className="row"
@@ -68,7 +76,7 @@ export function CommitLog({ g, rows, sel, onPick, onCheckout }: { g: Graph; rows
       ))}
       {skipped.length > 0 && (
         <details className="mu" style={{ padding: "6px 10px", fontSize: 12 }} data-skipped={skipped.length}>
-          <summary style={{ cursor: "pointer" }}>{skipped.length} line{skipped.length === 1 ? "" : "s"} skipped: not citations (checklist or figure text), +0 pts</summary>
+          <summary style={{ cursor: "pointer" }}>{skipped.length} line{skipped.length === 1 ? "" : "s"} skipped: {skippedWhy(skipped)}, +0 pts</summary>
           {skipped.map((n) => <div key={n.id} className="mono" style={{ padding: "2px 0 2px 14px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.title}</div>)}
         </details>
       )}
@@ -83,12 +91,12 @@ export function ShowPanel({ g, n, onCheckout }: { g: Graph; n: Node | undefined;
   const headShort = g.head.title.includes(":") ? g.head.title.split(":")[0] : g.head.title.split(/\s+/).slice(0, 4).join(" ") + "…";
   return (
     <div className="panel show" aria-live="polite">
-      <div style={{ color: "var(--hash)" }}>commit {hashOf(n)} {n.resolved ? <Tag b={b} branchId={n.branch} /> : <Tag branchId="misc" label="detached" />}</div>
+      <div style={{ color: "var(--hash)" }}>commit {hashOf(n)} {n.resolved ? <Tag b={b} branchId={n.branch} /> : <Tag branchId="misc" label="detached" />}{n.resolution === "title-match" ? <span className="mu" title="Semantic Scholar left this reference detached; it was matched to OpenAlex by exact title and year (±1)"> · matched by title</span> : null}</div>
       <div className="mu">Author: <span style={{ color: "var(--tx)" }}>{n.authors.map((a) => a.name).join(", ") || "—"}{n.authorCount > n.authors.length ? ` +${n.authorCount - n.authors.length} more` : ""}</span></div>
       <div className="mu">Date:   <span style={{ color: "var(--tx)" }}>{n.year ?? "—"}</span> · <span style={{ color: typeColor(n.primary) }}>{n.primary}</span>{n.influential ? " · influential ★" : ""} · +{n.points} pts</div>
       <h3>{n.title}</h3>
       <div style={{ color: "var(--hunk)" }}>@@ cited by {headShort} @@</div>
-      {n.contexts.length ? n.contexts.map((c, i) => <div className="hunk" key={i}>+ {c}</div>) : <div className="hunk mu">+ (no citing sentence recorded by {isOpenAlexId(n.id) ? "OpenAlex" : "Semantic Scholar"})</div>}
+      {n.contexts.length ? n.contexts.map((c, i) => <div className="hunk" key={i}>+ {c}</div>) : <div className="hunk mu">+ (no citing sentence recorded by {isOpenAlexId(n.id) && !n.resolution ? "OpenAlex" : "Semantic Scholar"})</div>}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
         <button className="btn btn-ac" disabled={!nodeKey(n)} title={nodeKey(n) ? `Re-root on this paper${n.arxivId ? "" : " (not on arXiv: opened by its Semantic Scholar id)"}` : `No Semantic Scholar record — open on ${isOpenAlexId(n.id) ? "OpenAlex" : "Semantic Scholar"} instead`} onClick={() => { const k = nodeKey(n); if (k) onCheckout(k); }}>checkout ↵</button>
         {n.arxivId && <a className="btn" href={arxivLink(n.arxivId)} target="_blank" rel="noreferrer">arXiv ↗</a>}
@@ -121,7 +129,7 @@ export function RefFlow({ g }: { g: Graph }) {
     <div className="panel" style={{ padding: "14px 16px" }}>
       <div className="cap" style={{ marginBottom: 10 }}>REFERENCE FLOW</div>
       <div className="mono" style={{ fontSize: 12, lineHeight: 1.8 }}>
-        <div>{g.stats.refs} listed → <span style={{ color: "var(--tx)" }}>{g.stats.resolved} resolved</span>{g.stats.refs - g.stats.resolved ? <span className="mu"> · {g.stats.refs - g.stats.resolved} detached</span> : null}{g.meta.skipped ? <span className="mu"> · {g.meta.skipped.notCitation} skipped (not citations)</span> : null}</div>
+        <div>{g.stats.refs} listed → <span style={{ color: "var(--tx)" }}>{g.stats.resolved} resolved</span>{g.stats.refs - g.stats.resolved ? <span className="mu"> · {g.stats.refs - g.stats.resolved} detached</span> : null}{g.meta.skipped ? <span className="mu"> · {g.meta.skipped.notCitation + (g.meta.skipped.duplicate ?? 0)} skipped</span> : null}{g.meta.recovered ? <span className="mu"> · {g.meta.recovered} matched by title</span> : null}</div>
         <div className="bar" style={{ height: 10, margin: "6px 0" }}>
           {types.map(([t, n]) => <div key={t} title={`${t}: ${n}`} style={{ flex: `${n} 1 0`, background: typeColor(t) }} />)}
           {g.stats.refs - g.stats.resolved > 0 && <div style={{ flex: `${g.stats.refs - g.stats.resolved} 1 0`, background: "var(--chip)" }} />}

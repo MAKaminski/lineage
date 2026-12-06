@@ -23,8 +23,8 @@ export function PaperView({ g, initialTab = "graph" }: { g: Graph; initialTab?: 
   const router = useRouter();
   const { register, toast } = useCommands();
   const [tab, setTabState] = useState<Tab>(initialTab);
-  const rows = useMemo(() => g.nodes.filter((n) => n.kind !== "notCitation").sort((a, b) => (b.year ?? -1) - (a.year ?? -1) || b.points - a.points), [g]);
-  const skipped = useMemo(() => g.nodes.filter((n) => n.kind === "notCitation"), [g]);
+  const rows = useMemo(() => g.nodes.filter((n) => !n.kind).sort((a, b) => (b.year ?? -1) - (a.year ?? -1) || b.points - a.points), [g]);
+  const skipped = useMemo(() => g.nodes.filter((n) => n.kind), [g]);
   const [sel, setSel] = useState<string | null>(() => [...g.nodes].sort((a, b) => b.points - a.points || (b.citationCount ?? 0) - (a.citationCount ?? 0))[0]?.id ?? null);
   const [hov, setHov] = useState<string | null>(null);
   const [showMerges, setShowMerges] = useState(() => g.merges.length > 0 && g.merges.length <= 60);

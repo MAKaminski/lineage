@@ -22,7 +22,7 @@ export default function About() {
         <h2>Limits</h2>
         <ul>
           <li>New papers often have no citation types yet. Those references show as <b>untyped</b> (no guessing: a keyword classifier scored worse than always saying &quot;background&quot;).</li>
-          <li>Some references don&apos;t resolve to a Semantic Scholar paper; they appear as <b>detached</b> and are counted in the stats. Lines that are not citations at all (checklist questions, figure text, single words) score 0 and are folded as &quot;lines skipped&quot;.</li>
+          <li>Some references don&apos;t resolve to a Semantic Scholar paper; they appear as <b>detached</b> and are counted in the stats. Lines that are not citations at all (checklist questions, figure text, single words) score 0 and are folded as &quot;lines skipped&quot;, as are garbled repeats of a reference already listed. When Semantic Scholar leaves a real work detached, its title is looked up in OpenAlex once; only an exact title match within a year counts, and the commit says <b>matched by title</b>.</li>
           <li>When Semantic Scholar has a paper but no references for it, they come from <a href="https://openalex.org">OpenAlex</a>. OpenAlex records no citing sentences or citation types, so those graphs are all <b>untyped</b> (1 point per reference); branches still form from how the references cite each other.</li>
           <li>Very new papers can take a few days to be indexed.</li>
           <li>Depth is one hop: the paper&apos;s own references. Any reference Semantic Scholar resolves can be checked out, on arXiv or not: papers not on arXiv open at <code>/paper/&lt;Semantic Scholar id&gt;</code>, and a DOI works too (<code>/doi/10.1162/neco.1997.9.8.1735</code>).</li>

@@ -40,8 +40,10 @@ export const Node = z.object({
   parent: z.string().nullable(), // node id of the earlier ref it builds on
   lane: z.number().int(),
   plotted: z.boolean(), // drawn on the graph (resolved + has year)
-  /** MW.ref.classify: "notCitation" = parse junk (checklist line, figure text); points 0, folded in the UI */
-  kind: z.enum(["notCitation"]).optional(),
+  /** Folded in the UI, points 0. MW.ref.classify: "notCitation" = parse junk (checklist line, figure text); MW.ref.recover: "duplicate" = repeats a resolved reference */
+  kind: z.enum(["notCitation", "duplicate"]).optional(),
+  /** MW.ref.recover: resolved by an exact OpenAlex title match, not by Semantic Scholar */
+  resolution: z.literal("title-match").optional(),
 });
 export type Node = z.infer<typeof Node>;
 
@@ -116,7 +118,9 @@ export const Meta = z.object({
   warnings: z.array(z.string()),
   refSource: RefSource.optional(),
   /** Rows dropped by MW.ref.classify; pointsRemoved = the points they would have scored */
-  skipped: z.object({ notCitation: z.number().int(), pointsRemoved: z.number().int() }).optional(),
+  skipped: z.object({ notCitation: z.number().int(), duplicate: z.number().int().optional(), pointsRemoved: z.number().int() }).optional(),
+  /** MW.ref.recover: detached rows resolved by exact OpenAlex title match */
+  recovered: z.number().int().optional(),
 });
 export type Meta = z.infer<typeof Meta>;
 
@@ -166,6 +170,9 @@ export const RawReference = z.object({
   intents: z.array(z.string()).nullable().optional(),
   contexts: z.array(z.string()).nullable().optional(),
   citedPaper: RawPaper.nullable(),
+  /** MW.ref.recover (OPP-2.3.E1): "title-match" = resolved via an exact OpenAlex title match; "duplicate" = repeats duplicateOf */
+  resolution: z.enum(["title-match", "duplicate"]).optional(),
+  duplicateOf: z.string().optional(),
 });
 export type RawReference = z.infer<typeof RawReference>;
 

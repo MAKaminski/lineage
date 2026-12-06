@@ -2,6 +2,8 @@
  * BE.seed.build — build the 5 seed graphs.
  *   pnpm seeds:build                 # from committed fixtures/min (offline, default)
  *   pnpm seeds:build --live          # from Semantic Scholar (keyless OK; 6 retries × 3 s)
+ * Offline builds apply MW.ref.recover (OPP-2.3.E1) from the recorded OpenAlex responses in fixtures/oa-recover/,
+ * so seed pages match what a live scrape stores; an unrecorded query fails the build (re-run scripts/recover-record.ts).
  * Writes public/seeds/{id}.json + index.json and src/data/seeds.ts (server import map).
  * Fails loudly (non-zero exit naming the seed) if a title differs from seeds.yaml.
  */
@@ -9,11 +11,14 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parse } from "yaml";
 import { buildGraph } from "../src/lib/graph";
 import { buildLive } from "../src/lib/build";
+import { replayOpenAlex } from "../src/lib/oa-replay";
+import { recoverReferences } from "../src/lib/recover";
 import { SEED_POLICY } from "../src/lib/s2";
 import { sankeyImbalance } from "../src/lib/sankey";
 import { Graph, RawBundle, type Seed } from "../src/lib/schema";
 
 const live = process.argv.includes("--live");
+const replay = replayOpenAlex(); // throws on an unrecorded query → counted as a recover error → build fails below
 const seeds = parse(readFileSync("seeds.yaml", "utf8")) as { arxivId: string; title: string }[];
 mkdirSync("public/seeds", { recursive: true });
 mkdirSync("src/data", { recursive: true });
@@ -29,7 +34,10 @@ for (const s of seeds) {
       g = r.graph;
       console.error(`  ${s.arxivId}: ${r.s2.calls} S2 calls, ${r.s2.retries} retries, ${Math.round(r.s2.ms)} ms`);
     } else {
-      g = buildGraph(RawBundle.parse(JSON.parse(readFileSync(`fixtures/min/${s.arxivId}.json`, "utf8"))), s.arxivId, { source: "seed", s2Calls: 0 });
+      const { raw, stats } = await recoverReferences(RawBundle.parse(JSON.parse(readFileSync(`fixtures/min/${s.arxivId}.json`, "utf8"))), replay);
+      if (stats?.errors) throw new Error(`MW.ref.recover: ${stats.errors} unrecorded OpenAlex quer${stats.errors === 1 ? "y" : "ies"}; run pnpm tsx scripts/recover-record.ts`);
+      if (stats) console.error(`  ${s.arxivId}: recovered ${stats.recovered}, duplicates ${stats.duplicates}, misses ${stats.misses}`);
+      g = buildGraph(raw, s.arxivId, { source: "seed", s2Calls: 0 });
     }
     g = Graph.parse({ ...g, meta: { ...g.meta, source: "seed" } });
     if (g.head.title !== s.title) throw new Error(`title "${g.head.title}" ≠ expected "${s.title}"`);

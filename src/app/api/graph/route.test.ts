@@ -60,6 +60,7 @@ const BUNDLE = RawBundle.parse(partial);
 function fakeS2(batchStatus = 200) {
   return vi.fn(async (url: string | URL | Request) => {
     const u = String(url);
+    if (u.includes("openalex")) return json({ results: [] }); // MW.ref.recover title search: no match
     if (u.includes("/references")) return json({ data: BUNDLE.references });
     if (u.includes("/paper/batch")) {
       if (batchStatus !== 200) return json({}, batchStatus);
@@ -90,13 +91,15 @@ describe("GET /api/graph/[id] with long storage", () => {
     setStore(store);
     const f = fakeS2();
     vi.stubGlobal("fetch", f);
+    const s2Calls = () => f.mock.calls.filter(([u]) => !String(u).includes("openalex")).length;
     const first = Graph.parse(await (await call("2601.00001")).json());
     expect(first.meta.source).toBe("live");
-    expect(f).toHaveBeenCalledTimes(2);
+    expect(s2Calls()).toBe(2);
+    const scrapeCalls = f.mock.calls.length; // + MW.ref.recover title searches for the detached rows
     expect(store.data.has("2601.00001")).toBe(true);
     const second = Graph.parse(await (await call("2601.00001")).json());
     expect(second.meta.source).toBe("stored");
-    expect(f).toHaveBeenCalledTimes(2); // no new S2 calls
+    expect(f).toHaveBeenCalledTimes(scrapeCalls); // no new S2 or OpenAlex calls: recovery runs on the first scrape only
     expect(second.nodes).toEqual(first.nodes); // same rules, same graph
   });
 

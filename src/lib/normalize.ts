@@ -58,6 +58,8 @@ export function toNodes(refs: RawReference[]): Node[] {
     const all = authorsOf(p?.authors);
     const title = p?.title?.trim() || "(untitled reference)";
     const junk = classifyRef(p?.title, { resolved, authorCount: all.length }) === "notCitation";
+    const dup = r.resolution === "duplicate";
+    const skip = junk || dup;
     const year = !junk && typeof p?.year === "number" ? p.year : null;
     return {
       id: resolved ? (p!.paperId as string) : `unresolved:${i}`,
@@ -73,12 +75,13 @@ export function toNodes(refs: RawReference[]): Node[] {
       influential,
       contexts: [...new Set((r.contexts ?? []).map((c) => c.trim()).filter(Boolean))].slice(0, CONTEXT_CAP).map((c) => (c.length > CONTEXT_CHARS ? c.slice(0, CONTEXT_CHARS - 1) + "…" : c)),
       citationCount: typeof p?.citationCount === "number" ? p.citationCount : null,
-      points: junk ? 0 : pointsOf(influential, primary),
+      points: skip ? 0 : pointsOf(influential, primary),
       branch: "misc",
       parent: null,
       lane: 0,
       plotted: resolved && year !== null,
-      ...(junk ? { kind: "notCitation" as const } : {}),
+      ...(junk ? { kind: "notCitation" as const } : dup ? { kind: "duplicate" as const } : {}),
+      ...(r.resolution === "title-match" && resolved ? { resolution: "title-match" as const } : {}),
     };
   });
 }

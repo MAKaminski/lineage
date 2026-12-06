@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildGraph } from "./graph";
+import { replayOpenAlex } from "./oa-replay";
+import { recoverReferences } from "./recover";
 import { RawBundle } from "./schema";
 
 const SEEDS = ["1706.03762", "2005.11401", "2106.09685", "2202.05262", "2605.15156"];
@@ -8,8 +10,8 @@ const raw = (id: string) => RawBundle.parse(JSON.parse(readFileSync(`fixtures/mi
 const build = (id: string, r = raw(id)) => buildGraph(r, id, { source: "fixture", s2Calls: 0 });
 
 describe("MW.merge.assign", () => {
-  it.each(SEEDS)("%s: parents + merges + forward = in-set edges (Δ 0); parents untouched", (id) => {
-    const r = raw(id);
+  it.each(SEEDS)("%s: parents + merges + forward = in-set edges (Δ 0); parents untouched", async (id) => {
+    const r = (await recoverReferences(raw(id), replayOpenAlex())).raw; // seeds are built with MW.ref.recover applied
     const g = build(id, r);
     const parents = g.nodes.filter((n) => n.parent).length;
     const byId = new Map(g.nodes.map((n) => [n.id, n]));

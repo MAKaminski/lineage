@@ -1,6 +1,7 @@
 import { buildGraph } from "./graph";
 import { RawBundle, type Graph, type RawReference } from "./schema";
 import { fetchOpenAlexReferences, OpenAlexError } from "./openalex";
+import { recoverReferences, type RecoverStats } from "./recover";
 import { s2Client, S2Error, selectorOf, type RetryPolicy, REQUEST_POLICY } from "./s2";
 
 /**
@@ -16,6 +17,8 @@ export interface BuildResult {
   s2: { calls: number; ms: number; retries: number; trace: string[] };
   /** OpenAlex fallback (E3); null when S2 supplied the references. */
   oa: { calls: number; ms: number; trace: string[]; error: string | null } | null;
+  /** MW.ref.recover (OPP-2.3.E1); null when no detached row needed it. */
+  recover: RecoverStats | null;
 }
 
 export async function fetchBundle(key: string, policy: RetryPolicy = REQUEST_POLICY, fetchImpl: typeof fetch = fetch) {
@@ -58,7 +61,7 @@ export async function fetchBundle(key: string, policy: RetryPolicy = REQUEST_POL
     }
   }
 
-  const raw = RawBundle.parse({
+  const parsed = RawBundle.parse({
     paper: {
       paperId: paper.paperId,
       externalIds: paper.externalIds ?? (arxivKey ? { ArXiv: arxivKey } : {}),
@@ -72,7 +75,9 @@ export async function fetchBundle(key: string, policy: RetryPolicy = REQUEST_POL
     refEdges: fallback ? fallback.refEdges : refEdges,
     ...(fallback ? { refSource: "openalex" } : {}),
   });
-  return { raw, s2: s2.stats, oa };
+  // OPP-2.3.E1: detached real works → exact OpenAlex title match. First scrape only (stored with the bundle); never throws.
+  const { raw, stats: recover } = await recoverReferences(parsed, fetchImpl).catch(() => ({ raw: parsed, stats: null }));
+  return { raw, s2: s2.stats, oa, recover };
 }
 
 /** MW.graph.build from long storage: 0 S2 calls. */
@@ -81,6 +86,6 @@ export function buildStored(raw: RawBundle, key: string): Graph {
 }
 
 export async function buildLive(key: string, policy?: RetryPolicy, fetchImpl?: typeof fetch): Promise<BuildResult> {
-  const { raw, s2, oa } = await fetchBundle(key, policy, fetchImpl);
-  return { raw, s2, oa, graph: buildGraph(raw, key, { source: "live", s2Calls: s2.calls }) };
+  const { raw, s2, oa, recover } = await fetchBundle(key, policy, fetchImpl);
+  return { raw, s2, oa, recover, graph: buildGraph(raw, key, { source: "live", s2Calls: s2.calls }) };
 }
