@@ -177,6 +177,17 @@ processes:
     accept: "golden 26 detached rows of the 5 seeds: 20/20 junk caught, 0/6 real dropped; 2202.05262 misc/ 32.6% → 20.0%; Sankey Δ 0 (vitest src/lib/classify.test.ts)"
     budget: "< 1 ms, $0"
     code: src/lib/classify.ts
+  - id: MW.ref.recover
+    layer: middleware
+    status: mvp
+    trigger: "called by MW.graph.build (fetchBundle) on the first scrape of a paper whose references came from S2; never on a stored bundle"
+    input: "detached rows MW.ref.classify keeps as citations: title (MVD), year (MVD; null allowed); resolved rows' paperId + title (for dedupe)"
+    processing: "rule: (1) duplicate, 0 calls: normalised title equals or ends with a resolved title (≥ 20 chars) → resolution duplicate; (2) title match, 1 OpenAlex title.search per row (a 2nd only for a possible line-break hyphen like trans-formers), ≤ 10 rows in parallel: accept only an exact normalised title (≥ 12 chars, ≥ 2 words) with |Δyear| ≤ 1, or the single exact match when the row has no year → resolution title-match, row takes the OpenAlex id/authors/year/DOI and keeps its S2 contexts, intents, influence"
+    output: "RawReference.resolution (title-match | duplicate) + duplicateOf, stored in the bundle → Node.resolution = title-match (resolved, counted) or Node.kind = duplicate (points 0, folded); meta.recovered, meta.skipped.duplicate; Sankey listed → duplicate"
+    fails_as: "never fails the request: an OpenAlex error or timeout leaves the row detached (rec_errors in the log)"
+    accept: "golden 26 detached rows of the 5 seeds, recorded OpenAlex (fixtures/oa-recover): 3 of 6 real resolved (2 title-match, 1 duplicate; bar ≥ 3), 0 of 20 junk matched even when searched directly; Sankey Δ 0 (vitest src/lib/recover.test.ts)"
+    budget: "0 calls when nothing is detached; else 1–2 calls per row, parallel, 8 s timeout, ≤ 10 rows; recorded 28 calls / 2,349 ms (≈ 84 ms each, 2026-12-05); first scrape only; $0"
+    code: src/lib/recover.ts
   - id: MW.branch.assign
     layer: middleware
     status: mvp

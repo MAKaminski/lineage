@@ -133,6 +133,8 @@ export function oaClient(fetchImpl: typeof fetch = fetch) {
     stats,
     /** The paper's OpenAlex record, by DOI (arXiv papers: 10.48550/arXiv.{id}, new- and old-style ids). */
     work: (doi: string) => get<OAWork>(`/works/doi:${doi.split("/").map(encodeURIComponent).join("/")}?select=${WORK_FIELDS}`, "oa-work"),
+    /** Title search (MW.ref.recover, OPP-2.3.E1). Best matches first, 5 results. */
+    search: (q: string, fields: string) => get<{ results?: OAWork[] }>(`/works?filter=title.search:${encodeURIComponent(q.replace(/[,|:]/g, " "))}&per-page=5&select=${fields}`, "oa-title").then((r) => r.results ?? []),
     /** Author search by name (ADR 0004). Best matches first. */
     authors: (q: string) => get<{ results?: OAAuthor[] }>(`/authors?search=${encodeURIComponent(q)}&per-page=${AUTHOR_CANDIDATES}&select=${AUTHOR_FIELDS}`, "oa-authors").then((r) => r.results ?? []),
     author: (id: string) => get<OAAuthor>(`/authors/${encodeURIComponent(id)}?select=${AUTHOR_FIELDS}`, "oa-author"),

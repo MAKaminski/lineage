@@ -3,7 +3,7 @@
   "arxivId": "1706.03762",
   "title": "Attention is All you Need",
   "year": 2017,
-  "refs": 41,
+  "refs": 40,
   "branches": [
    "effective/",
    "deep-residual/",

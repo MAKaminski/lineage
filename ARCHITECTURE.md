@@ -142,7 +142,7 @@ flowchart LR
         fw["Vercel platform DDoS mitigation [automatic, free; no rate-limit rule, ADR 0005]"]
     end
     subgraph AI["Middleware — AI"]
-        rules["Tier 0 rules: ref.classify, branch.assign, merge.assign, merge.base, people.rank, timeline, sankey [<15 ms, $0]"]
+        rules["Tier 0 rules: ref.classify, ref.recover match, branch.assign, merge.assign, merge.base, people.rank, timeline, sankey [<15 ms, $0]"]
         ollama["Tier 1 Ollama 8B Q4 [~5-6 GB], E5 offline only (not built)"]
     end
     subgraph BE["Back-end (no database)"]
@@ -241,7 +241,8 @@ erDiagram
         string branch FK
         string parent FK
         int lane
-        string kind "notCitation (MW.ref.classify) or absent"
+        string kind "notCitation (MW.ref.classify), duplicate (MW.ref.recover) or absent"
+        string resolution "title-match (MW.ref.recover) or absent"
     }
     MERGE {
         string source FK
@@ -314,6 +315,10 @@ sequenceDiagram
         opt S2 returned 0 references (E3)
             MW->>OA: MW.oa.fetch work by arXiv DOI + refs in pages of 50 (p95 TBD, 721ms for 60 refs)
             OA-->>MW: referenced works + their references (untyped, refSource=openalex)
+        end
+        opt detached real works (MW.ref.recover, OPP-2.3.E1)
+            MW->>OA: MW.ref.recover title.search per row, ≤ 10 parallel (est. 84ms each, 8s timeout)
+            OA-->>MW: candidates → exact title, year ±1 only, else stays detached
         end
         MW->>R: ref.classify / branch.assign / merge.assign / merge.base / people.rank / timeline / sankey (p95 15ms)
         R-->>MW: branches, people, stakes, sankey
@@ -439,6 +444,7 @@ stateDiagram-v2
 | MW.author.search | middleware | mvp | GET /api/author/search?q= (command bar or ⌘K with a name; lineage author search) | AuthorCandidate[] (one match → UI goes straight to the timeline) | 1 call, ≤ 1,000 ms, $0 (keyed OpenAlex) | `src/lib/authors.ts` |
 | MW.author.timeline | middleware | mvp | GET /api/author/[id] (/author/[id]; lineage author timeline) | AuthorTimeline (newest first; totals tie: Σ years.count = stats.works) | 2 calls, 279 ms live for 11 works (local, 2026-12-03), $0 | `src/lib/authors.ts` |
 | MW.ref.classify | middleware | mvp | called by MW.graph.build (inside toNodes) | Node.kind = notCitation, points 0, year null; meta.skipped {notCitation, pointsRemoved}; stats.refs counts citations only | < 1 ms, $0 | `src/lib/classify.ts` |
+| MW.ref.recover | middleware | mvp | called by MW.graph.build (fetchBundle) on the first scrape of a paper whose references came from S2; never on a stored bundle | RawReference.resolution (title-match \| duplicate) + duplicateOf, stored in the bundle → Node.resolution = title-match (resolved, counted) or Node.kind = duplicate (points 0, folded); meta.recovered, meta.skipped.duplicate; Sankey listed → duplicate | 0 calls when nothing is detached; else 1–2 calls per row, parallel, 8 s timeout, ≤ 10 rows; recorded 28 calls / 2,349 ms (≈ 84 ms each, 2026-12-05); first scrape only; $0 | `src/lib/recover.ts` |
 | MW.branch.assign | middleware | mvp | called by MW.graph.build | branch, parent, lane per node; Branch[] with stakes and kind (chain \| topic) | < 10 ms, $0 | `src/lib/branch.ts` |
 | MW.merge.assign | middleware | mvp | called by MW.graph.build after MW.branch.assign | Graph.merges[] | < 5 ms, $0; payload +1.3–2.2 KB gzip per seed | `src/lib/merge.ts` |
 | MW.merge.base | middleware | mvp | called by MW.graph.build after MW.merge.assign | Graph.convergence[] {a, b, mergeBase\|null, shared} | < 5 ms, $0 | `src/lib/merge.ts` |
