@@ -459,7 +459,8 @@ stateDiagram-v2
 | AI.edge.classify | middleware-ai | deferred | pnpm seeds:enrich | edge.fineType + confidence | Ollama 8B Q4, TBD s/edge, $0 | — |
 | AI.lineage.narrate | middleware-ai | deferred | after AI.edge.classify | seed.narration | ~10 s/seed, $0 | — |
 | IN.analytics.init | infrastructure | mvp | every page load (Next.js instrumentation-client.ts, before hydration) | posthog-js loaded; autocaptured $pageview, $exception | posthog-js loaded async; 0 ms on the user path, $0 at current volume (PostHog free tier) | `instrumentation-client.ts` |
-| MW.analytics.track | middleware | mvp | client: FE.paper.render, PaperLoader failure, every registry command run, FE.author.render, FE.repo.render, FE.publish.render; server: every MCP tool call | PostHog events: paper_viewed, paper_load_failed, command_run, author_timeline_viewed, repo_mapped, publish_step_toggled, publish_venue_selected, publish_copied, publish_lineage_opened, mcp_tool_called | 0 ms added to responses, $0 | `src/lib/analytics.ts` |
+| MW.analytics.track | middleware | mvp | client: FE.paper.render, the footer and /publish GitHub links, PaperLoader failure, every registry command run, FE.author.render, FE.repo.render, FE.publish.render; server: every MCP tool call | PostHog events: paper_viewed, paper_load_failed, command_run, author_timeline_viewed, repo_mapped, publish_step_toggled, publish_venue_selected, publish_copied, publish_lineage_opened, github_clicked, mcp_tool_called | 0 ms added to responses, $0 | `src/lib/analytics.ts` |
+| IN.traffic.snapshot | infrastructure | mvp | .github/workflows/traffic.yml cron 06:17 UTC daily, or workflow_dispatch; locally pnpm traffic:snapshot | data branch traffic/{views,clones,referrers,paths,stars}.csv; one commit per day with a change, none without | < 30 s per run, $0 (Actions on a public repo) | `scripts/traffic-snapshot.ts` |
 <!-- /gen:processes -->
 
 ## 6. Operating envelope
