@@ -11,6 +11,7 @@ import { Blame, CommitLog, MiniStakes, RefFlow, ShowPanel, Stakes, StatTicker } 
 import { useCommands } from "./Providers";
 import { Footer, Header } from "./Shell";
 import { idLabel, nodeKey, pathOfKey } from "@/lib/parse";
+import { track } from "@/lib/analytics";
 
 export type Tab = "graph" | "blame" | "stakes";
 const TABS: [Tab, string, string][] = [["graph", "log --graph", "paper.map"], ["blame", "blame", "paper.blame"], ["stakes", "stakes", "paper.stakes"]];
@@ -34,6 +35,9 @@ export function PaperView({ g, initialTab = "graph" }: { g: Graph; initialTab?: 
   const [cut, setCut] = useState<number | null>(null); // null = HEAD (all)
   const timer = useRef<ReturnType<typeof setInterval>>(undefined);
   useEffect(() => () => clearInterval(timer.current), []);
+  useEffect(() => {
+    track("paper_viewed", { paper_key: g.head.key, source: g.meta.source, refs: g.stats.refs, branches: g.branches.length, people: g.people.length });
+  }, [g]);
   useEffect(() => {
     // Pages are static, so ?tab= is read after hydration (external state → callback).
     const raf = requestAnimationFrame(() => {

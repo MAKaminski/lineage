@@ -130,6 +130,7 @@ export const commands: Command[] = [
   { id: "app.palette", noun: "app", verb: "palette", title: "Command palette", help: "Open ⌘K", surfaces: ["shortcut"], shortcut: "⌘K", endpoint: "none", processes: [] },
   { id: "app.home", noun: "app", verb: "home", title: "Go to landing", help: "Back to the paste box and seeds", surfaces: ["palette"], route: "/", endpoint: "none", processes: [] },
   { id: "app.about", noun: "app", verb: "about", title: "About: method and limits", help: "How Lineage works", surfaces: ["palette"], route: "/about", endpoint: "none", processes: [] },
+  { id: "app.publish", noun: "app", verb: "publish", title: "Post your paper (guide)", help: "Where to post a paper, arXiv endorsement, a metadata checker and the next cutoff", surfaces: ["palette"], route: "/publish", endpoint: "none", processes: ["FE.publish.render", "FE.publish.check", "FE.publish.cutoff"] },
 ];
 
 export const cliCommands = commands.filter((c) => c.surfaces.includes("cli"));

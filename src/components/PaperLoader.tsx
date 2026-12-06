@@ -5,6 +5,7 @@ import type { Graph } from "@/lib/schema";
 import { pathOfKey } from "@/lib/parse";
 import { PaperView } from "./PaperView";
 import { Empty, GenericError, Loading, UpstreamError } from "./States";
+import { track } from "@/lib/analytics";
 
 type S = { k: "loading" } | { k: "ready"; g: Graph } | { k: "empty" } | { k: "busy"; retryAfter: number } | { k: "error"; message: string };
 
@@ -33,6 +34,9 @@ export function PaperLoader({ id }: { id: string }) {
   // Only a DOI is an alias: it resolves server-side to an arXiv or S2 key, so show that canonical URL without a reload (OPP-2.1). arXiv and s2 keys are already canonical.
   useEffect(() => {
     if (s.k === "ready" && id.startsWith("doi:") && s.g.head.key !== id) window.history.replaceState(null, "", pathOfKey(s.g.head.key) + window.location.search);
+  }, [s, id]);
+  useEffect(() => {
+    if (s.k === "empty" || s.k === "busy" || s.k === "error") track("paper_load_failed", { paper_key: id, state: s.k, ...(s.k === "error" ? { message: s.message } : {}) });
   }, [s, id]);
   const retry = useCallback(() => { setS({ k: "loading" }); setAttempt((a) => a + 1); }, []);
 

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { byId, commands } from "@/commands";
 import dynamic from "next/dynamic";
+import { track } from "@/lib/analytics";
 
 // cmdk loads only when ⌘K opens (keeps ~20 KB gzip off first load)
 const Palette = dynamic(() => import("./Palette").then((m) => m.Palette), { ssr: false });
@@ -59,6 +60,7 @@ function CommandProvider({ children }: { children: React.ReactNode }) {
     "app.theme": () => setTheme(resolvedTheme === "light" ? "dark" : "light"),
     "app.home": () => router.push("/"),
     "app.about": () => router.push("/about"),
+    "app.publish": () => router.push("/publish"),
     "app.palette": () => setOpen(true),
   }), [router, resolvedTheme, setTheme]);
 
@@ -68,7 +70,13 @@ function CommandProvider({ children }: { children: React.ReactNode }) {
   }, [global]);
 
   const ctx = useMemo<Ctx>(() => ({
-    run: (id) => { byId(id); find(id)?.(); },
+    run: (id) => {
+      const c = byId(id);
+      const h = find(id);
+      if (!h) return;
+      track("command_run", { command_id: c.id, noun: c.noun, verb: c.verb });
+      h();
+    },
     available: (id) => !!find(id),
     register: (h) => {
       handlers.current.push(h);

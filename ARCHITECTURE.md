@@ -82,6 +82,7 @@ States per paper view: **loading** (clone log), **ready**, **partial** (banner: 
 | Command palette | any | `⌘K` | `none` | instant (in payload) | — |
 | Go to landing | / | ⌘K | `none` | instant (in payload) | — |
 | About: method and limits | /about | ⌘K | `none` | instant (in payload) | — |
+| Post your paper (guide) | /publish | ⌘K | `none` | instant (in payload) | FE.publish.render, FE.publish.check, FE.publish.cutoff |
 <!-- /gen:actions -->
 
 ### Screen flow + CLI command tree
@@ -435,6 +436,9 @@ stateDiagram-v2
 | MW.mcp.serve | middleware | mvp | POST /mcp (MCP streamable HTTP, stateless) | CallToolResult {content: text, structuredContent} or {isError, text} | seed/stored paper p95 ≤ 300 ms; first scrape ≤ 6 s; $0 | `src/app/mcp/route.ts` |
 | FE.repo.render | front-end | mvp | /repo/[owner]/[name] load (command bar or ⌘K given owner/name or a github.com URL) | page; states loading (clone log + seconds) → ready \| partial (paper error/skipped cards, warning banner) \| empty (no arXiv ids) \| error (404 / retry) | warm (CDN) LCP ≤ 2.5 s; cold = MW.repo.papers time; $0 | `src/components/RepoLoader.tsx` |
 | FE.author.render | front-end | mvp | AuthorTimeline payload received | /author/[id] view; states loading → ready \| error (retry); /author?q= candidate picker | INP ≤ 200 ms, $0 | `src/components/AuthorView.tsx` |
+| FE.publish.render | front-end | mvp | /publish load, footer link, or the ⌘K command app.publish | /publish view; ticks persisted only in this browser; publish_* events via MW.analytics.track | INP ≤ 200 ms, $0 | `src/components/PublishGuide.tsx` |
+| FE.publish.check | front-end | mvp | typing in the metadata box on /publish | Finding[] {field, level: error\|warn\|ok, msg}, errors first | < 1 ms, $0 | `src/lib/publish.ts` |
+| FE.publish.cutoff | front-end | mvp | /publish mount, then every 30 s | Cutoff {cutoff: Date, announce: Date} | < 1 ms, $0 | `src/lib/publish.ts` |
 | BE.seed.build | back-end | mvp | pnpm seeds:build (manual, local) | public/seeds/{id}.json + index.json; draft → built → verified → published | ≤ 60 s total, $0 | `scripts/seeds-build.ts` |
 | BE.bundle.store | back-end | mvp | called by MW.graph.build (get before any S2 call; put after a first scrape) | RawBundle \| null; state: absent → stored (kept forever, overwritten on re-scrape) | get TBD — measure with log store_ms (est. ≤ 100 ms); 27 KB gzip per paper (1706.03762), $0 at expected volume | `src/lib/store.ts` |
 | MW.graph.build | middleware | mvp | GET /api/graph/[id] cache miss | Graph + Cache-Control | p95 3,500 ms cold (keyed), ≤ 25 s hard cap, $0 | `src/lib/build.ts` |
@@ -454,6 +458,8 @@ stateDiagram-v2
 | MW.og.render | middleware | mvp | GET /api/og/[id] | PNG 1200×630, s-maxage 30 d | ≤ 1.5 s, $0 | `src/app/api/og/[id]/route.tsx` |
 | AI.edge.classify | middleware-ai | deferred | pnpm seeds:enrich | edge.fineType + confidence | Ollama 8B Q4, TBD s/edge, $0 | — |
 | AI.lineage.narrate | middleware-ai | deferred | after AI.edge.classify | seed.narration | ~10 s/seed, $0 | — |
+| IN.analytics.init | infrastructure | mvp | every page load (Next.js instrumentation-client.ts, before hydration) | posthog-js loaded; autocaptured $pageview, $exception | posthog-js loaded async; 0 ms on the user path, $0 at current volume (PostHog free tier) | `instrumentation-client.ts` |
+| MW.analytics.track | middleware | mvp | client: FE.paper.render, PaperLoader failure, every registry command run, FE.author.render, FE.repo.render, FE.publish.render; server: every MCP tool call | PostHog events: paper_viewed, paper_load_failed, command_run, author_timeline_viewed, repo_mapped, publish_step_toggled, publish_venue_selected, publish_copied, publish_lineage_opened, mcp_tool_called | 0 ms added to responses, $0 | `src/lib/analytics.ts` |
 <!-- /gen:processes -->
 
 ## 6. Operating envelope
