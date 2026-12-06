@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { track } from "@/lib/analytics";
 import type { AuthorTimeline, AuthorWork, WorkType } from "@/lib/schema";
 import { Footer, Header } from "./Shell";
 
@@ -81,6 +82,7 @@ export function AuthorView({ t }: { t: AuthorTimeline }) {
     return [...m.entries()];
   }, [shown]);
   const a = t.author;
+  useEffect(() => { track("author_timeline_viewed", { author_id: t.author.id, works: t.works.length }); }, [t]);
   const present = TYPES.filter(({ t: ty }) => t.works.some((w) => w.type === ty));
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>

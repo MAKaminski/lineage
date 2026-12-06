@@ -12,11 +12,22 @@ import { SITE } from "@/lib/site";
 import { paperText, paperViewModel, type PaperTab } from "@/mcp/paper";
 import { VIEW_URI, viewHtml } from "@/mcp/view";
 import { pathOfKey, sourceLabel } from "@/lib/parse";
+import { serverTrack } from "@/lib/analytics-server";
 
 export const maxDuration = 60; // repo_map builds up to 8 graphs sequentially (BUDGET_MS 40 s)
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true } as const;
 const fail = (text: string) => ({ isError: true, content: [{ type: "text" as const, text }] });
+type ToolResult = { isError?: boolean; content: { type: "text"; text: string }[]; structuredContent?: Record<string, unknown> };
+/** Wraps a tool handler so every call emits mcp_tool_called (tool, ok, ms) after the response. */
+function tracked<A extends Record<string, unknown>>(tool: string, fn: (args: A) => Promise<ToolResult>, key?: (args: A) => string) {
+  return async (args: A): Promise<ToolResult> => {
+    const t0 = performance.now();
+    const r = await fn(args).catch((e: unknown) => { serverTrack("mcp_tool_called", { tool, ok: false, ms: Math.round(performance.now() - t0), error: String(e).slice(0, 200) }); throw e; });
+    serverTrack("mcp_tool_called", { tool, ok: !r.isError, ms: Math.round(performance.now() - t0), ...(key ? { paper_key: key(args) } : {}), ...(r.isError ? { error: r.content[0]?.text.slice(0, 200) } : {}) });
+    return r;
+  };
+}
 const arxivArg = z.object({ arxivId: z.string().min(4).max(200).describe("arXiv id (1706.03762), a DOI (10.1162/neco.1997.9.8.1735), a Semantic Scholar id (s2:<40 hex>), or an arxiv.org / doi.org / lineage-graph URL") });
 
 function timelineText(t: AuthorTimeline, arxivOnly: boolean): string {
@@ -60,11 +71,11 @@ const handler = (req: Request) => {
             annotations: READ_ONLY,
             _meta: { ui: { resourceUri: VIEW_URI } },
           },
-          async ({ arxivId }) => {
+          tracked(mcpToolName(c), async ({ arxivId }: { arxivId: string }) => {
             const r = await serveGraph(arxivId.trim(), null, `mcp.${mcpToolName(c)}`);
             if (!r.ok) return fail(`${r.error.message}${r.error.retryAfter ? ` Retry in ${r.error.retryAfter}s.` : ""}`);
             return { content: [{ type: "text", text: paperText(r.graph, tab) }], structuredContent: { ...paperViewModel(r.graph, tab) } };
-          },
+          }, (a) => a.arxivId.trim()),
         );
       };
       paperTool("paper.map", "graph");
@@ -76,12 +87,12 @@ const handler = (req: Request) => {
       server.registerTool(
         mcpToolName(mg),
         { title: mg.title, description: `${mg.help}. Every number is a rule: a merge is an in-set citation that is not the parent link; the merge-base is the most recent reference both branches reach.`, inputSchema: arxivArg, annotations: READ_ONLY },
-        async ({ arxivId }) => {
+        tracked(mcpToolName(mg), async ({ arxivId }: { arxivId: string }) => {
           const r = await serveGraph(arxivId.trim(), null, `mcp.${mcpToolName(mg)}`);
           if (!r.ok) return fail(`${r.error.message}${r.error.retryAfter ? ` Retry in ${r.error.retryAfter}s.` : ""}`);
           const g = r.graph;
           return { content: [{ type: "text", text: [`${g.head.title} (${g.head.year ?? "?"}), ${sourceLabel(g.head)}`, "", ...mergesText(g), "", `Full view: ${SITE.url}${pathOfKey(g.head.key)} (press m for merge edges)`].join("\n") }], structuredContent: { convergence: g.convergence } };
-        },
+        }, (a) => a.arxivId.trim()),
       );
 
       // ---- author_search ----
@@ -89,7 +100,7 @@ const handler = (req: Request) => {
       server.registerTool(
         mcpToolName(search),
         { title: search.title, description: `${search.help}. Returns OpenAlex author ids for author_timeline.`, inputSchema: z.object({ name: z.string().min(3).max(120).describe("Full name as it appears on papers") }), annotations: READ_ONLY },
-        async ({ name }) => {
+        tracked(mcpToolName(search), async ({ name }: { name: string }) => {
           try {
             const { candidates } = await searchAuthors(name.trim());
             if (!candidates.length) return { content: [{ type: "text", text: `No OpenAlex author matches "${name}".` }], structuredContent: { candidates } };
@@ -98,7 +109,7 @@ const handler = (req: Request) => {
           } catch (e) {
             return fail(e instanceof OpenAlexError ? `OpenAlex is not answering right now (${e.kind}).` : "OpenAlex is not answering right now.");
           }
-        },
+        }),
       );
 
       // ---- author_timeline ----
@@ -111,7 +122,7 @@ const handler = (req: Request) => {
           inputSchema: z.object({ author: z.string().min(2).max(120).describe("OpenAlex author id (A5103024730) or a full name"), arxivOnly: z.boolean().optional().describe("Only works with an arXiv id") }),
           annotations: READ_ONLY,
         },
-        async ({ author, arxivOnly }) => {
+        tracked(mcpToolName(tl), async ({ author, arxivOnly }: { author: string; arxivOnly?: boolean }) => {
           try {
             let id = author.trim().toUpperCase();
             if (!isAuthorId(id)) {
@@ -127,7 +138,7 @@ const handler = (req: Request) => {
             if (e instanceof OpenAlexError && e.kind === "not_found") return fail("OpenAlex has no author with this id.");
             return fail("OpenAlex is not answering right now.");
           }
-        },
+        }),
       );
 
       // ---- repo_map (ADR 0007) ----
@@ -140,7 +151,7 @@ const handler = (req: Request) => {
           inputSchema: z.object({ repo: z.string().min(3).max(300).describe("GitHub repo: owner/name or a github.com URL") }),
           annotations: READ_ONLY,
         },
-        async ({ repo: raw }) => {
+        tracked(mcpToolName(repo), async ({ repo: raw }: { repo: string }) => {
           const ref = parseRepo(raw);
           if (!ref) return fail("Not a GitHub repository. Use owner/name, e.g. moov-io/watchman.");
           try {
@@ -150,7 +161,7 @@ const handler = (req: Request) => {
             if (e instanceof RepoError && e.kind === "not_found") return fail(e.message);
             return fail("GitHub is not answering right now.");
           }
-        },
+        }),
       );
 
       // ---- the view (MCP Apps ui:// resource) ----

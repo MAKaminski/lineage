@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { RepoPaper, RepoPapers } from "@/lib/schema";
 import { branchColor, SITE } from "@/lib/site";
+import { track } from "@/lib/analytics";
 import { Footer, Header } from "./Shell";
 
 /** FE.repo.render (ADR 0007): the papers behind a GitHub repo. Same shell and panel pattern as the author view. */
@@ -45,6 +46,7 @@ function PaperCard({ p, repo }: { p: RepoPaper; repo: string }) {
 function RepoView({ r }: { r: RepoPapers }) {
   const [copied, setCopied] = useState(false);
   const badge = badgeMarkdown(r);
+  useEffect(() => { track("repo_mapped", { repo: r.repo.fullName, papers: r.papers.length }); }, [r]);
   return (
     <Frame initial={r.repo.fullName}>
       <div className="cap">REPO · THE PAPERS BEHIND THE CODE</div>

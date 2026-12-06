@@ -1,4 +1,5 @@
 allowBuilds:
+  core-js: false # postinstall only prints a banner
   esbuild: true
   sharp: true
   unrs-resolver: true

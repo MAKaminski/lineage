@@ -78,6 +78,39 @@ processes:
     accept: "Playwright (local, live OpenAlex 2026-12-03): name typed on / → /author/A5070608999, 11 rows, 4 lineage links, no horizontal scroll at 390 px, 0 console errors"
     budget: "INP ≤ 200 ms, $0"
     code: src/components/AuthorView.tsx
+  - id: FE.publish.render
+    layer: front-end
+    status: mvp
+    trigger: /publish load, footer link, or the ⌘K command app.publish
+    input: "none (static guide); per-viewer progress Set<Step> from localStorage lineage.publish.v1"
+    processing: "rule: venue chips (arXiv, medRxiv, bioRxiv, Zenodo, SSRN), 11-step arXiv checklist with a progress bar, endorsement-email builder, FE.publish.check box, FE.publish.cutoff countdown, paper box → FE.url.parse → /abs/[id]"
+    output: "/publish view; ticks persisted only in this browser; publish_* events via MW.analytics.track"
+    fails_as: "localStorage blocked → progress resets on reload, page still works"
+    accept: "Playwright e2e/publish.spec.ts: 11 steps render, a tick survives reload, an all-caps title shows the error, the paper box opens /abs/1706.03762, 0 console errors"
+    budget: "INP ≤ 200 ms, $0"
+    code: src/components/PublishGuide.tsx
+  - id: FE.publish.check
+    layer: front-end
+    status: mvp
+    trigger: typing in the metadata box on /publish
+    input: "Metadata {title, abstract, authors: string}"
+    processing: "rule: arXiv prep.html, checked 2026-12-06: abstract ≤ 1920 chars, ASCII-only metadata, no all-caps title (≥ 8 letters), no et al., no AI tool as author, honorifics warn"
+    output: "Finding[] {field, level: error|warn|ok, msg}, errors first"
+    fails_as: never throws; empty fields give warn findings
+    accept: "src/lib/publish.test.ts: golden clean record, 1920/1921 edge, 5 must-refuse cases, 100%"
+    budget: "< 1 ms, $0"
+    code: src/lib/publish.ts
+  - id: FE.publish.cutoff
+    layer: front-end
+    status: mvp
+    trigger: /publish mount, then every 30 s
+    input: "now: Date"
+    processing: "rule: arXiv availability.html: next Mon–Fri 14:00 America/New_York after now; announce 20:00 ET same day, Friday's batch on Sunday; DST via Intl; holidays not modelled (stated on page)"
+    output: "Cutoff {cutoff: Date, announce: Date}"
+    fails_as: never throws
+    accept: "src/lib/publish.test.ts: Tue before cutoff, Thu after (→ Sun), Saturday (→ Mon), July EDT offset, 100%"
+    budget: "< 1 ms, $0"
+    code: src/lib/publish.ts
   - id: BE.seed.build
     layer: back-end
     status: mvp
@@ -287,3 +320,25 @@ processes:
     accept: 0 invented titles/years across 5 seeds
     budget: "~10 s/seed, $0"
     code: null
+  - id: IN.analytics.init
+    layer: infrastructure
+    status: mvp
+    trigger: every page load (Next.js instrumentation-client.ts, before hydration)
+    input: "NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN (optional), NEXT_PUBLIC_POSTHOG_HOST (server only, default us.i.posthog.com)"
+    processing: "rule: no token → skip (dev logs one console error); token → posthog.init via the /ingest rewrite, exceptions on, super-property app=lineage (the PostHog project is shared with other apps)"
+    output: "posthog-js loaded; autocaptured $pageview, $exception"
+    fails_as: "PostHog down or blocked → events dropped, app unaffected"
+    accept: "build + e2e pass with no token set; production: events with app=lineage visible in PostHog within 1 min of a page view"
+    budget: "posthog-js loaded async; 0 ms on the user path, $0 at current volume (PostHog free tier)"
+    code: instrumentation-client.ts
+  - id: MW.analytics.track
+    layer: middleware
+    status: mvp
+    trigger: "client: FE.paper.render, PaperLoader failure, every registry command run, FE.author.render, FE.repo.render, FE.publish.render; server: every MCP tool call"
+    input: "event: keyof Events | keyof ServerEvents (typed maps in src/lib/analytics*.ts) + its props"
+    processing: "rule: no token → no-op; client posthog.capture; server posthog-node capture after the response (next/server after()), personless, fresh distinct id per call"
+    output: "PostHog events: paper_viewed, paper_load_failed, command_run, author_timeline_viewed, repo_mapped, publish_step_toggled, publish_venue_selected, publish_copied, publish_lineage_opened, mcp_tool_called"
+    fails_as: "send error swallowed; never fails the request or the tool call"
+    accept: "tsc: an unknown event or missing prop does not compile; src/app/mcp/route.test.ts passes unchanged with tracking wrapped around all 7 tools"
+    budget: "0 ms added to responses, $0"
+    code: src/lib/analytics.ts
