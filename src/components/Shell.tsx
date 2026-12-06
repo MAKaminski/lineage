@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useTheme } from "next-themes";
 import { looksLikeName, parsePaper } from "@/lib/parse";
 import { parseRepo } from "@/lib/repo";
+import { track } from "@/lib/analytics";
 import { useCommands } from "./Providers";
 
 export function CommandBar({ initial = "", verb = "checkout", big = false }: { initial?: string; verb?: string; big?: boolean }) {
@@ -74,7 +75,7 @@ export function Footer() {
       <span>·</span><span>not affiliated with arXiv</span>
       <span>·</span><Link href="/about">method &amp; limits</Link>
       <span>·</span><Link href="/publish">post your paper</Link>
-      <span>·</span><a href="https://github.com/MAKaminski/lineage" target="_blank" rel="noreferrer">source</a>
+      <span>·</span><a href="https://github.com/MAKaminski/lineage" target="_blank" rel="noreferrer" onClick={() => track("github_clicked", { from: "footer", path: location.pathname })}>source</a>
     </footer>
   );
 }

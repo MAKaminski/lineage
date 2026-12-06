@@ -21,6 +21,8 @@ export interface Events {
   publish_copied: { what: string };
   /** /publish: the reader opened their own posted paper in Lineage. */
   publish_lineage_opened: { paper_key: string };
+  /** A link out to the GitHub repo: the site → GitHub step of the star funnel. */
+  github_clicked: { from: "footer" | "publish_issues"; path: string };
 }
 
 export const analyticsOn = () => !!process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
