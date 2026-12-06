@@ -1,0 +1,393 @@
+{
+ "papers": 6773,
+ "papers_listed": 7480,
+ "edges": 219973,
+ "edges_typed": 169212,
+ "meth_edges": 63007,
+ "distinct_cited": 98069,
+ "family_coverage_meth_pct": 65.4,
+ "share_by_year": {
+  "2022": {
+   "Transformers & LLMs": 1.2,
+   "Reinforcement learning": 3.5,
+   "Deep learning": 9.9,
+   "Tree & classical ML": 3.8,
+   "Stochastic models & derivatives": 17.2,
+   "Portfolio, risk & microstructure": 8.3,
+   "Asset pricing & finance theory": 4.8,
+   "Econometrics & statistics": 14.6,
+   "Other": 36.7
+  },
+  "2023": {
+   "Transformers & LLMs": 2.7,
+   "Reinforcement learning": 3.6,
+   "Deep learning": 9.7,
+   "Tree & classical ML": 4.0,
+   "Stochastic models & derivatives": 18.1,
+   "Portfolio, risk & microstructure": 8.8,
+   "Asset pricing & finance theory": 5.3,
+   "Econometrics & statistics": 12.9,
+   "Other": 34.9
+  },
+  "2024": {
+   "Transformers & LLMs": 5.2,
+   "Reinforcement learning": 3.4,
+   "Deep learning": 10.8,
+   "Tree & classical ML": 3.9,
+   "Stochastic models & derivatives": 17.7,
+   "Portfolio, risk & microstructure": 8.3,
+   "Asset pricing & finance theory": 5.1,
+   "Econometrics & statistics": 11.9,
+   "Other": 33.8
+  },
+  "2025": {
+   "Transformers & LLMs": 5.7,
+   "Reinforcement learning": 3.3,
+   "Deep learning": 9.0,
+   "Tree & classical ML": 4.3,
+   "Stochastic models & derivatives": 16.6,
+   "Portfolio, risk & microstructure": 8.6,
+   "Asset pricing & finance theory": 5.6,
+   "Econometrics & statistics": 12.6,
+   "Other": 34.2
+  },
+  "2026": {
+   "Transformers & LLMs": 4.9,
+   "Reinforcement learning": 3.0,
+   "Deep learning": 7.2,
+   "Tree & classical ML": 3.5,
+   "Stochastic models & derivatives": 18.7,
+   "Portfolio, risk & microstructure": 9.1,
+   "Asset pricing & finance theory": 5.4,
+   "Econometrics & statistics": 14.1,
+   "Other": 34.0
+  }
+ },
+ "meth_cites_by_year": {
+  "2022": 10891,
+  "2023": 11957,
+  "2024": 13013,
+  "2025": 13286,
+  "2026": 13860
+ },
+ "papers_by_year": {
+  "2022": 1094,
+  "2023": 1215,
+  "2024": 1273,
+  "2025": 1412,
+  "2026": 1779
+ },
+ "used_ratio_by_year": {
+  "2022": {
+   "Transformers & LLMs": 55.1,
+   "Reinforcement learning": 53.4,
+   "Deep learning": 51.3,
+   "Tree & classical ML": 57.9,
+   "Stochastic models & derivatives": 44.1,
+   "Portfolio, risk & microstructure": 33.2,
+   "Asset pricing & finance theory": 26.9,
+   "Econometrics & statistics": 51.0,
+   "Other": 35.2
+  },
+  "2023": {
+   "Transformers & LLMs": 47.6,
+   "Reinforcement learning": 47.3,
+   "Deep learning": 49.0,
+   "Tree & classical ML": 56.0,
+   "Stochastic models & derivatives": 45.4,
+   "Portfolio, risk & microstructure": 31.6,
+   "Asset pricing & finance theory": 27.5,
+   "Econometrics & statistics": 47.7,
+   "Other": 34.2
+  },
+  "2024": {
+   "Transformers & LLMs": 44.8,
+   "Reinforcement learning": 43.4,
+   "Deep learning": 49.1,
+   "Tree & classical ML": 48.1,
+   "Stochastic models & derivatives": 43.9,
+   "Portfolio, risk & microstructure": 30.4,
+   "Asset pricing & finance theory": 27.7,
+   "Econometrics & statistics": 45.8,
+   "Other": 32.0
+  },
+  "2025": {
+   "Transformers & LLMs": 38.5,
+   "Reinforcement learning": 49.4,
+   "Deep learning": 49.1,
+   "Tree & classical ML": 51.0,
+   "Stochastic models & derivatives": 42.6,
+   "Portfolio, risk & microstructure": 30.1,
+   "Asset pricing & finance theory": 28.4,
+   "Econometrics & statistics": 47.3,
+   "Other": 32.8
+  },
+  "2026": {
+   "Transformers & LLMs": 30.4,
+   "Reinforcement learning": 38.4,
+   "Deep learning": 47.5,
+   "Tree & classical ML": 47.9,
+   "Stochastic models & derivatives": 40.4,
+   "Portfolio, risk & microstructure": 27.5,
+   "Asset pricing & finance theory": 24.5,
+   "Econometrics & statistics": 43.4,
+   "Other": 29.1
+  }
+ },
+ "used_ratio_overall": {
+  "Asset pricing & finance theory": 26.9,
+  "Deep learning": 49.2,
+  "Econometrics & statistics": 46.7,
+  "Other": 32.4,
+  "Portfolio, risk & microstructure": 30.2,
+  "Reinforcement learning": 45.7,
+  "Stochastic models & derivatives": 43.1,
+  "Transformers & LLMs": 38.7,
+  "Tree & classical ML": 51.7
+ },
+ "papers_using_family_pct": {
+  "2022": {
+   "Transformers & LLMs": 6.1,
+   "Reinforcement learning": 7.5,
+   "Deep learning": 28.7,
+   "Tree & classical ML": 19.0,
+   "Stochastic models & derivatives": 47.3,
+   "Portfolio, risk & microstructure": 37.7,
+   "Asset pricing & finance theory": 27.8,
+   "Econometrics & statistics": 45.9,
+   "Other": 86.5
+  },
+  "2023": {
+   "Transformers & LLMs": 8.4,
+   "Reinforcement learning": 9.8,
+   "Deep learning": 30.5,
+   "Tree & classical ML": 19.9,
+   "Stochastic models & derivatives": 44.9,
+   "Portfolio, risk & microstructure": 37.8,
+   "Asset pricing & finance theory": 30.0,
+   "Econometrics & statistics": 45.3,
+   "Other": 85.2
+  },
+  "2024": {
+   "Transformers & LLMs": 14.9,
+   "Reinforcement learning": 9.4,
+   "Deep learning": 34.6,
+   "Tree & classical ML": 20.7,
+   "Stochastic models & derivatives": 45.3,
+   "Portfolio, risk & microstructure": 36.3,
+   "Asset pricing & finance theory": 28.2,
+   "Econometrics & statistics": 42.6,
+   "Other": 85.2
+  },
+  "2025": {
+   "Transformers & LLMs": 16.4,
+   "Reinforcement learning": 11.0,
+   "Deep learning": 31.2,
+   "Tree & classical ML": 20.9,
+   "Stochastic models & derivatives": 43.9,
+   "Portfolio, risk & microstructure": 37.7,
+   "Asset pricing & finance theory": 30.6,
+   "Econometrics & statistics": 43.5,
+   "Other": 84.0
+  },
+  "2026": {
+   "Transformers & LLMs": 14.7,
+   "Reinforcement learning": 8.7,
+   "Deep learning": 22.6,
+   "Tree & classical ML": 17.4,
+   "Stochastic models & derivatives": 42.4,
+   "Portfolio, risk & microstructure": 34.9,
+   "Asset pricing & finance theory": 25.6,
+   "Econometrics & statistics": 42.3,
+   "Other": 82.4
+  }
+ },
+ "pre_cliff_s2_vs_model_meth_rate": {
+  "n": 50697,
+  "s2": 40.1,
+  "model": 40.1
+ },
+ "n_papers_early_late": [
+  2229,
+  3097
+ ],
+ "risers": [
+  {
+   "title": "A simple, positive semi-definite, heteroscedasticity and autocorrelation consistent covariance matri",
+   "year": 2014,
+   "family": "Econometrics & statistics",
+   "early": 1.3,
+   "late": 12.9
+  },
+  {
+   "title": "XGBoost: A Scalable Tree Boosting System",
+   "year": 2016,
+   "family": "Tree & classical ML",
+   "early": 10.3,
+   "late": 21.0
+  },
+  {
+   "title": "Empirical Asset Pricing via Machine Learning",
+   "year": 2018,
+   "family": "Tree & classical ML",
+   "early": 4.9,
+   "late": 14.2
+  },
+  {
+   "title": "A well-conditioned estimator for large-dimensional covariance matrices",
+   "year": 2004,
+   "family": "Econometrics & statistics",
+   "early": 4.0,
+   "late": 12.9
+  },
+  {
+   "title": "A Time Series is Worth 64 Words: Long-term Forecasting with Transformers",
+   "year": 2022,
+   "family": "Transformers & LLMs",
+   "early": 0.4,
+   "late": 9.0
+  },
+  {
+   "title": "Optimization of conditional value-at risk",
+   "year": 2000,
+   "family": "Portfolio, risk & microstructure",
+   "early": 7.6,
+   "late": 15.2
+  },
+  {
+   "title": "Arbitrage-free SVI volatility surfaces",
+   "year": 2012,
+   "family": "Stochastic models & derivatives",
+   "early": 1.8,
+   "late": 9.0
+  },
+  {
+   "title": "Comparing Predictive Accuracy",
+   "year": 1995,
+   "family": "Econometrics & statistics",
+   "early": 9.4,
+   "late": 16.5
+  },
+  {
+   "title": "Spectra of some self-exciting and mutually exciting point processes",
+   "year": 1971,
+   "family": "Stochastic models & derivatives",
+   "early": 3.1,
+   "late": 10.0
+  },
+  {
+   "title": "Strictly Proper Scoring Rules, Prediction, and Estimation",
+   "year": 2007,
+   "family": "Econometrics & statistics",
+   "early": 2.7,
+   "late": 9.0
+  },
+  {
+   "title": "Portfolio Selection",
+   "year": 1971,
+   "family": "Portfolio, risk & microstructure",
+   "early": 13.5,
+   "late": 19.7
+  },
+  {
+   "title": "The Jackknife and the Bootstrap for General Stationary Observations",
+   "year": 1989,
+   "family": "Econometrics & statistics",
+   "early": 0.0,
+   "late": 5.8
+  },
+  {
+   "title": "A Theory for the Term Structure of Interest Rates",
+   "year": 2004,
+   "family": "Stochastic models & derivatives",
+   "early": 2.7,
+   "late": 8.4
+  },
+  {
+   "title": "Physics-informed neural networks: A deep learning framework for solving forward and inverse problems",
+   "year": 2019,
+   "family": "Deep learning",
+   "early": 2.2,
+   "late": 7.7
+  },
+  {
+   "title": "Denoising Diffusion Probabilistic Models",
+   "year": 2020,
+   "family": "Deep learning",
+   "early": 0.4,
+   "late": 5.8
+  }
+ ],
+ "fallers": [
+  {
+   "title": "Adam: A Method for Stochastic Optimization",
+   "year": 2014,
+   "family": "Deep learning",
+   "early": 35.4,
+   "late": 7.4
+  },
+  {
+   "title": "The Sharpe Ratio",
+   "year": 1994,
+   "family": "Econometrics & statistics",
+   "early": 8.5,
+   "late": 0.0
+  },
+  {
+   "title": "Generalized autoregressive conditional heteroskedasticity",
+   "year": 1986,
+   "family": "Econometrics & statistics",
+   "early": 21.1,
+   "late": 12.9
+  },
+  {
+   "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+   "year": 2019,
+   "family": "Transformers & LLMs",
+   "early": 19.7,
+   "late": 11.6
+  },
+  {
+   "title": "The Pricing of Options and Corporate Liabilities",
+   "year": 1973,
+   "family": "Stochastic models & derivatives",
+   "early": 23.3,
+   "late": 16.8
+  },
+  {
+   "title": "PyTorch: An Imperative Style, High-Performance Deep Learning Library",
+   "year": 2019,
+   "family": "Deep learning",
+   "early": 8.1,
+   "late": 1.6
+  },
+  {
+   "title": "Portfolio Selection",
+   "year": 2019,
+   "family": "Portfolio, risk & microstructure",
+   "early": 6.3,
+   "late": 0.0
+  },
+  {
+   "title": "Volatility is rough",
+   "year": 2014,
+   "family": "Stochastic models & derivatives",
+   "early": 12.6,
+   "late": 7.1
+  },
+  {
+   "title": "Valuing American Options by Simulation: A Simple Least-Squares Approach",
+   "year": 2001,
+   "family": "Stochastic models & derivatives",
+   "early": 13.9,
+   "late": 9.4
+  },
+  {
+   "title": "Learning Phrase Representations using RNN Encoder\u2013Decoder for Statistical Machine Translation",
+   "year": 2014,
+   "family": "Econometrics & statistics",
+   "early": 10.3,
+   "late": 5.8
+  }
+ ]
+}

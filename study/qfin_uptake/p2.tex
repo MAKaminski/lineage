@@ -1,0 +1,100 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{natbib}
+\setcitestyle{numbers,square}
+\emergencystretch=3em
+
+\title{Used, Not Cited: Method Uptake in Quantitative Finance, 2022--2026, from Typed Citations}
+\author{Michael Kaminski\\Independent researcher, Atlanta, GA, USA\\\texttt{mkaminski1337@gmail.com}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Citation counts cannot tell a method that a paper uses from a reference it acknowledges. We type every citation made by arXiv's quantitative finance papers from January 2022 to November 2026 (6,773 papers, 219,973 citing--cited pairs, 169,212 with a citing sentence) as background, methodology or result, using one open classifier for the whole period. The series is therefore unaffected by Semantic Scholar's halt of intent labels in late 2024. On pre-halt papers where the index's own labels exist, the classifier's methodology rate is 40.1\% against Semantic Scholar's 40.1\% (n=50,697). We assign cited works to eight method families by rules on their titles. Three results stand out. First, the share of q-fin papers that use a transformer or LLM as a method rose from 6.1\% in 2022 to 16.4\% in 2025 and 14.7\% in 2026, generic deep learning fell from 34.6\% of papers in 2024 to 22.6\% in 2026, and the field's base of stochastic models and econometrics held steady (47.3\% to 42.4\% and 45.9\% to 42.3\% of papers). Second, transformer and LLM works are cited as a method in 38.7\% of their typed citations, against 51.7\% for tree-based machine learning and 49.2\% for other deep learning: the newest family is the most often cited for context rather than used. Third, the works whose use grew fastest are tools for evaluation and inference: Newey--West standard errors (1.3 to 12.9 methodology-citing papers per 1,000), Ledoit--Wolf covariance shrinkage (4.0 to 12.9), the Diebold--Mariano test (9.4 to 16.5), proper scoring rules and the block bootstrap for dependent data, alongside XGBoost and Gu, Kelly and Xiu's machine-learning asset pricing. Adam, BERT and GARCH declined. Machine learning in quantitative finance is moving from adoption to evaluation. We release the typed edges, the family rules and the code.
+\end{abstract}
+
+\section{Introduction}
+Practitioners and researchers in quantitative finance want to know which methods the field is adopting, not merely which papers it mentions. A citation count conflates the two. A paper that motivates its work with a nod to large language models and a paper that fine-tunes one both add one citation. Citation function, the reason a reference is made, separates them~\citep{teufel2006function,cohan2019scaffolds}. Benchmarks of machine learning against established methods in credit~\citep{schmitt2022,baesens2026} ask which methods work; we ask which ones the field actually adopts. Semantic Scholar exposes such labels at scale~\citep{kinney2023s2}, but stopped assigning them to papers published after October 2024~\citep{kaminski2026cliff}. We therefore type all citations, before and after that date, with one classifier distilled from the index's own earlier labels, and use the result to measure method uptake across a complete census of arXiv's q-fin papers.
+
+\paragraph{Contributions.} (1) A census of method citations in q-fin papers, 2022--2026, typed consistently across the 2024 labeling halt. (2) Family-level adoption, measured as the share of papers that use at least one method from each family, together with a used-to-cited ratio that separates working tools from citations made for context. (3) Work-level rankings by method use and by change in use. (4) All data and code.
+
+\section{Data and method}
+\textbf{Census.} We listed every arXiv paper with a q-fin category, primary or cross-listed, submitted from January 1, 2022 to November 15, 2026: 7,480 papers. For each we retrieved its references with citing sentences from the Semantic Scholar Graph API between December 4 and 5, 2026; 6,773 papers have at least one indexed reference.
+
+\textbf{Typing.} Each citing--cited pair with at least one citing sentence is typed by a MiniLM-L6 model~\citep{wang2020minilm} fine-tuned on Semantic Scholar intent labels from arXiv papers published before 2024 and frozen thereafter~\citep{kaminski2026cliff}. On a 2024 q-fin hold-out the model matches the index's labels with micro-F1 0.858 and methodology F1 0.789. A pair counts as \emph{used} if the model assigns the methodology intent. Using one model for every period, rather than the index's labels where they exist, keeps the series comparable across the halt.
+
+\textbf{Families.} Cited works are assigned to one of eight families by ordered regular-expression rules on their titles (first match wins): transformers and LLMs; reinforcement learning; other deep learning; tree-based and classical machine learning; stochastic models and derivatives; portfolio, risk and microstructure; asset pricing and finance theory; econometrics and statistics; otherwise ``other''. The rules cover 65.4\% of methodology citations. We checked the 60 most-used works by hand (released as a table). Title rules are coarse: a work assigned to ``other'' is excluded from family shares but kept in the work-level rankings.
+
+\textbf{Measures.} \emph{Adoption} of a family in a year is the share of that year's citing papers with at least one methodology citation to the family. The \emph{used ratio} of a family is the share of its typed citations that are methodology. Work-level change compares methodology-citing papers per 1,000 citing papers in 2025--26 against 2022--23.
+
+\section{Results}
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{figs/family_share_quarter.pdf}
+\caption{Share of methodology citations by method family and citing-paper quarter. ``Other'' collects works the title rules do not assign.}\label{fig:share}\end{figure}
+
+\begin{table}[t]\centering\small
+\begin{tabular}{lrrrrr}\toprule
+Family & 2022 & 2023 & 2024 & 2025 & 2026 \\\midrule
+Transformers \& LLMs & 6.1 & 8.4 & 14.9 & 16.4 & 14.7 \\
+Reinforcement learning & 7.5 & 9.8 & 9.4 & 11.0 & 8.7 \\
+Deep learning & 28.7 & 30.5 & 34.6 & 31.2 & 22.6 \\
+Tree \& classical ML & 19.0 & 19.9 & 20.7 & 20.9 & 17.4 \\
+Stochastic models \& derivatives & 47.3 & 44.9 & 45.3 & 43.9 & 42.4 \\
+Portfolio, risk \& microstructure & 37.7 & 37.8 & 36.3 & 37.7 & 34.9 \\
+Asset pricing \& finance theory & 27.8 & 30.0 & 28.2 & 30.6 & 25.6 \\
+Econometrics \& statistics & 45.9 & 45.3 & 42.6 & 43.5 & 42.3 \\
+\midrule
+Citing papers & 1,094 & 1,215 & 1,273 & 1,412 & 1,779 \\
+\bottomrule\end{tabular}
+\caption{Adoption: \% of q-fin papers in each year that cite at least one work of the family as a method.}\label{tab:adopt}\end{table}
+
+\textbf{Adoption.} Table~\ref{tab:adopt} and Figure~\ref{fig:share} show the shift. Transformer and LLM use rose from 6.1\% of papers in 2022 to 16.4\% in 2025 and 14.7\% in 2026. Generic deep learning peaked at 34.6\% in 2024 and fell to 22.6\% in 2026, so part of the LLM gain came at its expense. Tree-based machine learning held near a fifth of papers (19.0\% to 17.4\%). Stochastic models remain the most widely used family (42.4\% of 2026 papers), with econometrics close behind (42.3\%): the newer families joined the field's base rather than replacing it. The 2026 figures run to November 15.
+
+\begin{figure}[t]\centering\includegraphics[width=0.85\linewidth]{figs/used_ratio_family.pdf}
+\caption{Used ratio: share of each family's typed citations that are methodology, all years pooled.}\label{fig:used}\end{figure}
+
+\textbf{Used, not cited.} Figure~\ref{fig:used} gives each family's used ratio. Tree-based machine learning (51.7\%), other deep learning (49.2\%) and econometrics (46.7\%) are cited as methods roughly half the time. Transformer and LLM works are cited as methods in 38.7\% of their typed citations; the rest are background or comparison. Portfolio, risk and microstructure works (30.2\%) are also mostly cited for framing, which fits their role as the field's shared vocabulary.
+
+\begin{table}[t]\centering\small
+\begin{tabular}{lrrr}\toprule
+Cited work & Family & 2022--23 & 2025--26 \\\midrule
+A simple, positive semi-definite, heteroscedasticity and... (2014) & Econometrics & 1.3 & 12.9 \\
+XGBoost: A Scalable Tree Boosting System (2016) & Tree & 10.3 & 21.0 \\
+Empirical Asset Pricing via Machine Learning (2018) & Tree & 4.9 & 14.2 \\
+A well-conditioned estimator for large-dimensional... (2004) & Econometrics & 4.0 & 12.9 \\
+A Time Series is Worth 64 Words: Long-term Forecasting... (2022) & Transformers & 0.4 & 9.0 \\
+Optimization of conditional value-at risk (2000) & Portfolio & 7.6 & 15.2 \\
+Arbitrage-free SVI volatility surfaces (2012) & Stochastic models & 1.8 & 9.0 \\
+Comparing Predictive Accuracy (1995) & Econometrics & 9.4 & 16.5 \\
+Spectra of some self-exciting and mutually exciting point... (1971) & Stochastic models & 3.1 & 10.0 \\
+Strictly Proper Scoring Rules, Prediction, and Estimation (2007) & Econometrics & 2.7 & 9.0 \\
+\bottomrule\end{tabular}
+\caption{Largest increases in use: methodology-citing q-fin papers per 1,000 citing papers (2,229 papers in 2022--23, 3,097 in 2025--26).}\label{tab:rise}\end{table}
+
+\textbf{Works.} Table~\ref{tab:rise} lists the works whose use grew most. Four of the ten are tools for estimating and evaluating models rather than models themselves: autocorrelation-consistent standard errors, covariance shrinkage, the forecast-comparison test and proper scoring rules, with the block bootstrap for dependent data close behind. Their rise alongside XGBoost and machine-learning asset pricing suggests the field is now testing the machine-learning methods it adopted, not only adopting them. The largest declines are Adam, BERT and GARCH, each still widely cited but less often used.
+
+\section{What this means for practitioners}
+For a quant research team deciding what to learn or staff for, adoption and used ratios answer different questions. Adoption says what the literature now builds on; the used ratio says whether a family is a working tool or a reference point. A family with rising adoption and a high used ratio is a skill gap; one with rising citations and a low used ratio is mostly context. The released rankings, with a lineage link per work, let a reader check any method in one click.
+
+\section{Limitations}
+Labels come from a model whose methodology F1 in q-fin is 0.789, so neighbouring ranks are not reliable; large shifts are. Family rules read titles only and leave 34.6\% of methodology citations unassigned. The census covers arXiv, not journals, and Semantic Scholar's reference matching; 2022--2023 have fewer arXiv q-fin papers with indexed references than later years. Counts measure use by arXiv authors, not by industry.
+
+\paragraph{Data and code.} \url{https://github.com/MAKaminski/lineage/tree/main/study} (folder \texttt{qfin\_uptake}).
+\paragraph{Use of AI tools.} An AI assistant (Claude) helped write code and draft text; the author reviewed all of it. All numbers are produced by the released scripts and every reference was checked against arXiv or publisher metadata.
+
+\begin{thebibliography}{9}\small
+\bibitem{cohan2019scaffolds} A.~Cohan, W.~Ammar, M.~van~Zuylen, F.~Cady. Structural scaffolds for citation intent classification in scientific publications. In \emph{NAACL}, 2019. arXiv:1904.01608.
+\bibitem{kaminski2026cliff} M.~Kaminski. The intent cliff and an open backfill: Restoring citation-intent labels for two years of arXiv, with an application to quantitative finance. 2026. Data and code: \url{https://github.com/MAKaminski/lineage/tree/main/study}.
+\bibitem{kinney2023s2} R.~Kinney et~al. The Semantic Scholar Open Data Platform. arXiv:2301.10140, 2023.
+\bibitem{schmitt2022} M.~Schmitt. Deep learning vs. gradient boosting: Benchmarking state-of-the-art machine learning algorithms for credit scoring. arXiv:2205.10535, 2022.
+\bibitem{baesens2026} B.~Baesens, A.~Goethals, S.~Lessmann, et~al. Tabular foundation models for credit risk prediction: A dedicated review and empirical comparison. arXiv:2605.18147, 2026.
+\bibitem{teufel2006function} S.~Teufel, A.~Siddharthan, D.~Tidhar. Automatic classification of citation function. In \emph{EMNLP}, 2006.
+\bibitem{wang2020minilm} W.~Wang, F.~Wei, L.~Dong, H.~Bao, N.~Yang, M.~Zhou. MiniLM: Deep self-attention distillation for task-agnostic compression of pre-trained transformers. In \emph{NeurIPS}, 2020. arXiv:2002.10957.
+\end{thebibliography}
+\end{document}

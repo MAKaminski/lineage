@@ -1,0 +1,61 @@
+title,year,family,meth_citing_papers
+A Closed-Form Solution for Options with Stochastic Volatility with Applications to Bond and Currency Options,1993,Stochastic models & derivatives,190
+Attention is All you Need,2017,Transformers & LLMs,180
+Adam: A Method for Stochastic Optimization,2014,Deep learning,139
+The Pricing of Options and Corporate Liabilities,1973,Stochastic models & derivatives,133
+Long Short-Term Memory,1997,Deep learning,129
+BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding,2019,Transformers & LLMs,114
+Portfolio Selection,1971,"Portfolio, risk & microstructure",113
+XGBoost: A Scalable Tree Boosting System,2016,Tree & classical ML,106
+Proximal Policy Optimization Algorithms,2017,Reinforcement learning,105
+Generalized autoregressive conditional heteroskedasticity,1986,Econometrics & statistics,102
+Comparing Predictive Accuracy,1995,Econometrics & statistics,83
+Valuing American Options by Simulation: A Simple Least-Squares Approach,2001,Stochastic models & derivatives,77
+Optimization of conditional value-at risk,2000,"Portfolio, risk & microstructure",73
+A Unified Approach to Interpreting Model Predictions,2017,Tree & classical ML,73
+Common risk factors in the returns on stocks and bonds,1993,Asset pricing & finance theory,72
+Option pricing when underlying stock returns are discontinuous,1976,Stochastic models & derivatives,65
+LightGBM: A Highly Efficient Gradient Boosting Decision Tree,2017,Tree & classical ML,64
+A Simple Approximate Long-Memory Model of Realized Volatility,2008,Econometrics & statistics,63
+Pricing under rough volatility,2015,Stochastic models & derivatives,63
+Empirical Asset Pricing via Machine Learning,2018,Tree & classical ML,63
+Deep hedging,2018,Deep learning,61
+Optimal execution for portfolio transactions,2006,"Portfolio, risk & microstructure",60
+A Novel Pricing Method for European Options Based on Fourier-Cosine Series Expansions,2008,Stochastic models & derivatives,60
+Volatility is rough,2014,Stochastic models & derivatives,59
+Autoregressive conditional heteroscedasticity with estimates of the variance of United Kingdom inflation,1982,Asset pricing & finance theory,59
+Random Forests,2001,Tree & classical ML,55
+A well-conditioned estimator for large-dimensional covariance matrices,2004,Econometrics & statistics,55
+FinBERT: Financial Sentiment Analysis with Pre-trained Language Models,2019,Transformers & LLMs,54
+A five-factor asset pricing model,2013,Asset pricing & finance theory,53
+Regression Shrinkage and Selection via the Lasso,1996,Tree & classical ML,53
+Solving high-dimensional partial differential equations using deep learning,2017,Deep learning,52
+MANAGING SMILE RISK,2002,Stochastic models & derivatives,52
+Monte Carlo Methods in Financial Engineering,2003,Stochastic models & derivatives,52
+DGM: A deep learning algorithm for solving partial differential equations,2017,Deep learning,49
+The characteristic function of rough Heston models,2016,Stochastic models & derivatives,48
+CAPITAL ASSET PRICES: A THEORY OF MARKET EQUILIBRIUM UNDER CONDITIONS OF RISK*,1964,Asset pricing & finance theory,47
+Option valuation using the fast Fourier transform,1999,Stochastic models & derivatives,46
+"A simple, positive semi-definite, heteroscedasticity and autocorrelation consistent covariance matrix",2014,Econometrics & statistics,46
+High-frequency trading in a limit order book,2008,"Portfolio, risk & microstructure",46
+Continuous control with deep reinforcement learning,2015,Reinforcement learning,44
+Language Models are Few-Shot Learners,2020,Transformers & LLMs,44
+Theory of Rational Option Pricing,2015,Stochastic models & derivatives,43
+Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation,2014,Econometrics & statistics,43
+Deep learning,2017,Deep learning,43
+Semi-Supervised Classification with Graph Convolutional Networks,2016,Deep learning,42
+Spectra of some self-exciting and mutually exciting point processes,1971,Stochastic models & derivatives,41
+Algorithmic and High Frequency Trading,2016,"Portfolio, risk & microstructure",41
+DeepLOB: Deep Convolutional Neural Networks for Limit Order Books,2018,Deep learning,41
+A Theory for the Term Structure of Interest Rates,2004,Stochastic models & derivatives,41
+Reinforcement Learning: An Introduction,1998,Reinforcement learning,41
+Scikit-learn: Machine Learning in Python,2011,Tree & classical ML,40
+Physics-informed neural networks: A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations,2019,Deep learning,39
+"Strictly Proper Scoring Rules, Prediction, and Estimation",2007,Econometrics & statistics,39
+Coherent Measures of Risk,1999,Other,39
+Deep Residual Learning for Image Recognition,2015,Deep learning,38
+Decoupled Weight Decay Regularization,2017,Deep learning,38
+Pricing with a Smile,1994,Stochastic models & derivatives,38
+Graph Attention Networks,2017,Deep learning,38
+Arbitrage-free SVI volatility surfaces,2012,Stochastic models & derivatives,37
+On the Relation between the Expected Value and the Volatility of the Nominal Excess Return on Stocks,1993,Econometrics & statistics,37
