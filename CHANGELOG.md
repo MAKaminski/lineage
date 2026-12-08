@@ -13,10 +13,12 @@ How to cut a release: bump `version` in `package.json`, add a section here (with
 ### Added
 - **Trending this week** (`/#trending`, ADR 0013): the papers, authors and repos people looked up on Lineage over the last 7 days, ranked by Tier 0 rules (score = people + rise vs last week; ≥ 2 people; top 5). Only lookups that opened a real record count; typed text is never logged or shown.
 - The same payload for other platforms: `GET /api/highlights` (CORS `*`, includes `post` and `postShort` ≤ 280 chars), CLI `lineage highlights list [--post] [--json]`, MCP tool `highlights_list`, ⌘K "Trending on Lineage".
+- **Searches that found Lineage** (ADR 0014): a fourth trending list, the Google Search Console queries (e.g. "arxiv citation graph") with ≥ 3 clicks in the 7 days ending 3 days ago, ranked like the others (score = clicks + rise). Read once a day by the cron, never on the request path. Appears on `/#trending`, in `GET /api/highlights` (`searches`, `searchesStatus`), the CLI, the MCP tool and `post`.
 - `paper_viewed` now carries `title`; `author_timeline_viewed` carries `author_name` (the OpenAlex name of the resolved record).
 
 ### Deploy notes
 - New env vars (production): `POSTHOG_PERSONAL_API_KEY` (personal key, scope `query:read`), `CRON_SECRET` (any long random string; Vercel sends it to the cron). Optional `POSTHOG_PROJECT_ID` (default 199170). Neither is read on the request path.
+- Search Console (optional; without it `searchesStatus` is `off` and nothing else changes): `GOOGLE_SITE_VERIFICATION` (the HTML-tag `content` value, public), `GOOGLE_SERVICE_ACCOUNT_JSON` (the service account's JSON key, raw or base64), optional `GSC_SITE_URL` (default `https://lineage-graph.vercel.app/`). Setup steps: ADR 0014 "Setup".
 - `vercel.json` adds one cron: `/api/cron/highlights` daily at 06:00 UTC (Hobby allows daily). Needs the Blob store already connected (ADR 0002).
 - Until the first cron run, `/` shows "Trending fills in once the daily job has run." and `/api/highlights` returns `status: "off"`.
 - Smoke test: Vercel → Cron Jobs → "Run" on the job, check the `highlights_refreshed` log line, then `curl https://lineage-graph.vercel.app/api/highlights`.

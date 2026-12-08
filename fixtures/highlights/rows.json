@@ -1,5 +1,5 @@
 {
-  "_comment": "Synthetic, hand-written rows shaped like the HogQL results in src/lib/posthog-query.ts (columns: key, label, cur_people, prev_people, cur_views). Not real traffic. Read only when HIGHLIGHTS_SOURCE=fixture (local dev, tests).",
+  "_comment": "Synthetic, hand-written rows shaped like the HogQL results in src/lib/posthog-query.ts (columns: key, label, cur_people, prev_people, cur_views). searches.cur/prev are shaped like Search Console rows from src/lib/search-console.ts ([query, clicks, impressions, position]). Not real traffic. Read only when HIGHLIGHTS_SOURCE=fixture (local dev, tests).",
   "papers": [
     ["1706.03762", "Attention Is All You Need", 41, 38, 63],
     ["2605.15156", "MeMo: Memory as a Model", 29, 6, 44],
@@ -17,5 +17,21 @@
   "repos": [
     ["huggingface/transformers", null, 6, 2, 6],
     ["moov-io/watchman", null, 3, 0, 3]
-  ]
+  ],
+  "searches": {
+    "cur": [
+      ["arxiv citation graph", 14, 310, 6.2],
+      ["paper lineage visualization", 9, 120, 3.4],
+      ["git log for papers", 5, 40, 2.1],
+      ["Who cites attention is all you need", 4, 95, 8.7],
+      ["call me at 5551234567", 6, 6, 1.0],
+      ["ARXIV  citation graph", 2, 30, 7.0],
+      ["semantic scholar graph", 2, 80, 11.3]
+    ],
+    "prev": [
+      ["arxiv citation graph", 11, 280, 6.8],
+      ["paper lineage visualization", 2, 60, 4.0],
+      ["git log for papers", 6, 35, 2.4]
+    ]
+  }
 }

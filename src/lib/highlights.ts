@@ -1,8 +1,9 @@
 import { get, put } from "@vercel/blob";
 import { parsePaper, pathOfKey } from "./parse";
 import { parseRepo } from "./repo";
-import { Highlights, type HighlightItem, type HighlightKind } from "./schema";
+import { Highlights, type HighlightItem, type HighlightKind, type SearchItem, type SearchesStatus } from "./schema";
 import { isRow, type Row } from "./posthog-query";
+import { isSearchRow, type SearchRow } from "./search-console";
 import { SITE } from "./site";
 import { seedIndex } from "@/data/seeds";
 
@@ -54,9 +55,46 @@ export function rank(kind: HighlightKind, rows: Row[]): HighlightItem[] {
   return [...byKey.values()].sort((a, b) => b.score - a.score || b.views - a.views || a.key.localeCompare(b.key)).slice(0, TOP_N);
 }
 
-const delta = (i: HighlightItem) => (i.isNew ? "new" : i.people > i.prevPeople ? `↑${i.people - i.prevPeople}` : i.people < i.prevPeople ? `↓${i.prevPeople - i.people}` : "=");
+// ---- Search Console queries (ADR 0014) ----
+export const MIN_CLICKS = 3;
+const QUERY_OK = /^[a-z0-9 .:/'+&-]+$/;
 
-export function postText(h: Pick<Highlights, "papers" | "authors" | "repos">): { post: string; postShort: string } {
+/** S5: normalise a search query, or null = drop it (never trimmed into something else). */
+export function normalizeQuery(raw: string): string | null {
+  const q = raw.toLowerCase().replace(/\s+/g, " ").trim();
+  if (!q || q.length > 80) return null;
+  if (!QUERY_OK.test(q) || q.includes("@") || /\d{7,}/.test(q)) return null;
+  return q;
+}
+
+/** What the cron hands to build(): the Search Console status plus this week's and last week's rows. */
+export interface SearchInput { status: Exclude<SearchesStatus, "empty">; cur: SearchRow[]; prev: SearchRow[] }
+export const searchesOff: SearchInput = { status: "off", cur: [], prev: [] };
+
+/** S5 + S6: clicks ≥ MIN_CLICKS; score = clicks + max(0, clicks − prevClicks); ties → impressions, then query; top N. */
+export function rankSearches(cur: SearchRow[], prev: SearchRow[]): SearchItem[] {
+  const prevClicks = new Map<string, number>();
+  for (const r of prev.filter(isSearchRow)) {
+    const q = normalizeQuery(r[0]);
+    if (q) prevClicks.set(q, (prevClicks.get(q) ?? 0) + r[1]);
+  }
+  const byQ = new Map<string, SearchItem>();
+  for (const [raw, clicks, impressions, position] of cur.filter(isSearchRow)) {
+    const query = normalizeQuery(raw);
+    if (!query) continue;
+    const had = byQ.get(query); // "Arxiv  Graph" and "arxiv graph" are one query
+    const c = clicks + (had?.clicks ?? 0), imp = impressions + (had?.impressions ?? 0);
+    const pc = prevClicks.get(query) ?? 0;
+    byQ.set(query, { query, clicks: c, prevClicks: pc, impressions: imp, position: Math.round((had ? Math.min(had.position, position) : position) * 10) / 10, score: c + Math.max(0, c - pc), isNew: pc === 0 });
+  }
+  return [...byQ.values()].filter((i) => i.clicks >= MIN_CLICKS).sort((a, b) => b.score - a.score || b.impressions - a.impressions || a.query.localeCompare(b.query)).slice(0, TOP_N);
+}
+
+const arrow = (isNew: boolean, now: number, before: number) => (isNew ? "new" : now > before ? `↑${now - before}` : now < before ? `↓${before - now}` : "=");
+const delta = (i: HighlightItem) => arrow(i.isNew, i.people, i.prevPeople);
+
+export function postText(h: Pick<Highlights, "papers" | "authors" | "repos"> & { searches?: SearchItem[] }): { post: string; postShort: string } {
+  const searches = h.searches ?? [];
   const host = SITE.url.replace(/\/$/, "");
   const section = (title: string, items: HighlightItem[]) =>
     items.length ? [title, ...items.map((i, n) => `${n + 1}. ${i.label} (${i.people} people, ${delta(i)}) ${host}${i.href}`)] : [];
@@ -65,10 +103,11 @@ export function postText(h: Pick<Highlights, "papers" | "authors" | "repos">): {
     ...section("Papers", h.papers),
     ...section("Authors", h.authors),
     ...section("Repos", h.repos),
+    ...(searches.length ? ["Searches that found Lineage", ...searches.map((s, n) => `${n + 1}. "${s.query}" (${s.clicks} clicks, ${arrow(s.isNew, s.clicks, s.prevClicks)})`)] : []),
     "",
-    `Counts are approximate (distinct browsers, 7 days). ${host}/#trending`,
+    `Counts are approximate (distinct browsers, 7 days${searches.length ? "; searches are Google clicks, 7 days ending 3 days ago" : ""}). ${host}/#trending`,
   ];
-  const post = h.papers.length || h.authors.length || h.repos.length ? lines.join("\n") : "";
+  const post = h.papers.length || h.authors.length || h.repos.length || searches.length ? lines.join("\n") : "";
   let postShort = "";
   if (h.papers.length) {
     const tail = ` ${host}/#trending`;
@@ -84,18 +123,20 @@ export function postText(h: Pick<Highlights, "papers" | "authors" | "repos">): {
   return { post, postShort };
 }
 
-export function build(rows: Rows, source: Highlights["source"], generatedAt: string): Highlights {
+export function build(rows: Rows, source: Highlights["source"], generatedAt: string, search: SearchInput = searchesOff): Highlights {
   const papers = rank("paper", rows.paper), authors = rank("author", rows.author), repos = rank("repo", rows.repo);
-  const any = papers.length + authors.length + repos.length > 0;
+  const searches = search.status === "ok" ? rankSearches(search.cur, search.prev) : [];
+  const searchesStatus: SearchesStatus = search.status === "ok" ? (searches.length ? "ok" : "empty") : search.status;
+  const any = papers.length + authors.length + repos.length + searches.length > 0;
   return Highlights.parse({
-    version: 1, status: any ? "ok" : "empty", source, generatedAt, windowDays: 7, papers, authors, repos,
-    ...postText({ papers, authors, repos }),
+    version: 1, status: any ? "ok" : "empty", source, generatedAt, windowDays: 7, papers, authors, repos, searches, searchesStatus,
+    ...postText({ papers, authors, repos, searches }),
     note: any ? "Ranked from lookups that resolved to a paper, author or repo; counts are distinct browsers over 7 days and approximate." : `Nothing reached ${MIN_PEOPLE} people this week yet.`,
   });
 }
 
 export function emptyHighlights(status: "off" | "unavailable", note: string, source: Highlights["source"] = "none"): Highlights {
-  return { version: 1, status, source, generatedAt: null, windowDays: 7, papers: [], authors: [], repos: [], post: "", postShort: "", note };
+  return { version: 1, status, source, generatedAt: null, windowDays: 7, papers: [], authors: [], repos: [], searches: [], searchesStatus: "off", post: "", postShort: "", note };
 }
 
 // ---- BE.highlights.store: one private Blob object, overwritten daily ----
@@ -139,8 +180,8 @@ export const setHighlightsStore = (s: HighlightsStore | null) => void (active = 
 /** MW.highlights.read: what the page, API, CLI and MCP tool serve. Never throws. */
 export async function readHighlights(env: Record<string, string | undefined> = process.env, store: HighlightsStore = getHighlightsStore()): Promise<Highlights> {
   if (env.HIGHLIGHTS_SOURCE === "fixture") {
-    const f = (await import("../../fixtures/highlights/rows.json")).default as unknown as { papers: Row[]; authors: Row[]; repos: Row[] };
-    return build({ paper: f.papers, author: f.authors, repo: f.repos }, "fixture", "2026-12-08T06:00:00.000Z");
+    const f = (await import("../../fixtures/highlights/rows.json")).default as unknown as { papers: Row[]; authors: Row[]; repos: Row[]; searches: { cur: SearchRow[]; prev: SearchRow[] } };
+    return build({ paper: f.papers, author: f.authors, repo: f.repos }, "fixture", "2026-12-08T06:00:00.000Z", { status: "ok", ...f.searches });
   }
   if (store.name === "off") return emptyHighlights("off", "Trending fills in once the daily job has run.");
   try {

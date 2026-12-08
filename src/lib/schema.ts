@@ -282,6 +282,22 @@ export const HighlightItem = z.object({
 });
 export type HighlightItem = z.infer<typeof HighlightItem>;
 
+/** One search-engine query that brought people to Lineage (ADR 0014). score = clicks + max(0, clicks − prevClicks) (S6). */
+export const SearchItem = z.object({
+  /** normalised: lowercase, single spaces, ≤ 80 chars, passed the S5 character rules */
+  query: z.string().max(80),
+  clicks: z.number().int().nonnegative(),
+  prevClicks: z.number().int().nonnegative(),
+  impressions: z.number().int().nonnegative(),
+  /** average Google result position this week (1 = top) */
+  position: z.number().nonnegative(),
+  score: z.number().int().nonnegative(),
+  isNew: z.boolean(),
+});
+export type SearchItem = z.infer<typeof SearchItem>;
+export const SearchesStatus = z.enum(["ok", "empty", "off", "unavailable"]);
+export type SearchesStatus = z.infer<typeof SearchesStatus>;
+
 export const Highlights = z.object({
   version: z.literal(1),
   /** ok = at least one list has items · empty = data source works but nothing passed the floor · off = no source configured · unavailable = source failed */
@@ -292,6 +308,10 @@ export const Highlights = z.object({
   papers: z.array(HighlightItem),
   authors: z.array(HighlightItem),
   repos: z.array(HighlightItem),
+  /** Search Console queries (ADR 0014). Defaults keep payloads stored before 0014 valid (S8). */
+  searches: z.array(SearchItem).default([]),
+  /** Search Console's own status, independent of PostHog's (S7) */
+  searchesStatus: SearchesStatus.default("off"),
   /** Ready-to-paste text for posts on other platforms */
   post: z.string(),
   /** ≤ 280 chars */
@@ -299,3 +319,4 @@ export const Highlights = z.object({
   note: z.string(),
 });
 export type Highlights = z.infer<typeof Highlights>;
+export type HighlightsInput = z.input<typeof Highlights>;

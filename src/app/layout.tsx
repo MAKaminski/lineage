@@ -13,6 +13,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: "Lineage — git log --graph for research papers", template: "%s · Lineage" },
   description: "Paste an arXiv link. See the idea branches that merged into it, who wrote them, and how much of the paper each one owns.",
+  // ADR 0014 S2: Search Console URL-prefix property, verified by HTML tag. Public value, set only when present.
+  ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
 };
 export const viewport: Viewport = { themeColor: "#0b0d10" };
 

@@ -31,8 +31,8 @@ Decisions: [`.claude/decisions/0001-lineage-mvp-build.md`](.claude/decisions/000
 | `/author/[id]` | Author timeline: year strip + works by year; arXiv works link to `/abs/[id]` | Candidate picker, CLI | None | `GET /api/author/[id]` |
 | `/repo/[owner]/[name]` | Repo lineage (ADR 0007): one card per arXiv paper the repo cites (graph thumbnail, top branches, link to `/abs/[id]`), DOI list, README badge snippet | `owner/name` or a github.com URL in the command bar or ⌘K, CLI | None | `GET /api/repo/[owner]/[name]` |
 | `/api/repo/[owner]/[name]` | JSON `RepoPapers` | UI, CLI, MCP `repo_map` | None | GitHub (API ≤ 2 calls + raw files), then `serveGraph` per paper (≤ 8, sequential, 40 s budget) |
-| `/api/highlights` | JSON `Highlights` (ADR 0013): top papers / authors / repos people looked up this week + `post` / `postShort` for posts on other platforms; CORS `*` | UI, CLI `highlights list`, MCP `highlights_list`, other sites | None | Blob `highlights/v1.json` only (1 h CDN + 1 d swr; unavailable 5 min) |
-| `/api/cron/highlights` | Daily refresh job (Vercel Cron 06:00 UTC, Bearer `CRON_SECRET`) | Vercel Cron only | `CRON_SECRET` | PostHog Query API (3 fixed HogQL queries) → Blob |
+| `/api/highlights` | JSON `Highlights` (ADR 0013): top papers / authors / repos people looked up this week, `searches` = Google queries that found Lineage (ADR 0014) + `post` / `postShort` for posts on other platforms; CORS `*` | UI, CLI `highlights list`, MCP `highlights_list`, other sites | None | Blob `highlights/v1.json` only (1 h CDN + 1 d swr; unavailable 5 min) |
+| `/api/cron/highlights` | Daily refresh job (Vercel Cron 06:00 UTC, Bearer `CRON_SECRET`) | Vercel Cron only | `CRON_SECRET` | PostHog Query API (3 fixed HogQL queries) + Search Console API (token + 2 fixed queries, ADR 0014) → Blob |
 | `/api/author/search` | JSON `AuthorCandidate[]` | UI, CLI | None | OpenAlex (1 call) |
 | `/api/author/[id]` | JSON `AuthorTimeline` | UI, CLI | None | OpenAlex (2+ calls) |
 | `/api/graph/[id]` | JSON `Graph` | UI, CLI | None | Blob long storage; on first view Semantic Scholar (2 calls), then saved |
@@ -40,7 +40,7 @@ Decisions: [`.claude/decisions/0001-lineage-mvp-build.md`](.claude/decisions/000
 | `/mcp` | Remote MCP server (streamable HTTP, stateless): 7 tools (incl. `repo_map`, ADR 0007; `highlights_list`, ADR 0013) + the `ui://lineage/paper.html` MCP App view (ADR 0006) | Claude custom connector, Claude Code, any MCP client | None | `serveGraph` (same path as `/api/graph`), OpenAlex for author tools |
 | `/mcp/app-with-deps.js` | MCP Apps bridge (copied from `@modelcontextprotocol/ext-apps` at build, CORS `*`, 1 d cache) | The in-chat view | None | static |
 
-States of `#trending` (ADR 0013): **ok** (papers list full width, authors + repos below), **partial** (only lists with items render), **empty** / **off** (one line: "Trending fills in once the daily job has run." / "Nothing reached 2 people this week yet."), **unavailable** (one muted line; rest of `/` unaffected). Server-rendered, so no loading state. Mockups from the running app in fixture mode: `docs/trending/` (ok desktop, ok mobile, off).
+States of `#trending` (ADR 0013): **ok** (papers list full width, authors + repos below), **partial** (only lists with items render), **empty** / **off** (one line: "Trending fills in once the daily job has run." / "Nothing reached 2 people this week yet."), **unavailable** (one muted line; rest of `/` unaffected). ADR 0014 adds a fourth panel, *Searches that found Lineage* (rows are not links), and one muted line "Search queries are unavailable today; the other lists are current." when only Search Console failed. Server-rendered, so no loading state. Mockups from the running app in fixture mode: `docs/trending/` (ok desktop, ok mobile, off; with searches: `searches-desktop-fixture.jpg`).
 
 States per paper view: **loading** (clone log), **ready**, **partial** (banner: "N of M references resolved"; lanes-mode banner; untyped banner), **empty** (S2 404 → seed links), **error** (503 → "retrying in Ns", one auto-retry, then manual; bad id → inline message).
 
@@ -57,7 +57,7 @@ States per paper view: **loading** (clone log), **ready**, **partial** (banner: 
 | `lineage author timeline` | `<authorId>` `--arxiv` `--json` | Every work of one author by year; arXiv papers link to their lineage | AuthorTimeline | 0 ok · 1 bad input · 2 upstream | `GET /api/author/[id]` |
 | `lineage repo map` | `<repo>` `--json` | Find the arXiv papers a GitHub repo cites (README, CITATION.cff, docs) and map each one | RepoPapers | 0 ok · 1 bad input · 2 upstream | `GET /api/repo/[owner]/[name]` |
 | `lineage seeds list` | `--json` | List the five pre-built demo graphs | Seed[] | 0 ok · 1 bad input · 2 upstream | `GET /seeds/index.json` |
-| `lineage highlights list` | `--post` `--json` | This week's most looked-up papers, authors and repos (ranked by Tier 0 rules, refreshed daily) | Highlights | 0 ok · 1 bad input · 2 upstream | `GET /api/highlights` |
+| `lineage highlights list` | `--post` `--json` | This week's most looked-up papers, authors and repos, plus the Google searches that found Lineage (ranked by Tier 0 rules, refreshed daily) | Highlights | 0 ok · 1 bad input · 2 upstream | `GET /api/highlights` |
 <!-- /gen:cli -->
 
 ### UI actions *(generated)*
@@ -172,6 +172,7 @@ flowchart LR
         gh["GitHub Actions CI"]
     end
     ph[("PostHog Query API [project 199170, cron only, never on the request path]")]
+    gsc[("Google Search Console API [service account, webmasters.readonly, cron only, ADR 0014]")]
     s2[("Semantic Scholar Graph API [keyless shared pool → 1 req/s key]")]
     oax[("OpenAlex API [keyed: reference fallback when S2 has 0 refs + author timelines]")]
     ghapi[("GitHub: api.github.com [60/h per IP keyless, 5,000/h with GITHUB_TOKEN] + raw.githubusercontent.com [no API limit]")]
@@ -204,6 +205,7 @@ flowchart LR
     cli --> hapi
     mcp -->|highlights_list| hblob
     cron -->|MW.highlights.query: 3 fixed HogQL| ph
+    cron -->|MW.highlights.searchconsole: JWT token + 2 fixed queries| gsc
     cron -->|MW.highlights.rank then put| hblob
     cron --> rules
     vercel --- cron
@@ -227,7 +229,7 @@ flowchart LR
 | Share card | `/api/og` | CDN-cached PNG | none |
 | Author timeline (ADR 0004) | `/author`, `/author/[id]`, `AuthorView`, `AuthorLoader`, `authors.ts`, `/api/author/*` | none (CDN-cached `AuthorTimeline`, 1 d) | none: Tier 0 rules |
 | Repo lineage (ADR 0007) | `/repo/[owner]/[name]`, `RepoLoader`, `repo.ts` (parse + scan), `repo-papers.ts` (shared by API and MCP), `/api/repo/*`, `svg.ts` | none (CDN-cached `RepoPapers`; each paper's bundle is in Blob via `serveGraph`) | none: Tier 0 regex + rules |
-| Trending highlights (ADR 0013) | `/` `#trending` (`Trending`), `/api/highlights`, `/api/cron/highlights`, `highlights.ts`, `posthog-query.ts` | Blob `highlights/v1.json` (ranked payload); reads PostHog events `paper_viewed`, `author_timeline_viewed`, `repo_mapped` (owned by MW.analytics.track) | none: Tier 0 rules (score = people + rise vs last week) |
+| Trending highlights (ADR 0013, 0014) | `/` `#trending` (`Trending`), `/api/highlights`, `/api/cron/highlights`, `highlights.ts`, `posthog-query.ts`, `search-console.ts` | Blob `highlights/v1.json` (ranked payload); reads PostHog events `paper_viewed`, `author_timeline_viewed`, `repo_mapped` (owned by MW.analytics.track) and Search Console query rows | none: Tier 0 rules (score = people, or clicks, + rise vs last week) |
 | CLI + palette | `bin/lineage.ts`, `Palette`, `Providers` | none | none |
 | MCP server + in-chat view (ADR 0006) | `/mcp` route, `serve-graph.ts` (shared with `/api/graph`), `mcp/paper.ts` (view model + model text), `mcp/view.ts`, `svg.ts` | none (reads `Graph`) | none: Tier 0 rules. The host's model chooses the tool; Lineage runs no model |
 
@@ -402,6 +404,7 @@ sequenceDiagram
     participant Cron as Vercel Cron (06:00 UTC)
     participant Job as /api/cron/highlights
     participant PH as PostHog Query API
+    participant GSC as Search Console API
     participant Rules as rules (Tier 0 rank)
     participant Blob as Blob highlights/v1.json
     participant User as Visitor / CLI / MCP / other site
@@ -413,9 +416,13 @@ sequenceDiagram
         Job->>PH: HogQL paper_viewed (timeout 30 s, ms TBD)
         Job->>PH: HogQL author_timeline_viewed
         Job->>PH: HogQL repo_mapped
+    and Search Console (ADR 0014, only if GOOGLE_SERVICE_ACCOUNT_JSON)
+        Job->>GSC: POST oauth2 token, RS256 JWT (timeout 20 s, ms TBD)
+        Job->>GSC: searchAnalytics.query this week + last week (timeout 20 s each, parallel)
     end
     PH-->>Job: rows [key, label, cur_people, prev_people, cur_views]
-    Job->>Rules: validate keys, floor ≥ 2 people, score, top 5 (p95 < 1 ms)
+    GSC-->>Job: rows [query, clicks, impressions, position] (failure → searches unavailable, run continues)
+    Job->>Rules: validate keys, floor ≥ 2 people / ≥ 3 clicks, S5 text rules, score, top 5 (p95 < 1 ms)
     Job->>Blob: put (previous payload kept if anything above failed)
     User->>CDN: GET / (p95 100 ms, HIT)
     CDN->>Page: miss (≤ 1/h): readHighlights
@@ -517,8 +524,9 @@ stateDiagram-v2
 | AI.lineage.narrate | middleware-ai | deferred | after AI.edge.classify | seed.narration | ~10 s/seed, $0 | — |
 | IN.analytics.init | infrastructure | mvp | every page load (Next.js instrumentation-client.ts, before hydration) | posthog-js loaded; autocaptured $pageview, $exception | posthog-js loaded async; 0 ms on the user path, $0 at current volume (PostHog free tier) | `instrumentation-client.ts` |
 | MW.analytics.track | middleware | mvp | client: FE.paper.render, PaperLoader failure, every registry command run, FE.author.render, FE.repo.render, FE.publish.render; server: every MCP tool call | PostHog events: paper_viewed, paper_load_failed, command_run, author_timeline_viewed, repo_mapped, publish_step_toggled, publish_venue_selected, publish_copied, publish_lineage_opened, mcp_tool_called | 0 ms added to responses, $0 | `src/lib/analytics.ts` |
-| MW.highlights.refresh | middleware | mvp | Vercel Cron, daily 06:00 UTC → GET /api/cron/highlights (Bearer CRON_SECRET) | highlights/v1.json overwritten; log highlights_refreshed {status, counts, query_ms} | ≤ 60 s (maxDuration), 1 run/day, $0 | `src/app/api/cron/highlights/route.ts` |
+| MW.highlights.refresh | middleware | mvp | Vercel Cron, daily 06:00 UTC → GET /api/cron/highlights (Bearer CRON_SECRET) | highlights/v1.json overwritten; log highlights_refreshed {status, counts, searches, query_ms, searches_ms} | ≤ 60 s (maxDuration), 1 run/day, $0 | `src/app/api/cron/highlights/route.ts` |
 | MW.highlights.query | middleware | mvp | MW.highlights.refresh | Row[] = [key, label, cur_people, prev_people, cur_views] | 30 s timeout, no retry (next day is the retry), $0 | `src/lib/posthog-query.ts` |
+| MW.highlights.searchconsole | middleware | mvp | MW.highlights.refresh (only when GOOGLE_SERVICE_ACCOUNT_JSON is set) | SearchRow[] per window = [query, clicks, impressions, position] | 20 s timeout per call (token, then 2 in parallel: ≤ 40 s worst case, under the cron's 60 s), no retry, $0 (Search Console API is free; quota 1,200 QPM/site) | `src/lib/search-console.ts` |
 | MW.highlights.rank | middleware | mvp | MW.highlights.refresh, or HIGHLIGHTS_SOURCE=fixture | Highlights (zod) incl. post and postShort (≤ 280 chars) | < 1 ms, $0 | `src/lib/highlights.ts` |
 | BE.highlights.store | back-end | mvp | MW.highlights.refresh (put), MW.highlights.read (get) | stored payload (~3 KB) | 1 put/day, ≤ 24 gets/day (ISR + API cache), $0 | `src/lib/highlights.ts` |
 | MW.highlights.read | middleware | mvp | / render (ISR 1 h), GET /api/highlights, CLI highlights list, MCP highlights_list | Highlights; API cached s-maxage=3600 swr=86400 (unavailable: 300) | warm (CDN) ≤ 50 ms; miss = 1 Blob get, est. ≤ 300 ms; $0 | `src/app/api/highlights/route.ts` |
@@ -555,6 +563,7 @@ Actuals measured 2026-11-28. Front-end rows: local production build (`next build
 | 20 | Back-end | Blob get (stored paper, CDN miss), live preview | ms (n = 1, cold) | ≤ 150 ms | 100 ms | 173 ms get; request e2e 223 ms vs 5,320 ms for the first scrape of the same paper (2310.06825, 2026-12-02); miss lookup 75 ms | +23 ms ✗ (n = 1, cold start; re-measure p95 after traffic) | log `store_ms`, `e2e_ms` |
 | 22 | Middleware | OpenAlex fallback (E3) | calls / ms | ≤ 3 calls, ≤ 2,000 ms for ≤ 100 refs | 3 / 1,000 ms | local: 3 calls / 721 ms, 58 of 60 refs, 6 branches (2609.00006, 2026-12-02). Vercel preview keyless: 429 on call 2 (shared daily budget). Keyed (`OPENALEX_API_KEY`, 2026-12-03): 58 refs, 6 branches, saved; next view `source: stored`, 0 upstream calls; Vercel ms TBD — read `oa_ms` from the first production log | ✓ keyed | log `oa_calls`, `oa_ms`, `oa_error` |
 | 23 | Middleware | `/api/cron/highlights` PostHog query | ms per query (3 in parallel) | ≤ 30,000 (timeout) | 1,000–5,000 | TBD — read `query_ms` from the first `highlights_refreshed` log | | log `query_ms` |
+| 23b | Middleware | `/api/cron/highlights` Search Console (token + 2 queries) | ms | ≤ 40,000 (timeouts) | 500–2,000 | TBD — read `searches_ms` from the first `highlights_refreshed` log | | log `searches_ms`, `searches_error` |
 | 24 | Middleware | `/api/highlights` warm / miss | p95 ms | ≤ 100 / ≤ 300 | 60 / 250 (Blob get as row 20) | TBD — `pnpm measure` after deploy | | `x-vercel-cache`, timing |
 | 25 | Front-end | `/` with `#trending` | client JS added | 0 KB (server component) | 0 KB | 0 KB (no `use client`) | ✓ | source |
 | 21 | Back-end | Stored bundle size | gzip KB per paper | ≤ 100 KB | — | 27 KB (1706.03762, 41 refs, 2026-12-01) | ✓ | gzip of `JSON.stringify(raw)` |
