@@ -126,3 +126,6 @@ pre.ascii { margin: 0; font: inherit; color: var(--tx); overflow-x: auto; white-
   .ticker, .banner { margin-left: 16px; margin-right: 16px; }
   .h1 { font-size: 26px; }
 }
+
+/* #trending (ADR 0013): drop the id column on phones so titles keep the room */
+@media (max-width: 560px) { .tr-key { display: none; } }

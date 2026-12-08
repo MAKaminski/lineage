@@ -59,6 +59,7 @@ function CommandProvider({ children }: { children: React.ReactNode }) {
   const global = useMemo<Record<string, Handler>>(() => ({
     "app.theme": () => setTheme(resolvedTheme === "light" ? "dark" : "light"),
     "app.home": () => router.push("/"),
+    "highlights.list": () => router.push("/#trending"),
     "app.about": () => router.push("/about"),
     "app.publish": () => router.push("/publish"),
     "app.palette": () => setOpen(true),

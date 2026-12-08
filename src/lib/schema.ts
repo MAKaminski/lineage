@@ -261,3 +261,41 @@ export const RepoPapers = z.object({
   meta: z.object({ schemaVersion: z.literal(1), ms: z.number().int() }),
 });
 export type RepoPapers = z.infer<typeof RepoPapers>;
+
+// ---- Trending highlights (ADR 0013) ----
+export const HighlightKind = z.enum(["paper", "author", "repo"]);
+export type HighlightKind = z.infer<typeof HighlightKind>;
+
+/** One ranked lookup. score = people + max(0, people − prevPeople) (H3). */
+export const HighlightItem = z.object({
+  kind: HighlightKind,
+  /** paper key (arXiv id / s2:… / doi:…), OpenAlex author id, or owner/name */
+  key: z.string(),
+  label: z.string(),
+  /** Lineage path, e.g. /abs/1706.03762 */
+  href: z.string(),
+  people: z.number().int().nonnegative(),
+  prevPeople: z.number().int().nonnegative(),
+  views: z.number().int().nonnegative(),
+  score: z.number().int().nonnegative(),
+  isNew: z.boolean(),
+});
+export type HighlightItem = z.infer<typeof HighlightItem>;
+
+export const Highlights = z.object({
+  version: z.literal(1),
+  /** ok = at least one list has items · empty = data source works but nothing passed the floor · off = no source configured · unavailable = source failed */
+  status: z.enum(["ok", "empty", "off", "unavailable"]),
+  source: z.enum(["blob", "fixture", "none"]),
+  generatedAt: z.string().nullable(),
+  windowDays: z.literal(7),
+  papers: z.array(HighlightItem),
+  authors: z.array(HighlightItem),
+  repos: z.array(HighlightItem),
+  /** Ready-to-paste text for posts on other platforms */
+  post: z.string(),
+  /** ≤ 280 chars */
+  postShort: z.string().max(280),
+  note: z.string(),
+});
+export type Highlights = z.infer<typeof Highlights>;
