@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { build, emptyHighlights, memoryHighlights, MIN_PEOPLE, offHighlights, postText, rank, readHighlights, resolveKey, TOP_N } from "./highlights";
+import { build, emptyHighlights, memoryHighlights, MIN_CLICKS, MIN_PEOPLE, normalizeQuery, offHighlights, postText, rank, rankSearches, readHighlights, resolveKey, TOP_N } from "./highlights";
 import { Highlights } from "./schema";
 import type { Row } from "./posthog-query";
 
@@ -52,6 +52,46 @@ describe("MW.highlights.rank", () => {
   });
 });
 
+describe("MW.highlights.rank — searches (ADR 0014)", () => {
+  it("S5: normalises; drops (never trims) queries with odd characters, emails, long digit runs, or > 80 chars", () => {
+    expect(normalizeQuery("  ArXiv   Citation Graph ")).toBe("arxiv citation graph");
+    expect(normalizeQuery("arxiv 2106.09685")).toBe("arxiv 2106.09685");
+    expect(normalizeQuery("lineage-graph.vercel.app")).toBe("lineage-graph.vercel.app");
+    expect(normalizeQuery("jane@example.com papers")).toBeNull();
+    expect(normalizeQuery("call 5551234567")).toBeNull();
+    expect(normalizeQuery("<script>alert(1)</script>")).toBeNull();
+    expect(normalizeQuery("引用グラフ")).toBeNull();
+    expect(normalizeQuery("a".repeat(81))).toBeNull();
+    expect(normalizeQuery("   ")).toBeNull();
+  });
+
+  it(`S6: clicks ≥ ${MIN_CLICKS}; score = clicks + rise; ties → impressions, then query; merges case variants`, () => {
+    const r = rankSearches(
+      [["arxiv citation graph", 10, 300, 6], ["paper lineage", 6, 50, 3], ["Paper  Lineage", 2, 10, 2.04], ["git log papers", 8, 90, 2], ["rare", 2, 400, 1]],
+      [["arxiv citation graph", 10, 250, 7], ["paper lineage", 1, 20, 4]],
+    );
+    expect(r.map((s) => [s.query, s.clicks, s.score])).toEqual([["git log papers", 8, 16], ["paper lineage", 8, 15], ["arxiv citation graph", 10, 10]]);
+    expect(r[1]).toMatchObject({ prevClicks: 1, impressions: 60, position: 2, isNew: false });
+    expect(r[0].isNew).toBe(true);
+  });
+
+  it("build: searchesStatus follows the input; a searches-only week still counts as ok", () => {
+    const none = { paper: [], author: [], repo: [] };
+    expect(build(none, "blob", "t").searchesStatus).toBe("off");
+    expect(build(none, "blob", "t", { status: "unavailable", cur: [], prev: [] })).toMatchObject({ searchesStatus: "unavailable", searches: [], status: "empty" });
+    expect(build(none, "blob", "t", { status: "ok", cur: [["x y", 1, 5, 1]], prev: [] })).toMatchObject({ searchesStatus: "empty", status: "empty" });
+    const h = build(none, "blob", "t", { status: "ok", cur: [["arxiv citation graph", 5, 50, 4]], prev: [] });
+    expect(h).toMatchObject({ status: "ok", searchesStatus: "ok" });
+    expect(h.post).toContain('Searches that found Lineage\n1. "arxiv citation graph" (5 clicks, new)');
+  });
+
+  it("S8: a payload stored before ADR 0014 (no searches fields) still parses", () => {
+    const old = { ...build({ paper: [row("1706.03762", 3)], author: [], repo: [] }, "blob", "t") } as Record<string, unknown>;
+    delete old.searches; delete old.searchesStatus;
+    expect(Highlights.parse(old)).toMatchObject({ searches: [], searchesStatus: "off" });
+  });
+});
+
 describe("post text for other platforms", () => {
   it("post lists every section with links; postShort ≤ 280 chars", () => {
     const papers = rank("paper", [row("1706.03762", 40, 10, 50, "Attention Is All You Need"), row("2106.09685", 20, 0, 20, "L".repeat(200)), row("2005.11401", 10, 0, 10)]);
@@ -76,6 +116,10 @@ describe("MW.highlights.read", () => {
     expect(h.papers[0].key).toBe("2605.15156"); // 29 + 23 rise beats 41 + 3
     expect(JSON.stringify(h)).not.toContain("script");
     expect(h.authors.map((a) => a.key)).not.toContain("A9999999999"); // 1 person: under the floor
+    expect(h.searchesStatus).toBe("ok");
+    expect(h.searches.map((s) => s.query)).toEqual(["arxiv citation graph", "paper lineage visualization", "who cites attention is all you need", "git log for papers"]);
+    expect(h.searches[0].clicks).toBe(16); // "ARXIV  citation graph" merged in
+    expect(JSON.stringify(h)).not.toContain("5551234567");
   });
   it("no store → off; stored payload → served; store error → unavailable", async () => {
     expect((await readHighlights({}, offHighlights)).status).toBe("off");

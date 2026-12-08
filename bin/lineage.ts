@@ -137,7 +137,8 @@ async function runRepo(flags: Record<string, string | boolean>, pos: string[]) {
 }
 
 type HI = { kind: string; key: string; label: string; href: string; people: number; prevPeople: number; isNew: boolean };
-type HL = { status: "ok" | "empty" | "off" | "unavailable"; generatedAt: string | null; papers: HI[]; authors: HI[]; repos: HI[]; post: string; note: string };
+type HS = { query: string; clicks: number; prevClicks: number; isNew: boolean };
+type HL = { status: "ok" | "empty" | "off" | "unavailable"; generatedAt: string | null; papers: HI[]; authors: HI[]; repos: HI[]; searches?: HS[]; searchesStatus?: string; post: string; note: string };
 
 /** lineage highlights list (ADR 0013). Exit 2 when the source is unavailable; off/empty is not an error (exit 0). */
 async function runHighlights(flags: Record<string, string | boolean>) {
@@ -156,6 +157,14 @@ async function runHighlights(flags: Record<string, string | boolean>) {
       out(`  ${n + 1}. ${i.kind === "repo" ? "" : c("33", i.key.padEnd(12)) + " "}${i.label.slice(0, 60)} ${c("2", `${i.people} people`)} ${d}`);
     });
   }
+  const searches = h.searches ?? [];
+  if (searches.length) {
+    out(c("1", "searches that found lineage") + c("2", " (google clicks, 7 days ending 3 days ago)"));
+    searches.forEach((s, n) => {
+      const d = s.isNew ? c("32", "new") : s.clicks > s.prevClicks ? c("32", `↑${s.clicks - s.prevClicks}`) : s.clicks < s.prevClicks ? c("2", `↓${s.prevClicks - s.clicks}`) : c("2", "=");
+      out(`  ${n + 1}. "${s.query}" ${c("2", `${s.clicks} clicks`)} ${d}`);
+    });
+  } else if (h.searchesStatus === "unavailable") out(c("2", "searches: unavailable today"));
   out(`open in browser: ${API}/#trending`);
 }
 

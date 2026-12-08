@@ -117,7 +117,7 @@ export const commands: Command[] = [
   // ---- highlights (ADR 0013): what people looked up this week ----
   {
     id: "highlights.list", noun: "highlights", verb: "list", title: "Trending on Lineage",
-    help: "This week's most looked-up papers, authors and repos (ranked by Tier 0 rules, refreshed daily)",
+    help: "This week's most looked-up papers, authors and repos, plus the Google searches that found Lineage (ranked by Tier 0 rules, refreshed daily)",
     surfaces: ["cli", "palette", "mcp"],
     flags: [{ name: "post", type: "boolean", help: "Print the ready-to-paste post text" }, json],
     route: "/#trending", endpoint: "GET /api/highlights",

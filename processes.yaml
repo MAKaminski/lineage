@@ -346,11 +346,11 @@ processes:
     layer: middleware
     status: mvp
     trigger: "Vercel Cron, daily 06:00 UTC → GET /api/cron/highlights (Bearer CRON_SECRET)"
-    input: "none (reads PostHog via MW.highlights.query)"
-    processing: "rule: 3 fixed queries in parallel → MW.highlights.rank → BE.highlights.store.put"
-    output: "highlights/v1.json overwritten; log highlights_refreshed {status, counts, query_ms}"
-    fails_as: "401 bad secret · 500 no CRON_SECRET / no Blob store · 502 PostHog or Blob error (previous payload kept); log highlights_refresh_error"
-    accept: "src/app/api/cron/highlights/route.test.ts: auth, store write, error keeps previous payload"
+    input: "none (reads PostHog via MW.highlights.query, Search Console via MW.highlights.searchconsole)"
+    processing: "rule: 3 fixed PostHog queries + Search Console (token + 2 queries) in parallel → MW.highlights.rank → BE.highlights.store.put"
+    output: "highlights/v1.json overwritten; log highlights_refreshed {status, counts, searches, query_ms, searches_ms}"
+    fails_as: "401 bad secret · 500 no CRON_SECRET / no Blob store · 502 PostHog or Blob error (previous payload kept); log highlights_refresh_error. Search Console error → 200 with searches unavailable, log highlights_searches_error (ADR 0014 S7)"
+    accept: "src/app/api/highlights/route.test.ts: auth, store write, error keeps previous payload, Search Console ok / failed / off"
     budget: "≤ 60 s (maxDuration), 1 run/day, $0"
     code: src/app/api/cron/highlights/route.ts
   - id: MW.highlights.query
@@ -364,15 +364,26 @@ processes:
     accept: "src/lib/posthog-query.test.ts: every query has the app filter, no caller SQL, bad rows dropped, errors typed"
     budget: "30 s timeout, no retry (next day is the retry), $0"
     code: src/lib/posthog-query.ts
+  - id: MW.highlights.searchconsole
+    layer: middleware
+    status: mvp
+    trigger: MW.highlights.refresh (only when GOOGLE_SERVICE_ACCOUNT_JSON is set)
+    input: "service-account key (env), GSC_SITE_URL (default https://lineage-graph.vercel.app/)"
+    processing: "rule: RS256 JWT → oauth2.googleapis.com/token (scope webmasters.readonly) → 2 fixed searchAnalytics.query calls, dimensions [query], 7 days ending 3 days ago vs the 7 before (ADR 0014)"
+    output: "SearchRow[] per window = [query, clicks, impressions, position]"
+    fails_as: "SearchConsoleError(config | auth | timeout | http | shape)"
+    accept: "src/lib/search-console.test.ts: JWT verifies, fixed request body and window, encoded property URL, errors typed"
+    budget: "20 s timeout per call (token, then 2 in parallel: ≤ 40 s worst case, under the cron's 60 s), no retry, $0 (Search Console API is free; quota 1,200 QPM/site)"
+    code: src/lib/search-console.ts
   - id: MW.highlights.rank
     layer: middleware
     status: mvp
     trigger: MW.highlights.refresh, or HIGHLIGHTS_SOURCE=fixture
     input: "Row[] per kind"
-    processing: "rule: re-validate key (parsePaper / ^A\\d+$ / parseRepo); drop people < 2; score = people + max(0, people − prev); sort score, views, key; top 5"
+    processing: "rule: re-validate key (parsePaper / ^A\\d+$ / parseRepo); drop people < 2; score = people + max(0, people − prev); sort score, views, key; top 5. Searches: normalise + S5 character rules; drop clicks < 3; score = clicks + max(0, clicks − prev); sort score, impressions, query; top 5"
     output: "Highlights (zod) incl. post and postShort (≤ 280 chars)"
     fails_as: "invalid rows dropped; nothing passes the floor → status empty"
-    accept: "src/lib/highlights.test.ts: floor, junk keys dropped, ordering, post length"
+    accept: "src/lib/highlights.test.ts: floor, junk keys dropped, ordering, post length; searches: S5 character rules, ≥ 3 clicks, merge case variants, old payload still parses"
     budget: "< 1 ms, $0"
     code: src/lib/highlights.ts
   - id: BE.highlights.store
@@ -402,7 +413,7 @@ processes:
     status: mvp
     trigger: "/ render"
     input: Highlights
-    processing: "rule: three git-log style lists (papers, authors, repos); Δ vs last week; states ok | partial | empty | off | unavailable"
+    processing: "rule: three git-log style lists (papers, authors, repos) + searches that found Lineage (not links); Δ vs last week; states ok | partial | empty | off | unavailable, plus 'search queries unavailable today' when only Search Console failed"
     output: "#trending section on /"
     fails_as: "unavailable → one muted line, rest of the page unaffected"
     accept: "visual check in fixture, off and unavailable modes"

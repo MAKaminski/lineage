@@ -169,7 +169,7 @@ const handler = (req: Request) => {
       const hl = byId("highlights.list");
       server.registerTool(
         mcpToolName(hl),
-        { title: hl.title, description: `${hl.help}. Only lookups that opened a real paper, author or repo are counted. Returns ready-to-paste post text too.`, inputSchema: z.object({}), annotations: READ_ONLY },
+        { title: hl.title, description: `${hl.help}. Only lookups that opened a real paper, author or repo are counted; \`searches\` are Google Search Console queries with ≥ 3 clicks. Returns ready-to-paste post text too.`, inputSchema: z.object({}), annotations: READ_ONLY },
         tracked(mcpToolName(hl), async () => {
           const h = await readHighlights();
           if (h.status === "unavailable") return fail(h.note);
@@ -182,7 +182,7 @@ const handler = (req: Request) => {
         contents: [{ uri: VIEW_URI, mimeType: RESOURCE_MIME_TYPE, text: viewHtml(origin), _meta: { ui: { csp: { resourceDomains: [origin] }, prefersBorder: false } } }],
       }));
     },
-    { serverInfo: { name: "lineage", version: "1.0.0" }, instructions: "Lineage draws an arXiv paper's references as git-style idea branches. Use paper_map for the graph, paper_blame for the people, paper_stakes for each branch's share; author_search then author_timeline for a researcher's works; repo_map for the papers a GitHub repo cites; highlights_list for what people looked up on Lineage this week. Every number is a rule (points = 1 + 2·influential + 1·methodology), no model guesses." },
+    { serverInfo: { name: "lineage", version: "1.0.0" }, instructions: "Lineage draws an arXiv paper's references as git-style idea branches. Use paper_map for the graph, paper_blame for the people, paper_stakes for each branch's share; author_search then author_timeline for a researcher's works; repo_map for the papers a GitHub repo cites; highlights_list for what people looked up on Lineage this week and the Google searches that found it. Every number is a rule (points = 1 + 2·influential + 1·methodology), no model guesses." },
   )(req);
 };
 
