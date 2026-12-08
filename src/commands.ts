@@ -15,7 +15,7 @@ export interface CommandFlag {
 
 export interface Command {
   id: string;
-  noun: "paper" | "author" | "repo" | "seeds" | "view" | "app";
+  noun: "paper" | "author" | "repo" | "seeds" | "highlights" | "view" | "app";
   verb: string;
   title: string;
   help: string;
@@ -113,6 +113,15 @@ export const commands: Command[] = [
     help: "List the five pre-built demo graphs", surfaces: ["cli", "palette"],
     flags: [json], route: "/", endpoint: "GET /seeds/index.json",
     processes: ["BE.seed.build"], returns: "Seed[]",
+  },
+  // ---- highlights (ADR 0013): what people looked up this week ----
+  {
+    id: "highlights.list", noun: "highlights", verb: "list", title: "Trending on Lineage",
+    help: "This week's most looked-up papers, authors and repos (ranked by Tier 0 rules, refreshed daily)",
+    surfaces: ["cli", "palette", "mcp"],
+    flags: [{ name: "post", type: "boolean", help: "Print the ready-to-paste post text" }, json],
+    route: "/#trending", endpoint: "GET /api/highlights",
+    processes: ["MW.highlights.read", "FE.highlights.render"], returns: "Highlights",
   },
   // ---- view actions (UI only: palette + shortcuts, payload already in hand) ----
   { id: "view.replay", noun: "view", verb: "replay", title: "Replay history", help: "Grow the graph year by year", surfaces: ["palette", "shortcut"], shortcut: "r", route: "/abs/[id]", endpoint: "none", processes: ["FE.paper.render"] },

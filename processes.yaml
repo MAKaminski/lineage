@@ -342,3 +342,69 @@ processes:
     accept: "tsc: an unknown event or missing prop does not compile; src/app/mcp/route.test.ts passes unchanged with tracking wrapped around all 7 tools"
     budget: "0 ms added to responses, $0"
     code: src/lib/analytics.ts
+  - id: MW.highlights.refresh
+    layer: middleware
+    status: mvp
+    trigger: "Vercel Cron, daily 06:00 UTC → GET /api/cron/highlights (Bearer CRON_SECRET)"
+    input: "none (reads PostHog via MW.highlights.query)"
+    processing: "rule: 3 fixed queries in parallel → MW.highlights.rank → BE.highlights.store.put"
+    output: "highlights/v1.json overwritten; log highlights_refreshed {status, counts, query_ms}"
+    fails_as: "401 bad secret · 500 no CRON_SECRET / no Blob store · 502 PostHog or Blob error (previous payload kept); log highlights_refresh_error"
+    accept: "src/app/api/cron/highlights/route.test.ts: auth, store write, error keeps previous payload"
+    budget: "≤ 60 s (maxDuration), 1 run/day, $0"
+    code: src/app/api/cron/highlights/route.ts
+  - id: MW.highlights.query
+    layer: middleware
+    status: mvp
+    trigger: MW.highlights.refresh
+    input: "kind: paper | author | repo"
+    processing: "rule: fixed HogQL per kind over paper_viewed / author_timeline_viewed / repo_mapped, always filtered properties.app = 'lineage', 14-day window split into this week / last week"
+    output: "Row[] = [key, label, cur_people, prev_people, cur_views]"
+    fails_as: "PostHogQueryError(config | timeout | http | shape)"
+    accept: "src/lib/posthog-query.test.ts: every query has the app filter, no caller SQL, bad rows dropped, errors typed"
+    budget: "30 s timeout, no retry (next day is the retry), $0"
+    code: src/lib/posthog-query.ts
+  - id: MW.highlights.rank
+    layer: middleware
+    status: mvp
+    trigger: MW.highlights.refresh, or HIGHLIGHTS_SOURCE=fixture
+    input: "Row[] per kind"
+    processing: "rule: re-validate key (parsePaper / ^A\\d+$ / parseRepo); drop people < 2; score = people + max(0, people − prev); sort score, views, key; top 5"
+    output: "Highlights (zod) incl. post and postShort (≤ 280 chars)"
+    fails_as: "invalid rows dropped; nothing passes the floor → status empty"
+    accept: "src/lib/highlights.test.ts: floor, junk keys dropped, ordering, post length"
+    budget: "< 1 ms, $0"
+    code: src/lib/highlights.ts
+  - id: BE.highlights.store
+    layer: back-end
+    status: mvp
+    trigger: MW.highlights.refresh (put), MW.highlights.read (get)
+    input: Highlights
+    processing: "rule: one private Vercel Blob object highlights/v1.json, overwritten daily"
+    output: "stored payload (~3 KB)"
+    fails_as: "Blob error on read → status unavailable; on write → cron 502, old payload kept"
+    accept: "src/lib/highlights.test.ts: memory store round trip, read error → unavailable"
+    budget: "1 put/day, ≤ 24 gets/day (ISR + API cache), $0"
+    code: src/lib/highlights.ts
+  - id: MW.highlights.read
+    layer: middleware
+    status: mvp
+    trigger: "/ render (ISR 1 h), GET /api/highlights, CLI highlights list, MCP highlights_list"
+    input: "env (HIGHLIGHTS_SOURCE, Blob connection)"
+    processing: "rule: fixture if HIGHLIGHTS_SOURCE=fixture; else Blob if connected; else off"
+    output: "Highlights; API cached s-maxage=3600 swr=86400 (unavailable: 300)"
+    fails_as: "never throws: off | unavailable payload"
+    accept: "src/app/api/highlights/route.test.ts: zod-valid, cache headers per status"
+    budget: "warm (CDN) ≤ 50 ms; miss = 1 Blob get, est. ≤ 300 ms; $0"
+    code: src/app/api/highlights/route.ts
+  - id: FE.highlights.render
+    layer: front-end
+    status: mvp
+    trigger: "/ render"
+    input: Highlights
+    processing: "rule: three git-log style lists (papers, authors, repos); Δ vs last week; states ok | partial | empty | off | unavailable"
+    output: "#trending section on /"
+    fails_as: "unavailable → one muted line, rest of the page unaffected"
+    accept: "visual check in fixture, off and unavailable modes"
+    budget: "server-rendered, 0 KB client JS, $0"
+    code: src/components/Trending.tsx
