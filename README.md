@@ -111,6 +111,8 @@ Every command takes `--json` and returns the same schema as the API route it cal
 
 Optional env: `S2_API_KEY` (Semantic Scholar; without it the shared public pool is used with retry and backoff), `OPENALEX_API_KEY` (free at openalex.org/settings/api-key; needed on Vercel for the OpenAlex fallback and author timelines), `BLOB_READ_WRITE_TOKEN` or a connected Blob store (long storage; off when absent).
 
+**Releases.** The stable version is the latest [`vX.Y.Z` release](https://github.com/MAKaminski/lineage/releases/latest); `main` is what's live and can be ahead of it. Each release's deploy notes (env vars, limits, smoke test, rollback) are in [`CHANGELOG.md`](CHANGELOG.md).
+
 `src/commands.ts` is the one registry for CLI commands, ⌘K entries, shortcuts and MCP tools. `processes.yaml` maps every process ID to its code. [`ARCHITECTURE.md`](ARCHITECTURE.md) has the ERD, five-layer architecture, sequence diagrams and operating envelope; decisions are in [`.claude/decisions/`](.claude/decisions/).
 
 ## The tour video

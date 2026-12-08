@@ -1,0 +1,67 @@
+# Changelog
+
+Lineage uses [semantic versioning](https://semver.org). The **stable version** is the newest `vX.Y.Z` release on GitHub ([releases](https://github.com/MAKaminski/lineage/releases/latest)); `main` is what is live at https://lineage-graph.vercel.app and can be ahead of it.
+
+- **Major**: a public contract breaks: an MCP tool's name or input, the `/api/*` JSON shape, a URL that stops resolving, or a required env var is added.
+- **Minor**: a new feature, route, command or MCP tool.
+- **Patch**: fixes, dependency bumps, docs.
+
+How to cut a release: bump `version` in `package.json`, add a section here (with **Deploy notes**), merge, then tag the merge commit `vX.Y.Z` and publish a GitHub release whose body is that section. Other tags (e.g. `intent-backfill-v1`) are data/model artifacts, not app versions. See [ADR 0012](.claude/decisions/0012-versioned-releases.md).
+
+## [1.0.0] — 2026-12-07
+
+The first stable version: the build that launched on Product Hunt on 2026-12-05, plus analytics, the /publish guide and the minimatch fix.
+
+### What's in it
+| Area | Feature | Since |
+|---|---|---|
+| Paper graph | `arxiv.org/abs/<id>` → `/abs/<id>`: references drawn as `git log --graph` idea branches, with **blame** (who the ideas trace back to) and **stakes** (each branch's share, HHI); OpenAlex fallback when Semantic Scholar has no references | MVP, #2 |
+| Paper graph | Checkout by DOI (`/doi/…`) or Semantic Scholar id; merges and merge-base between two papers; junk references skipped; detached refs recovered by exact title | #11, #13, #14 |
+| Authors | `/author/<id>`: type a name, get that person's works by year (OpenAlex) | #3 |
+| Repos | `/repo/<owner>/<name>`: the papers a GitHub repo cites, plus `~word/` topic branches | #8 |
+| MCP | Remote MCP server at `/mcp` (read-only, no sign-in): `paper_map`, `paper_blame`, `paper_stakes`, `paper_merges`, `author_search`, `author_timeline`, `repo_map`; graph drawn in-chat as an MCP App | #7 |
+| Publish | `/publish`: free "post your paper" guide: venue chooser, 11-step checklist, arXiv metadata checker, endorsement email, next-cutoff countdown | #16 |
+| Analytics | PostHog product analytics (page views, every command run, MCP tool calls), tagged `app=lineage` | #16 |
+| Storage | Scraped papers kept in private Vercel Blob; 1-day CDN cache | #1 |
+| Security | minimatch pinned ≥ 11.0.10 (Dependabot #3, dev-only); `pnpm audit` clean | #17 |
+
+No AI model runs on the request path: every number is a rule (points = 1 + 2·influential + 1·methodology).
+
+### Deploy notes
+**Runtime.** Next.js 16 on Vercel (Node.js runtime, Fluid Compute). `engines.node` is `>=24`; pnpm `11.22.0` (`packageManager`). Vercel uses `pnpm install --frozen-lockfile` and `pnpm build` (`vercel.json`). The build first runs `scripts/mcp-assets.mjs` to bundle the MCP App; a build without that step serves a blank in-chat graph.
+
+**Environment variables.** None is required to boot; each missing one turns a feature down, not off the site.
+
+| Variable | Scope | Effect when absent |
+|---|---|---|
+| `OPENALEX_API_KEY` | server | OpenAlex fallback and author timelines don't work on Vercel. **Set it in production** (free at openalex.org/settings/api-key). |
+| `S2_API_KEY` | server | Semantic Scholar shared public pool, with retry and backoff; new papers are slower and can hit the 503 "busy, retrying" screen under load |
+| `BLOB_READ_WRITE_TOKEN` or a connected Blob store | server | Long storage off: every cold paper is re-scraped |
+| `GITHUB_TOKEN` | server | `repo_map` uses GitHub's unauthenticated limit (60 requests/hour per IP) |
+| `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` | build-time (public) | Analytics is a no-op. `NEXT_PUBLIC_*` values are inlined at build: **redeploy after changing them** |
+| `NEXT_PUBLIC_SITE_URL` | build-time (public) | Defaults to `https://lineage-graph.vercel.app`; set it on a fork or custom domain so OG images and canonical links point at you |
+| `S2_BASE_URL`, `OPENALEX_BASE_URL` | server | Defaults to the public APIs; override only for tests or a proxy |
+
+**Function limits.** `/api/graph` and `/api/author` cap at 25 s, `/api/author/search` at 15 s, `/mcp` and `/api/repo` at 60 s (`repo_map` builds up to 8 graphs within a 40 s budget). Successful API responses are CDN-cached for 1 day (`s-maxage=86400`, stale-while-revalidate 7 days).
+
+**Analytics.** Browser events go through the `/ingest` rewrite to PostHog US (see `next.config.ts`); keep `skipTrailingSlashRedirect: true` or ingestion breaks. PostHog project 199170 is shared with other apps: filter on `app=lineage` (dashboard "Lineage usage"). MCP calls are sent personless after the response, adding 0 ms.
+
+**No rate-limit rule** is configured (ADR 0005); stored papers and the CDN absorb repeat traffic.
+
+**Smoke test after deploy.**
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" https://lineage-graph.vercel.app/abs/1706.03762
+```
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" https://lineage-graph.vercel.app/publish
+```
+Both should print `200`; then open `/abs/1706.03762` and check the graph draws and ⌘K opens.
+
+**Rollback.** Promote the previous production deployment in Vercel (Deployments → ⋯ → Promote) or redeploy the previous tag. No database migrations exist; Blob entries are versioned by key, so rolling back is safe.
+
+### Known limits
+- Papers Semantic Scholar has no references for fall back to OpenAlex; some still show few branches.
+- The first view of a never-seen paper can take several seconds (live scrape); repeat views are cached.
+- Analytics has no consent banner; it stores no names or emails, and Lineage has no accounts.
+
+[1.0.0]: https://github.com/MAKaminski/lineage/releases/tag/v1.0.0
