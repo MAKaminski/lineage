@@ -22,7 +22,8 @@
     "seeds:build": "tsx scripts/seeds-build.ts",
     "lineage": "node bin/lineage.ts",
     "measure": "tsx scripts/measure.ts",
-    "arch": "tsx scripts/arch-tables.ts"
+    "arch": "tsx scripts/arch-tables.ts",
+    "traffic:snapshot": "tsx scripts/traffic-snapshot.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/ext-apps": "2.0.4",

@@ -334,11 +334,22 @@ processes:
   - id: MW.analytics.track
     layer: middleware
     status: mvp
-    trigger: "client: FE.paper.render, PaperLoader failure, every registry command run, FE.author.render, FE.repo.render, FE.publish.render; server: every MCP tool call"
+    trigger: "client: FE.paper.render, the footer and /publish GitHub links, PaperLoader failure, every registry command run, FE.author.render, FE.repo.render, FE.publish.render; server: every MCP tool call"
     input: "event: keyof Events | keyof ServerEvents (typed maps in src/lib/analytics*.ts) + its props"
     processing: "rule: no token → no-op; client posthog.capture; server posthog-node capture after the response (next/server after()), personless, fresh distinct id per call"
-    output: "PostHog events: paper_viewed, paper_load_failed, command_run, author_timeline_viewed, repo_mapped, publish_step_toggled, publish_venue_selected, publish_copied, publish_lineage_opened, mcp_tool_called"
+    output: "PostHog events: paper_viewed, paper_load_failed, command_run, author_timeline_viewed, repo_mapped, publish_step_toggled, publish_venue_selected, publish_copied, publish_lineage_opened, github_clicked, mcp_tool_called"
     fails_as: "send error swallowed; never fails the request or the tool call"
     accept: "tsc: an unknown event or missing prop does not compile; src/app/mcp/route.test.ts passes unchanged with tracking wrapped around all 7 tools"
     budget: "0 ms added to responses, $0"
     code: src/lib/analytics.ts
+  - id: IN.traffic.snapshot
+    layer: infrastructure
+    status: mvp
+    trigger: .github/workflows/traffic.yml cron 06:17 UTC daily, or workflow_dispatch; locally pnpm traffic:snapshot
+    input: "GH_TRAFFIC_TOKEN (fine-grained, Administration: read); GitHub /traffic/views, /traffic/clones (per day, 14-day window), /traffic/popular/referrers, /traffic/popular/paths (14-day totals), /stargazers (star+json, starred_at)"
+    processing: "rule: map payloads to rows, upsert by key (date | snapshot_date+referrer | snapshot_date+path | login), sort, write CSV"
+    output: "data branch traffic/{views,clones,referrers,paths,stars}.csv; one commit per day with a change, none without"
+    fails_as: "no token → exit 1; any GitHub non-2xx or 15 s timeout → exit 2, nothing written, the run shows red in Actions"
+    accept: "scripts/traffic-lib.test.ts: golden (overlap replaced), edge (two snapshot days kept), must-refuse (null user, duplicate star) — 100%"
+    budget: "< 30 s per run, $0 (Actions on a public repo)"
+    code: scripts/traffic-snapshot.ts

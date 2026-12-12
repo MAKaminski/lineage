@@ -213,7 +213,7 @@ export function PublishGuide() {
             <OpenLineage />
           </Item>
         </ol>
-        <p className="mu" style={{ fontSize: 13, marginTop: 20 }}>Not affiliated with arXiv, medRxiv, bioRxiv, Zenodo, SSRN, ORCID or Semantic Scholar. Your ticks are saved only in this browser. Spot something out of date? <A href="https://github.com/MAKaminski/lineage/issues">Open an issue</A>.</p>
+        <p className="mu" style={{ fontSize: 13, marginTop: 20 }}>Not affiliated with arXiv, medRxiv, bioRxiv, Zenodo, SSRN, ORCID or Semantic Scholar. Your ticks are saved only in this browser. Spot something out of date? <a href="https://github.com/MAKaminski/lineage/issues" target="_blank" rel="noreferrer" onClick={() => track("github_clicked", { from: "publish_issues", path: "/publish" })}>Open an issue</a>.</p>
       </main>
       <Footer />
     </div>
