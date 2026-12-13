@@ -95,6 +95,7 @@ pnpm lineage paper map s2:2e9d221c206e9503ceb452302d68d10e293f2a10   # … or Se
 pnpm lineage author search "Ashish Vaswani"
 pnpm lineage author timeline A5103024730
 pnpm lineage repo map moov-io/watchman     # the papers behind a GitHub repo
+pnpm lineage highlights list               # trending this week (--post: ready-to-paste text, --json: GET /api/highlights)
 ```
 
 Every command takes `--json` and returns the same schema as the API route it calls. `LINEAGE_API` points the CLI at another deployment.

@@ -1,0 +1,21 @@
+{
+  "_comment": "Synthetic, hand-written rows shaped like the HogQL results in src/lib/posthog-query.ts (columns: key, label, cur_people, prev_people, cur_views). Not real traffic. Read only when HIGHLIGHTS_SOURCE=fixture (local dev, tests).",
+  "papers": [
+    ["1706.03762", "Attention Is All You Need", 41, 38, 63],
+    ["2605.15156", "MeMo: Memory as a Model", 29, 6, 44],
+    ["2106.09685", "LoRA: Low-Rank Adaptation of Large Language Models", 17, 15, 21],
+    ["2005.11401", "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", 12, 0, 14],
+    ["2202.05262", null, 9, 11, 10],
+    ["not a key <script>", "junk", 30, 0, 30],
+    ["2310.06825", "Solo lookup", 1, 0, 1]
+  ],
+  "authors": [
+    ["A5103024730", "Ashish Vaswani", 8, 7, 9],
+    ["A5000000002", "Example Author", 5, 1, 6],
+    ["A9999999999", "One person looked", 1, 0, 1]
+  ],
+  "repos": [
+    ["huggingface/transformers", null, 6, 2, 6],
+    ["moov-io/watchman", null, 3, 0, 3]
+  ]
+}

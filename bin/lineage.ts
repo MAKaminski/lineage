@@ -68,6 +68,7 @@ async function run(cmd: Command, flags: Record<string, string | boolean>, pos: s
   }
   if (cmd.noun === "author") return runAuthor(cmd, flags, pos);
   if (cmd.noun === "repo") return runRepo(flags, pos);
+  if (cmd.noun === "highlights") return runHighlights(flags);
   const raw = pos[0];
   if (!raw) throw new UserError(`missing <paper>. Try: lineage ${cmd.noun} ${cmd.verb} 2605.15156 (or doi:10.x/y, s2:<id>)`);
   const p = parsePaper(raw);
@@ -133,6 +134,29 @@ async function runRepo(flags: Record<string, string | boolean>, pos: string[]) {
   if (r.dois.length) out(c("2", `  + ${r.dois.length} DOI${r.dois.length > 1 ? "s" : ""} not on arXiv (not mapped)`));
   for (const w of r.warnings) err(c("33", `  ! ${w}`));
   out(`open in browser: ${API}/repo/${r.repo.fullName}`);
+}
+
+type HI = { kind: string; key: string; label: string; href: string; people: number; prevPeople: number; isNew: boolean };
+type HL = { status: "ok" | "empty" | "off" | "unavailable"; generatedAt: string | null; papers: HI[]; authors: HI[]; repos: HI[]; post: string; note: string };
+
+/** lineage highlights list (ADR 0013). Exit 2 when the source is unavailable; off/empty is not an error (exit 0). */
+async function runHighlights(flags: Record<string, string | boolean>) {
+  const { text, data } = await getJson("/api/highlights");
+  const h = data as HL;
+  if (h.status === "unavailable") throw new UpstreamError(h.note);
+  if (flags.json) return out(text.trim());
+  if (flags.post) return out(h.post || h.note);
+  if (h.status !== "ok") return out(c("2", h.note));
+  out(c("2", `trending on lineage · last 7 days · updated ${h.generatedAt?.slice(0, 10) ?? "?"}`));
+  for (const [title, items] of [["papers", h.papers], ["authors", h.authors], ["repos", h.repos]] as const) {
+    if (!items.length) continue;
+    out(c("1", title));
+    items.forEach((i, n) => {
+      const d = i.isNew ? c("32", "new") : i.people > i.prevPeople ? c("32", `↑${i.people - i.prevPeople}`) : i.people < i.prevPeople ? c("2", `↓${i.prevPeople - i.people}`) : c("2", "=");
+      out(`  ${n + 1}. ${i.kind === "repo" ? "" : c("33", i.key.padEnd(12)) + " "}${i.label.slice(0, 60)} ${c("2", `${i.people} people`)} ${d}`);
+    });
+  }
+  out(`open in browser: ${API}/#trending`);
 }
 
 type Cand = { id: string; name: string; works: number; citedBy: number; orcid: string | null; institution: string | null };

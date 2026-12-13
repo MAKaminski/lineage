@@ -82,7 +82,7 @@ export function AuthorView({ t }: { t: AuthorTimeline }) {
     return [...m.entries()];
   }, [shown]);
   const a = t.author;
-  useEffect(() => { track("author_timeline_viewed", { author_id: t.author.id, works: t.works.length }); }, [t]);
+  useEffect(() => { track("author_timeline_viewed", { author_id: t.author.id, author_name: t.author.name, works: t.works.length }); }, [t]);
   const present = TYPES.filter(({ t: ty }) => t.works.some((w) => w.type === ty));
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>

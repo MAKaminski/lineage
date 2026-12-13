@@ -13,6 +13,7 @@ import { paperText, paperViewModel, type PaperTab } from "@/mcp/paper";
 import { VIEW_URI, viewHtml } from "@/mcp/view";
 import { pathOfKey, sourceLabel } from "@/lib/parse";
 import { serverTrack } from "@/lib/analytics-server";
+import { readHighlights } from "@/lib/highlights";
 
 export const maxDuration = 60; // repo_map builds up to 8 graphs sequentially (BUDGET_MS 40 s)
 
@@ -164,12 +165,24 @@ const handler = (req: Request) => {
         }),
       );
 
+      // ---- highlights_list (ADR 0013) ----
+      const hl = byId("highlights.list");
+      server.registerTool(
+        mcpToolName(hl),
+        { title: hl.title, description: `${hl.help}. Only lookups that opened a real paper, author or repo are counted. Returns ready-to-paste post text too.`, inputSchema: z.object({}), annotations: READ_ONLY },
+        tracked(mcpToolName(hl), async () => {
+          const h = await readHighlights();
+          if (h.status === "unavailable") return fail(h.note);
+          return { content: [{ type: "text", text: h.post || h.note }], structuredContent: { ...h } };
+        }),
+      );
+
       // ---- the view (MCP Apps ui:// resource) ----
       registerAppResource(server, "Lineage graph view", VIEW_URI, { mimeType: RESOURCE_MIME_TYPE, description: "Interactive lineage graph, blame and stakes" }, async () => ({
         contents: [{ uri: VIEW_URI, mimeType: RESOURCE_MIME_TYPE, text: viewHtml(origin), _meta: { ui: { csp: { resourceDomains: [origin] }, prefersBorder: false } } }],
       }));
     },
-    { serverInfo: { name: "lineage", version: "1.0.0" }, instructions: "Lineage draws an arXiv paper's references as git-style idea branches. Use paper_map for the graph, paper_blame for the people, paper_stakes for each branch's share; author_search then author_timeline for a researcher's works; repo_map for the papers a GitHub repo cites. Every number is a rule (points = 1 + 2·influential + 1·methodology), no model guesses." },
+    { serverInfo: { name: "lineage", version: "1.0.0" }, instructions: "Lineage draws an arXiv paper's references as git-style idea branches. Use paper_map for the graph, paper_blame for the people, paper_stakes for each branch's share; author_search then author_timeline for a researcher's works; repo_map for the papers a GitHub repo cites; highlights_list for what people looked up on Lineage this week. Every number is a rule (points = 1 + 2·influential + 1·methodology), no model guesses." },
   )(req);
 };
 

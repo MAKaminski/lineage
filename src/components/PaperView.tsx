@@ -36,7 +36,7 @@ export function PaperView({ g, initialTab = "graph" }: { g: Graph; initialTab?: 
   const timer = useRef<ReturnType<typeof setInterval>>(undefined);
   useEffect(() => () => clearInterval(timer.current), []);
   useEffect(() => {
-    track("paper_viewed", { paper_key: g.head.key, source: g.meta.source, refs: g.stats.refs, branches: g.branches.length, people: g.people.length });
+    track("paper_viewed", { paper_key: g.head.key, title: g.head.title, source: g.meta.source, refs: g.stats.refs, branches: g.branches.length, people: g.people.length });
   }, [g]);
   useEffect(() => {
     // Pages are static, so ?tab= is read after hydration (external state → callback).

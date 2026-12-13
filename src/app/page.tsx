@@ -4,6 +4,11 @@ import { CommandBar, Footer, ThemeButton } from "@/components/Shell";
 import { PaletteHint } from "@/components/PaletteHint";
 import { SITE } from "@/lib/site";
 import { TourVideo, TOUR_YOUTUBE_URL } from "@/components/TourVideo";
+import { Trending } from "@/components/Trending";
+import { readHighlights } from "@/lib/highlights";
+
+/** ISR: re-read the stored highlights at most hourly (ADR 0013 H7). */
+export const revalidate = 3600;
 
 const SHOWS: Record<string, string> = {
   "1706.03762": "the root: a dense blame",
@@ -20,7 +25,8 @@ const FEATURES: [string, string, string][] = [
 ];
 const BOOKMARKLET = `javascript:location.href=location.href.replace(/^https?:\\/\\/(www\\.)?arxiv\\.org/,'https://${SITE.host}')`;
 
-export default function Landing() {
+export default async function Landing() {
+  const highlights = await readHighlights();
   const seeds = [...seedIndex].reverse(); // newest first, like git log
   return (
     <div className="land">
@@ -81,6 +87,8 @@ export default function Landing() {
             </div>
           ))}
         </div>
+
+        <Trending h={highlights} />
 
         <h2 id="seeds" style={{ fontSize: 20, margin: "48px 0 4px", fontWeight: 600 }}>Start with a mapped history</h2>
         <p className="mono mu" style={{ fontSize: 12.5, margin: "0 0 14px" }}>branch: memory/ · how language models learned to remember</p>
