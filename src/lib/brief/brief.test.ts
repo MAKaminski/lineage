@@ -135,3 +135,10 @@ describe("AI.brief.write (HTTP contract, model faked)", () => {
     expect(unstring({ purpose: "{not json" })).toEqual({ purpose: "{not json" });
   });
 });
+
+describe("fixtures/brief/brief.json (used by e2e)", () => {
+  it("is a valid stored Brief", async () => {
+    const { Brief } = await import("./schema");
+    expect(Brief.safeParse(JSON.parse(readFileSync("fixtures/brief/brief.json", "utf8"))).success).toBe(true);
+  });
+});
