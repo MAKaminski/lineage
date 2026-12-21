@@ -1,0 +1,100 @@
+{
+ "v": 1,
+ "key": "1706.03762",
+ "arxivId": "1706.03762",
+ "title": "Attention Is All You Need",
+ "source": "arxiv-html",
+ "partial": false,
+ "purpose": "Prove that a model built only on attention, with no recurrence or convolution, translates better and trains faster than the best recurrent models.",
+ "discovered": [
+  "The big Transformer scores 28.4 BLEU on WMT 2014 English-German, over 2 BLEU above the previous best including ensembles.",
+  "It reaches 41.8 BLEU on English-French after 3.5 days of training on eight GPUs.",
+  "Training cost is a small fraction of the best previous models (2.3 · 10^19 FLOPs for the big model)."
+ ],
+ "dollars": {
+  "summary": "Cutting training to 3.5 days on 8 GPUs makes each model iteration roughly an order of magnitude cheaper.",
+  "math": [
+   "8 GPUs × 84 h = 672 GPU-hours per run",
+   "672 × $2.00/GPU-hour = $1,344 per run",
+   "vs ~10× compute for prior SOTA ≈ $13,440 per run"
+  ],
+  "assumptions": [
+   "Assumed: $2.00 per GPU-hour",
+   "Assumed: prior SOTA needs ~10× the compute (from the paper's cost table)"
+  ]
+ },
+ "metrics": [
+  {
+   "label": "EN-DE BLEU",
+   "value": 28.4,
+   "baseline": 26.36,
+   "baselineName": "ConvS2S ens.",
+   "betterIs": "higher"
+  },
+  {
+   "label": "EN-FR BLEU",
+   "value": 41.8,
+   "baseline": 41.29,
+   "baselineName": "ConvS2S ens.",
+   "betterIs": "higher"
+  }
+ ],
+ "flow": [
+  {
+   "step": "Embed",
+   "detail": "Tokens + sinusoidal positions"
+  },
+  {
+   "step": "Encode",
+   "detail": "6 layers of self-attention + feed-forward"
+  },
+  {
+   "step": "Decode",
+   "detail": "Masked self-attention, then attention over the encoder"
+  },
+  {
+   "step": "Predict",
+   "detail": "Softmax over the vocabulary"
+  }
+ ],
+ "benefits": [
+  "Parallel training across the sequence",
+  "Higher BLEU at lower cost"
+ ],
+ "costs": [
+  "Attention cost grows with the square of sequence length",
+  "Evaluated on translation and parsing only"
+ ],
+ "tables": [
+  {
+   "caption": "Table 2: BLEU and training cost.",
+   "rows": [
+    [
+     "Model",
+     "EN-DE",
+     "EN-FR"
+    ],
+    [
+     "ConvS2S Ensemble",
+     "26.36",
+     "41.29"
+    ],
+    [
+     "Transformer (big)",
+     "28.4",
+     "41.8"
+    ]
+   ]
+  }
+ ],
+ "unverified": [],
+ "model": "claude-sonnet-5-5",
+ "generatedAt": "2026-12-21T15:00:00.000Z",
+ "usage": {
+  "input": 11800,
+  "output": 1900,
+  "cacheRead": 0,
+  "cacheWrite": 0,
+  "usd": 0.0639
+ }
+}

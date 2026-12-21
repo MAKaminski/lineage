@@ -36,8 +36,9 @@ Decisions: [`.claude/decisions/0001-lineage-mvp-build.md`](.claude/decisions/000
 | `/api/author/search` | JSON `AuthorCandidate[]` | UI, CLI | None | OpenAlex (1 call) |
 | `/api/author/[id]` | JSON `AuthorTimeline` | UI, CLI | None | OpenAlex (2+ calls) |
 | `/api/graph/[id]` | JSON `Graph` | UI, CLI | None | Blob long storage; on first view Semantic Scholar (2 calls), then saved |
+| `/api/brief/[id]` | JSON `Brief` (ADR 0014): purpose, findings, dollars, metrics, flow, benefits, costs, tables | UI (every paper lookup), MCP `paper_brief`, Export JSON | None (cost bounded by `BRIEF_DAILY_USD`) | Blob `briefs/v1/{id}.json`; on first lookup arXiv HTML (1 call, abstract fallback) + Vercel AI Gateway (OIDC, 1 Sonnet 5.5 call), then saved; CDN 30 d |
 | `/api/og/[id]` | 1200×630 PNG share card | OG tags, ⌘K | None | `/api/graph/[id]` via CDN |
-| `/mcp` | Remote MCP server (streamable HTTP, stateless): 7 tools (incl. `repo_map`, ADR 0007; `highlights_list`, ADR 0013) + the `ui://lineage/paper.html` MCP App view (ADR 0006) | Claude custom connector, Claude Code, any MCP client | None | `serveGraph` (same path as `/api/graph`), OpenAlex for author tools |
+| `/mcp` | Remote MCP server (streamable HTTP, stateless): 8 tools (incl. `repo_map`, ADR 0007; `highlights_list`, ADR 0013; `paper_brief`, ADR 0014) + the `ui://lineage/paper.html` MCP App view (ADR 0006) | Claude custom connector, Claude Code, any MCP client | None | `serveGraph` (same path as `/api/graph`), OpenAlex for author tools |
 | `/mcp/app-with-deps.js` | MCP Apps bridge (copied from `@modelcontextprotocol/ext-apps` at build, CORS `*`, 1 d cache) | The in-chat view | None | static |
 
 States of `#trending` (ADR 0013): **ok** (papers list full width, authors + repos below), **partial** (only lists with items render), **empty** / **off** (one line: "Trending fills in once the daily job has run." / "Nothing reached 2 people this week yet."), **unavailable** (one muted line; rest of `/` unaffected). Server-rendered, so no loading state. Mockups from the running app in fixture mode: `docs/trending/` (ok desktop, ok mobile, off).
@@ -67,6 +68,7 @@ States per paper view: **loading** (clone log), **ready**, **partial** (banner: 
 | Map a paper (log --graph) | /abs/[id]?tab=graph | `1` | `GET /api/graph/[id]` | clone-log skeleton | FE.url.parse, MW.graph.build, FE.paper.render |
 | blame — who the lineage traces back to | /abs/[id]?tab=blame | `2` | `GET /api/graph/[id]` | clone-log skeleton | MW.people.rank, FE.paper.render |
 | stakes — cap table of ideas | /abs/[id]?tab=stakes | `3` | `GET /api/graph/[id]` | clone-log skeleton | MW.branch.assign, FE.paper.render |
+| brief — purpose, findings, dollars | /abs/[id]?tab=brief | `4` | `GET /api/brief/[id]` | new tab / toast | MW.brief.serve, BE.brief.store, MW.brief.budget, MW.brief.extract, AI.brief.write, MW.brief.validate, FE.brief.render |
 | merges — where idea branches converge | /abs/[id]?tab=graph | ⌘K | `GET /api/graph/[id]` | clone-log skeleton | MW.merge.assign, MW.merge.base, FE.paper.render |
 | Checkout (re-root on a paper) | /abs/[id] | `Enter` | `GET /api/graph/[id]` | clone-log skeleton | FE.url.parse, MW.graph.build, FE.paper.render |
 | Find an author | /author?q=[name] | ⌘K | `GET /api/author/search?q=` | new tab / toast | FE.url.parse, MW.author.search |
@@ -222,6 +224,7 @@ flowchart LR
 | Product / feature | Components | Data it owns | Models / agents |
 |---|---|---|---|
 | Paper view (`log --graph`, `blame`, `stakes`) | `PaperView`, `GitGraph`, `Panels`, `layout.ts` | none (reads `Graph`) | none: Tier 0 rules |
+| Brief (ADR 0014) | `brief` tab + Purpose strip (`BriefPanel`, `StandaloneBrief` when the graph is unavailable), `/api/brief`, `brief/serve.ts`, `extract.ts`, `write.ts`, `validate.ts`, `brief/store.ts`; MCP `paper_brief`; Export JSON carries it | Blob `briefs/v1/{id}.json` (Brief, kept forever) + `briefs/spend/{day}.json` (daily ledger) | **AI.brief.write: Sonnet 5.5 via Vercel AI Gateway (OIDC, no stored key), thinking off, 1 call per new paper, ≈ $0.044; capped at $1/day.** Extract, budget and validate are Tier 0 rules around it |
 | Graph build | `/api/graph`, `build.ts`, `s2.ts`, `openalex.ts`, `store.ts`, `graph.ts` + rule steps | Blob `bundles/v1/{id}.json` (RawBundle); CDN-cached `Graph` | none |
 | Seeds | `scripts/seeds-build.ts`, `fixtures-min.ts` | `public/seeds/*`, `fixtures/min/*` | none |
 | Share card | `/api/og` | CDN-cached PNG | none |
@@ -426,6 +429,34 @@ sequenceDiagram
     API-->>User: Highlights JSON (post, postShort)
 ```
 
+### Brief: first lookup vs stored (ADR 0014)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant User as Visitor / MCP client
+    participant CDN as CDN
+    participant API as /api/brief/[id] (MW.brief.serve)
+    participant Blob as Blob briefs/
+    participant Rules as rules (budget · extract · validate)
+    participant arXiv as arxiv.org/html
+    participant AI as AI Gateway → Sonnet 5.5 (AI.brief.write, Tier 3)
+    User->>CDN: GET /api/brief/2612.13142 (fired on every paper lookup)
+    CDN-->>User: HIT → stored Brief (p95 100 ms, $0)
+    CDN->>API: miss
+    API->>Blob: get briefs/v1/{id}.json (BE.brief.store, est. ≤ 100 ms)
+    Blob-->>API: Brief → 200, s-maxage 30 d
+    API->>Blob: get briefs/spend/{day}.json (MW.brief.budget)
+    API-->>User: 429 budget if spent + $0.10 > cap
+    API->>arXiv: GET /html/{id} (MW.brief.extract, timeout 12 s)
+    arXiv-->>API: LaTeXML → PaperText ≤ 48K chars + tables
+    API->>AI: write_brief forced tool call, Bearer OIDC, cached system prefix (timeout 50 s, est. 30–40 s, ≈ $0.044)
+    AI-->>API: BriefDraft (zod)
+    API->>Rules: MW.brief.validate: numbers must be printed in the paper (< 5 ms)
+    API->>Blob: put Brief + add spend
+    API-->>User: Brief
+```
+
 ### Publish seeds
 ```mermaid
 sequenceDiagram
@@ -523,6 +554,13 @@ stateDiagram-v2
 | BE.highlights.store | back-end | mvp | MW.highlights.refresh (put), MW.highlights.read (get) | stored payload (~3 KB) | 1 put/day, ≤ 24 gets/day (ISR + API cache), $0 | `src/lib/highlights.ts` |
 | MW.highlights.read | middleware | mvp | / render (ISR 1 h), GET /api/highlights, CLI highlights list, MCP highlights_list | Highlights; API cached s-maxage=3600 swr=86400 (unavailable: 300) | warm (CDN) ≤ 50 ms; miss = 1 Blob get, est. ≤ 300 ms; $0 | `src/app/api/highlights/route.ts` |
 | FE.highlights.render | front-end | mvp | / render | #trending section on / | server-rendered, 0 KB client JS, $0 | `src/components/Trending.tsx` |
+| MW.brief.serve | middleware | mvp | GET /api/brief/[id] (every paper lookup fires it), paper_brief MCP tool | Brief (CDN s-maxage 30 d) \| BriefError {kind: bad_id\|not_arxiv\|not_found\|budget\|not_configured\|upstream}; state: absent → written (stored forever) | stored: p95 TBD — measure with route logs (est. ≤ 150 ms, $0) · first lookup: arXiv fetch ≤ 2 s + Sonnet est. 30–40 s, ≈ $0.044 | `src/lib/brief/serve.ts` |
+| BE.brief.store | back-end | mvp | called by MW.brief.serve and MW.brief.budget | Brief \| null; Spend {usd, n}; state: absent → stored (kept forever) | ≈ 6–15 KB per brief; $0 at expected volume | `src/lib/brief/store.ts` |
+| MW.brief.budget | middleware | mvp | before any model call in MW.brief.serve | go \| 429 budget | < 100 ms, $0 | `src/lib/brief/serve.ts` |
+| MW.brief.extract | middleware | mvp | MW.brief.serve on a miss | PaperText {title, source: arxiv-html\|arxiv-abstract, text, tables} | fetch ≤ 2 s (timeout 12 s), parse < 50 ms, $0 | `src/lib/brief/extract.ts` |
+| AI.brief.write | middleware-ai | mvp | MW.brief.serve after extract and budget | BriefDraft (zod-validated tool input) + usage {input, output, cacheRead, cacheWrite, usd} | ≈ 12K in × $2/M + 2K out × $10/M ≈ $0.044 per new paper (Gateway rates); TTFT TBD — measure; e2e est. 30–40 s | `src/lib/brief/write.ts` |
+| MW.brief.validate | middleware | mvp | after AI.brief.write | BriefDraft (metrics filtered) + unverified: string[] | < 5 ms, $0 | `src/lib/brief/validate.ts` |
+| FE.brief.render | front-end | mvp | paper page load (fetch fires on every lookup) · brief tab (4) · Purpose strip click | UI states loading → ready \| partial \| budget \| error | INP ≤ 200 ms, $0 | `src/components/BriefPanel.tsx` |
 <!-- /gen:processes -->
 
 ## 6. Operating envelope
@@ -568,5 +606,7 @@ Actuals measured 2026-11-28. Front-end rows: local production build (`next build
 ## 7. Cost
 
 Runtime: $0.00/day expected, $0.01/day ceiling (50 new papers/day, 500 views/day: 1,500 invocations/month vs 1M included; ~3 GB transfer vs 100 GB).
+
+Briefs (ADR 0014): ≈ $0.044 per new paper on Sonnet 5.5 through AI Gateway (12K in × $2/M + 2K out × $10/M), $0 for every later view (Blob + CDN). Billed to the team's AI Gateway credits. Hard ceiling `BRIEF_DAILY_USD` = $1.00/day ≈ 22 new papers/day ≈ $30/month max; at that point new briefs return 429 until 00:00 UTC and stored ones keep serving.
 
 Long storage (Blob, ADR 0002), at 50 new papers/day and 500 views/day: 1,500 puts/month, ≤ 15,000 gets/month (upper bound: every view a CDN miss; real misses ≈ 1 per paper per day + 1 per deploy), 41 MB/month growth. All inside the Hobby Blob allowance — TBD — verify the current limits at https://vercel.com/docs/vercel-blob/usage-and-pricing before relying on them. Caching never adds cost here: CDN hits are not invocations or Blob reads, so a longer TTL is cheaper, not dearer.

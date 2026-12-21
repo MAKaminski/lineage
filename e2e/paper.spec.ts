@@ -14,6 +14,10 @@ function watchErrors(page: Page) {
 async function stubGraphApi(page: Page) {
   await page.route("**/api/graph/**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: seedJson("2605.15156") }));
 }
+/** Every paper page fetches its brief; serve a fixture so no test calls a model (ADR 0014). */
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/brief/**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: readFileSync("fixtures/brief/brief.json", "utf8") }));
+});
 
 for (const id of SEEDS) {
   test.describe(`seed ${id}`, () => {
@@ -52,6 +56,11 @@ for (const id of SEEDS) {
       await expect(page.getByText("blame — who the lineage traces back to")).toBeVisible();
       await page.keyboard.press("3");
       await expect(page.getByText("stakes — the cap table")).toBeVisible();
+      // brief: Purpose strip above the tabs, then the Bottom line on tab 4
+      await expect(page.locator("[data-brief-strip]")).toBeVisible();
+      await page.keyboard.press("4");
+      await expect(page.locator('[data-brief-state="ready"]')).toBeVisible();
+      await expect(page.locator(".bline dt")).toHaveText(["Purpose", "Discovered", "Dollars"]);
       await page.keyboard.press("1");
 
       // checkout: select a commit that is on arXiv and re-root on it

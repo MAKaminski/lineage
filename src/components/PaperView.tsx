@@ -6,6 +6,7 @@ import { toAscii } from "@/lib/ascii";
 import { replayStops } from "@/lib/layout";
 import type { Graph, Primary } from "@/lib/schema";
 import { arxivLink, paperLink } from "@/lib/site";
+import { BriefPanel, BriefStrip, useBrief } from "./BriefPanel";
 import { GitGraph } from "./GitGraph";
 import { Blame, CommitLog, MiniStakes, RefFlow, ShowPanel, Stakes, StatTicker } from "./Panels";
 import { useCommands } from "./Providers";
@@ -13,8 +14,8 @@ import { Footer, Header } from "./Shell";
 import { idLabel, nodeKey, pathOfKey } from "@/lib/parse";
 import { track } from "@/lib/analytics";
 
-export type Tab = "graph" | "blame" | "stakes";
-const TABS: [Tab, string, string][] = [["graph", "log --graph", "paper.map"], ["blame", "blame", "paper.blame"], ["stakes", "stakes", "paper.stakes"]];
+export type Tab = "graph" | "blame" | "stakes" | "brief";
+const TABS: [Tab, string, string][] = [["graph", "log --graph", "paper.map"], ["blame", "blame", "paper.blame"], ["stakes", "stakes", "paper.stakes"], ["brief", "brief", "paper.brief"]];
 const FILTERS: (Primary | null)[] = [null, "methodology", "result", "background", "untyped"];
 
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -24,6 +25,7 @@ export function PaperView({ g, initialTab = "graph" }: { g: Graph; initialTab?: 
   const router = useRouter();
   const { register, toast } = useCommands();
   const [tab, setTabState] = useState<Tab>(initialTab);
+  const brief = useBrief(g.head.key, g.head.arxivId);
   const rows = useMemo(() => g.nodes.filter((n) => !n.kind).sort((a, b) => (b.year ?? -1) - (a.year ?? -1) || b.points - a.points), [g]);
   const skipped = useMemo(() => g.nodes.filter((n) => n.kind), [g]);
   const [sel, setSel] = useState<string | null>(() => [...g.nodes].sort((a, b) => b.points - a.points || (b.citationCount ?? 0) - (a.citationCount ?? 0))[0]?.id ?? null);
@@ -42,7 +44,7 @@ export function PaperView({ g, initialTab = "graph" }: { g: Graph; initialTab?: 
     // Pages are static, so ?tab= is read after hydration (external state → callback).
     const raf = requestAnimationFrame(() => {
       const t = new URLSearchParams(window.location.search).get("tab");
-      if (t === "blame" || t === "stakes") setTabState(t);
+      if (t === "blame" || t === "stakes" || t === "brief") setTabState(t);
     });
     return () => cancelAnimationFrame(raf);
   }, []);
@@ -94,6 +96,7 @@ export function PaperView({ g, initialTab = "graph" }: { g: Graph; initialTab?: 
     "paper.map": () => setTab("graph"),
     "paper.blame": () => setTab("blame"),
     "paper.stakes": () => setTab("stakes"),
+    "paper.brief": () => setTab("brief"),
     "paper.checkout": () => { const k = node && nodeKey(node); if (k) checkout(k); else toast("This commit has no Semantic Scholar record to open"); },
     "view.replay": replay,
     "view.next": () => move(1),
@@ -109,12 +112,12 @@ export function PaperView({ g, initialTab = "graph" }: { g: Graph; initialTab?: 
     "view.share": () => copy(window.location.href, "Link copied"),
     "view.card": () => window.open(`/api/og/${g.head.key}`, "_blank", "noopener"),
     "view.export": () => {
-      const url = URL.createObjectURL(new Blob([JSON.stringify(g, null, 1)], { type: "application/json" }));
+      const url = URL.createObjectURL(new Blob([JSON.stringify(brief.status === "ready" ? { ...g, brief: brief.brief } : g, null, 1)], { type: "application/json" }));
       const a = Object.assign(document.createElement("a"), { href: url, download: `lineage-${g.head.key.replace(/[/:]/g, "_")}.json` });
       a.click();
       URL.revokeObjectURL(url);
     },
-  }), [register, setTab, node, checkout, replay, move, copy, g, toast]);
+  }), [register, setTab, node, checkout, replay, move, copy, g, toast, brief]);
 
   const { run } = useCommands();
   const date = g.head.publicationDate ? new Date(g.head.publicationDate + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }) : g.head.year;
@@ -150,6 +153,8 @@ export function PaperView({ g, initialTab = "graph" }: { g: Graph; initialTab?: 
       {g.meta.refSource === "openalex" && <div className="banner" role="status">Semantic Scholar has no references for this paper, so they come from <b>OpenAlex</b>. OpenAlex records no citing sentences or citation types: every reference is <b>untyped</b> and scores 1 point. Branches still come from how the references cite each other.</div>}
       {allUntyped && g.meta.refSource !== "openalex" && <div className="banner" role="status">Semantic Scholar hasn&apos;t labeled this paper&apos;s citations yet, so every reference is <b>untyped</b>. Branches still come from how the references cite each other.</div>}
 
+      {tab !== "brief" && <BriefStrip s={brief} onOpen={() => setTab("brief")} />}
+
       <StatTicker g={g} />
 
       <main className="main">
@@ -181,6 +186,7 @@ export function PaperView({ g, initialTab = "graph" }: { g: Graph; initialTab?: 
           )}
           {tab === "blame" && <Blame g={g} />}
           {tab === "stakes" && <Stakes g={g} />}
+          {tab === "brief" && <BriefPanel s={brief} />}
         </div>
         <aside className="aside">
           <ShowPanel g={g} n={node} onCheckout={checkout} />

@@ -65,6 +65,14 @@ export const commands: Command[] = [
     processes: ["MW.branch.assign", "FE.paper.render"], returns: "Branch[]",
   },
   {
+    id: "paper.brief", noun: "paper", verb: "brief", title: "brief — purpose, findings, dollars",
+    help: "The paper's Bottom line: what it set out to prove, what it found (with its numbers) and what that is worth in dollars, plus metrics, flow, benefits, costs and tables",
+    surfaces: ["palette", "shortcut", "mcp"], shortcut: "4",
+    arg: { name: "paper", help: "arXiv id or URL" }, flags: [json],
+    route: "/abs/[id]?tab=brief", endpoint: "GET /api/brief/[id]",
+    processes: ["MW.brief.serve", "BE.brief.store", "MW.brief.budget", "MW.brief.extract", "AI.brief.write", "MW.brief.validate", "FE.brief.render"], returns: "Brief",
+  },
+  {
     id: "paper.merges", noun: "paper", verb: "merges", title: "merges — where idea branches converge",
     help: "Per branch pair, the most recent shared ancestor (merge-base), or independent at depth 1",
     surfaces: ["cli", "palette", "mcp"],
@@ -133,7 +141,7 @@ export const commands: Command[] = [
   { id: "view.ascii", noun: "view", verb: "ascii", title: "Copy ASCII graph", help: "Copy the graph as text for Slack, HN or GitHub", surfaces: ["palette", "shortcut"], shortcut: "a", route: "/abs/[id]", endpoint: "none", processes: [] },
   { id: "view.share", noun: "view", verb: "share", title: "Copy share link", help: "Copy this paper's lineage URL", surfaces: ["palette", "shortcut"], shortcut: "s", route: "/abs/[id]", endpoint: "none", processes: [] },
   { id: "view.card", noun: "view", verb: "card", title: "Open share card", help: "Open the social image for this paper", surfaces: ["palette"], route: "/abs/[id]", endpoint: "GET /api/og/[id]", processes: ["MW.og.render"] },
-  { id: "view.export", noun: "view", verb: "export", title: "Export JSON", help: "Download the Graph JSON", surfaces: ["palette", "shortcut"], shortcut: "e", route: "/abs/[id]", endpoint: "GET /api/graph/[id]", processes: ["MW.graph.build"], returns: "Graph" },
+  { id: "view.export", noun: "view", verb: "export", title: "Export JSON", help: "Download the Graph JSON, with the Brief when one exists", surfaces: ["palette", "shortcut"], shortcut: "e", route: "/abs/[id]", endpoint: "GET /api/graph/[id]", processes: ["MW.graph.build"], returns: "Graph" },
   // ---- app ----
   { id: "app.theme", noun: "app", verb: "theme", title: "Toggle light / dark", help: "Switch theme", surfaces: ["palette", "shortcut"], shortcut: "t", endpoint: "none", processes: [] },
   { id: "app.palette", noun: "app", verb: "palette", title: "Command palette", help: "Open ⌘K", surfaces: ["shortcut"], shortcut: "⌘K", endpoint: "none", processes: [] },

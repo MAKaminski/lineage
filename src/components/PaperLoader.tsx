@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Graph } from "@/lib/schema";
 import { pathOfKey } from "@/lib/parse";
+import { StandaloneBrief } from "./BriefPanel";
 import { PaperView } from "./PaperView";
 import { Empty, GenericError, Loading, UpstreamError } from "./States";
 import { track } from "@/lib/analytics";
@@ -41,9 +42,9 @@ export function PaperLoader({ id }: { id: string }) {
   const retry = useCallback(() => { setS({ k: "loading" }); setAttempt((a) => a + 1); }, []);
 
   if (s.k === "loading") return <Loading id={id} />;
-  if (s.k === "empty") return <Empty id={id} />;
+  if (s.k === "empty") return <><Empty id={id} /><StandaloneBrief id={id} /></>;
   if (s.k === "busy") return <UpstreamError key={attempt} id={id} retryAfter={s.retryAfter} onRetry={retry} autoRetry={attempt === 0} />;
-  if (s.k === "error") return <GenericError id={id} message={s.message} onRetry={retry} />;
-  if (s.g.nodes.length === 0) return <Empty id={id} />;
+  if (s.k === "error") return <><GenericError id={id} message={s.message} onRetry={retry} /><StandaloneBrief id={id} /></>;
+  if (s.g.nodes.length === 0) return <><Empty id={id} /><StandaloneBrief id={id} /></>;
   return <PaperView g={s.g} />;
 }

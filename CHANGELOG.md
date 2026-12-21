@@ -11,11 +11,13 @@ How to cut a release: bump `version` in `package.json`, add a section here (with
 ## [Unreleased]
 
 ### Added
+- **Brief** (ADR 0014): every arXiv paper now gets a Bottom line — **Purpose** (what the authors set out to prove), **Discovered** (findings with their printed numbers), **Dollars** (worked math with labeled assumptions) — then headline-metric bars, flow, benefits & costs, and the paper's tables. New `brief` tab (shortcut `4`), a Purpose strip above every tab, `GET /api/brief/[id]`, MCP tool `paper_brief`, and Export JSON now includes the brief. Works for papers Semantic Scholar hasn't indexed yet.
 - **Trending this week** (`/#trending`, ADR 0013): the papers, authors and repos people looked up on Lineage over the last 7 days, ranked by Tier 0 rules (score = people + rise vs last week; ≥ 2 people; top 5). Only lookups that opened a real record count; typed text is never logged or shown.
 - The same payload for other platforms: `GET /api/highlights` (CORS `*`, includes `post` and `postShort` ≤ 280 chars), CLI `lineage highlights list [--post] [--json]`, MCP tool `highlights_list`, ⌘K "Trending on Lineage".
 - `paper_viewed` now carries `title`; `author_timeline_viewed` carries `author_name` (the OpenAlex name of the resolved record).
 
 ### Deploy notes
+- Brief (ADR 0014): no new key. The model is called through Vercel AI Gateway with the deployment's OIDC token (the same identity Blob uses) and billed to the team's AI Gateway credits. Optional `BRIEF_DAILY_USD` (default `1`) and `BRIEF_MODEL` (default `anthropic/claude-sonnet-5.5`); `ANTHROPIC_API_KEY` or `AI_GATEWAY_API_KEY`, if ever set, take precedence. Smoke test: `curl https://lineage-graph.vercel.app/api/brief/2612.13142` (first call ~30–40 s, then instant).
 - New env vars (production): `POSTHOG_PERSONAL_API_KEY` (personal key, scope `query:read`), `CRON_SECRET` (any long random string; Vercel sends it to the cron). Optional `POSTHOG_PROJECT_ID` (default 199170). Neither is read on the request path.
 - `vercel.json` adds one cron: `/api/cron/highlights` daily at 06:00 UTC (Hobby allows daily). Needs the Blob store already connected (ADR 0002).
 - Until the first cron run, `/` shows "Trending fills in once the daily job has run." and `/api/highlights` returns `status: "off"`.
