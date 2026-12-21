@@ -189,6 +189,8 @@ export const RawBundle = z.object({
   references: z.array(RawReference),
   /** ref → refs it cites (s2 paperIds). null = batch call failed → lanes mode. */
   refEdges: z.array(z.object({ id: z.string(), refs: z.array(z.string()) })).nullable(),
+  /** When S2 answered (ADR 0015). Absent on bundles saved before 2026-12-21: the store fills it from the Blob upload time. */
+  fetchedAt: z.string().optional(),
   /** Where the references came from. Absent = Semantic Scholar (all bundles before ADR 0003). */
   refSource: RefSource.optional(),
 });

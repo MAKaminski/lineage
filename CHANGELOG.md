@@ -10,6 +10,9 @@ How to cut a release: bump `version` in `package.json`, add a section here (with
 
 ## [Unreleased]
 
+### Changed
+- **Semantic Scholar is asked once, then remembered** (ADR 0015): every answer is kept in Blob with its time. Complete papers refresh after 90 days; a paper S2 hasn't indexed, a DOI lookup, a 0-reference or throttled scrape are no longer re-asked on every view. If S2 errors on a refresh, the stored graph is served instead.
+
 ### Added
 - **All briefs** at `/briefs` (header + footer + ⌘K), `GET /api/briefs`, MCP `briefs_list`; and a **live strip** on the home page showing the last 5 papers someone briefed, refreshed every 30 s. Briefs written before a table-cleanup change are re-parsed for $0 on their next view (ADR 0014 B11–B13).
 - **Brief** (ADR 0014): every arXiv paper now gets a Bottom line — **Purpose** (what the authors set out to prove), **Discovered** (findings with their printed numbers), **Dollars** (worked math with labeled assumptions) — then headline-metric bars, flow, benefits & costs, and the paper's tables. New `brief` tab (shortcut `4`), a Purpose strip above every tab, `GET /api/brief/[id]`, MCP tool `paper_brief`, and Export JSON now includes the brief. Works for papers Semantic Scholar hasn't indexed yet.
