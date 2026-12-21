@@ -31,7 +31,7 @@ let after = before;
 for (const [k, v] of Object.entries(blocks)) {
   const re = new RegExp(`(<!-- gen:${k} -->)[\\s\\S]*?(<!-- /gen:${k} -->)`);
   if (!re.test(after)) problems.push(`ARCHITECTURE.md missing gen:${k} block`);
-  after = after.replace(re, `$1\n${v}\n$2`);
+  after = after.replace(re, (_m, open: string, close: string) => `${open}\n${v}\n${close}`); // function form: "$1"/"$2" in budgets ("$2/M") are text, not capture groups
 }
 if (process.argv.includes("--check")) {
   if (after !== before) problems.push("ARCHITECTURE.md generated blocks are stale (run pnpm arch)");
