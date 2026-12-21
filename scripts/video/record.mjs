@@ -53,7 +53,7 @@ async function clickLoc(page, loc) { await moveTo(page, loc); await sleep(180); 
   await ctx.addInitScript(CURSOR);
   await ctx.addInitScript(() => { try { localStorage.setItem('theme', 'dark'); } catch {} });
   const page = await ctx.newPage();
-  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/', { waitUntil: 'load' }); await sleep(1500);
   await page.mouse.move(900, 600);
 
   const cdp = await ctx.newCDPSession(page);
@@ -85,7 +85,7 @@ async function clickLoc(page, loc) { await moveTo(page, loc); await sleep(180); 
     await page.evaluate(() => { const o = document.getElementById('__card'); o.style.opacity = '0'; setTimeout(() => o.remove(), 650); });
   });
 
-  const input = page.getByRole('textbox', { name: 'arXiv URL, id or author name' });
+  const input = page.getByRole('textbox', { name: /^arXiv URL/ });
   await scene('paste', async () => {
     await clickLoc(page, input);
     await page.keyboard.press('Control+A');
@@ -108,7 +108,7 @@ async function clickLoc(page, loc) { await moveTo(page, loc); await sleep(180); 
   await scene('stakes', async () => { await clickLoc(page, page.getByRole('tab', { name: /stakes/i })); await sleep(1600); await page.mouse.move(640, 420, { steps: 30 }); });
 
   await scene('author', async () => {
-    const box = page.getByRole('textbox', { name: 'arXiv URL, id or author name' });
+    const box = page.getByRole('textbox', { name: /^arXiv URL/ });
     await clickLoc(page, box);
     await page.keyboard.press('Control+A');
     await page.keyboard.type('Ashish Vaswani', { delay: 60 });
@@ -134,8 +134,40 @@ async function clickLoc(page, loc) { await moveTo(page, loc); await sleep(180); 
     await page.mouse.move(760, 430, { steps: 30 });
   });
 
+  // v2 (ADR 0014): the Brief on a finance paper with a stored brief (0 model calls while filming), then the live strip and /briefs.
+  await scene('brief', async () => {
+    const box = page.getByRole('textbox', { name: /^arXiv URL/ });
+    await clickLoc(page, box);
+    await page.keyboard.press('Control+A');
+    await page.keyboard.type('arxiv.org/abs/2612.30145', { delay: 45 });
+    await sleep(250);
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/\/abs\/2612\.30145/);
+    await page.locator('[data-paper-view][data-ready]').waitFor();
+    await sleep(500);
+    await clickLoc(page, page.getByRole('tab', { name: 'brief' }));
+    await page.locator('[data-brief-state="ready"]').waitFor();
+    await sleep(1800);
+    await page.mouse.move(700, 470, { steps: 25 });
+    await page.locator('[data-brief-state="ready"]').evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' }));
+    await sleep(2600);
+    await page.mouse.wheel(0, 300);
+  }, 9);
+
+  await scene('live', async () => {
+    await page.goto(BASE + '/', { waitUntil: 'load' }); await sleep(1500);
+    const strip = page.locator('[data-live-briefs]');
+    await strip.scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 120);
+    await sleep(1400);
+    await clickLoc(page, strip.getByRole('link', { name: /all\s*briefs/ }));
+    await page.waitForURL(/\/briefs$/);
+    await sleep(600);
+    await page.mouse.move(520, 420, { steps: 25 });
+  });
+
   await scene('outro', async () => {
-    await page.evaluate(card('Find your favorite papers, and everything that went into making them.', 'Free · open source', 'lineage-graph.vercel.app'));
+    await page.evaluate(card('Find your favorite papers, what they found, and everything that went into making them.', 'Free · open source', 'lineage-graph.vercel.app'));
   });
 
   await cdp.send('Page.stopScreencast');
