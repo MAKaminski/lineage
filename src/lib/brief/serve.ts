@@ -48,7 +48,8 @@ export async function serveBrief(raw: string, deps: BriefDeps = {}): Promise<Bri
 async function generate(id: string, store: BriefStore, deps: BriefDeps): Promise<BriefResult> {
   const now = deps.now ?? new Date();
   const day = utcDay(now);
-  if (!deps.write && !process.env.ANTHROPIC_API_KEY) return { ok: false, status: 503, cache: CACHE_NONE, error: { kind: "not_configured", message: "Briefs are not configured on this deployment (no ANTHROPIC_API_KEY)." } }; // before fetching arXiv for nothing
+  const e = process.env;
+  if (!deps.write && !e.ANTHROPIC_API_KEY && !e.AI_GATEWAY_API_KEY && !e.VERCEL_OIDC_TOKEN && !e.VERCEL) return { ok: false, status: 503, cache: CACHE_NONE, error: { kind: "not_configured", message: "Briefs are not configured on this deployment (no AI Gateway or model access)." } }; // before fetching arXiv for nothing
   const cap = deps.capUsd ?? dailyCapUsd();
   const spent = await store.spend(day).catch(() => ({ usd: 0, n: 0 }));
   if (spent.usd + RESERVE_USD > cap) {

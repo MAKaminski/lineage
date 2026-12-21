@@ -17,7 +17,7 @@ How to cut a release: bump `version` in `package.json`, add a section here (with
 - `paper_viewed` now carries `title`; `author_timeline_viewed` carries `author_name` (the OpenAlex name of the resolved record).
 
 ### Deploy notes
-- Brief (ADR 0014): add `ANTHROPIC_API_KEY` (production). Optional `BRIEF_DAILY_USD` (default `1`) and `BRIEF_MODEL` (default `claude-sonnet-5-5`). Without the key, the brief tab says "not configured" and nothing else changes. Smoke test: `curl https://lineage-graph.vercel.app/api/brief/2612.13142` (first call ~30–40 s, then instant).
+- Brief (ADR 0014): no new key. The model is called through Vercel AI Gateway with the deployment's OIDC token (the same identity Blob uses) and billed to the team's AI Gateway credits. Optional `BRIEF_DAILY_USD` (default `1`) and `BRIEF_MODEL` (default `anthropic/claude-sonnet-5.5`); `ANTHROPIC_API_KEY` or `AI_GATEWAY_API_KEY`, if ever set, take precedence. Smoke test: `curl https://lineage-graph.vercel.app/api/brief/2612.13142` (first call ~30–40 s, then instant).
 - New env vars (production): `POSTHOG_PERSONAL_API_KEY` (personal key, scope `query:read`), `CRON_SECRET` (any long random string; Vercel sends it to the cron). Optional `POSTHOG_PROJECT_ID` (default 199170). Neither is read on the request path.
 - `vercel.json` adds one cron: `/api/cron/highlights` daily at 06:00 UTC (Hobby allows daily). Needs the Blob store already connected (ADR 0002).
 - Until the first cron run, `/` shows "Trending fills in once the daily job has run." and `/api/highlights` returns `status: "off"`.

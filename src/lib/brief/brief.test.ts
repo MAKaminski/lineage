@@ -5,7 +5,7 @@ import type { BriefDraft, PaperText } from "./schema";
 import { briefText, serveBrief } from "./serve";
 import { memoryBriefStore } from "./store";
 import { validateDraft } from "./validate";
-import { costUsd, writeBrief, type WriteResult } from "./write";
+import { costUsd, resolveRoute, writeBrief, type WriteResult } from "./write";
 
 const html = readFileSync("fixtures/brief/sample.html", "utf8");
 const atom = readFileSync("fixtures/brief/abstract.xml", "utf8");
@@ -88,7 +88,7 @@ describe("MW.brief.serve", () => {
   });
   it("no API key → 503 not_configured, nothing stored", async () => {
     const store = memoryBriefStore();
-    const r = await serveBrief("2612.13142", { store, fetchImpl: fetchHtml, capUsd: 1, now, write: (p: PaperText, o) => writeBrief(p, { ...o, apiKey: "" }) });
+    const r = await serveBrief("2612.13142", { store, fetchImpl: fetchHtml, capUsd: 1, now, write: (p: PaperText, o) => writeBrief(p, { ...o, route: null }) });
     expect(r).toMatchObject({ ok: false, status: 503, error: { kind: "not_configured" } });
     expect(store.data.size).toBe(0);
   });
@@ -107,8 +107,15 @@ describe("AI.brief.write (HTTP contract, model faked)", () => {
       expect(body.system[0].cache_control).toEqual({ type: "ephemeral" });
       return Response.json({ content: [{ type: "tool_use", name: "write_brief", input: golden }], usage: { input_tokens: 12000, output_tokens: 2000, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } });
     }) as unknown as typeof fetch;
-    const r = await writeBrief(extractFromHtml("2612.13142", html)!, { fetchImpl: f, apiKey: "k" });
-    expect(r.usage.usd).toBeCloseTo(0.066, 5); // 12K × $3/M + 2K × $15/M
-    expect(costUsd("claude-haiku-5-5", { input: 12000, output: 2000, cacheRead: 0, cacheWrite: 0 })).toBeCloseTo(0.022, 5);
+    const route = await resolveRoute({}, async () => "oidc-token");
+    expect(route).toMatchObject({ url: "https://ai-gateway.vercel.sh/v1/messages", model: "anthropic/claude-sonnet-5.5", headers: { authorization: "Bearer oidc-token" } });
+    const r = await writeBrief(extractFromHtml("2612.13142", html)!, { fetchImpl: f, route });
+    expect(r.usage.usd).toBeCloseTo(0.044, 5); // Gateway Sonnet 5.5: 12K × $2/M + 2K × $10/M
+    expect(costUsd("claude-sonnet-5-5", { input: 12000, output: 2000, cacheRead: 0, cacheWrite: 0 })).toBeCloseTo(0.066, 5); // direct
+  });
+  it("route order: direct key, then Gateway key, then OIDC, else none", async () => {
+    expect((await resolveRoute({ ANTHROPIC_API_KEY: "a", AI_GATEWAY_API_KEY: "g" }, async () => "o"))?.url).toBe("https://api.anthropic.com/v1/messages");
+    expect((await resolveRoute({ AI_GATEWAY_API_KEY: "g" }, async () => "o"))?.headers.authorization).toBe("Bearer g");
+    expect(await resolveRoute({}, async () => { throw new Error("no oidc"); })).toBeNull();
   });
 });

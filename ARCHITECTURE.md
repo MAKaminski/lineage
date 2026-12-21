@@ -36,7 +36,7 @@ Decisions: [`.claude/decisions/0001-lineage-mvp-build.md`](.claude/decisions/000
 | `/api/author/search` | JSON `AuthorCandidate[]` | UI, CLI | None | OpenAlex (1 call) |
 | `/api/author/[id]` | JSON `AuthorTimeline` | UI, CLI | None | OpenAlex (2+ calls) |
 | `/api/graph/[id]` | JSON `Graph` | UI, CLI | None | Blob long storage; on first view Semantic Scholar (2 calls), then saved |
-| `/api/brief/[id]` | JSON `Brief` (ADR 0014): purpose, findings, dollars, metrics, flow, benefits, costs, tables | UI (every paper lookup), MCP `paper_brief`, Export JSON | None (cost bounded by `BRIEF_DAILY_USD`) | Blob `briefs/v1/{id}.json`; on first lookup arXiv HTML (1 call, abstract fallback) + Anthropic Messages API (1 Sonnet call), then saved; CDN 30 d |
+| `/api/brief/[id]` | JSON `Brief` (ADR 0014): purpose, findings, dollars, metrics, flow, benefits, costs, tables | UI (every paper lookup), MCP `paper_brief`, Export JSON | None (cost bounded by `BRIEF_DAILY_USD`) | Blob `briefs/v1/{id}.json`; on first lookup arXiv HTML (1 call, abstract fallback) + Vercel AI Gateway (OIDC, 1 Sonnet 5.5 call), then saved; CDN 30 d |
 | `/api/og/[id]` | 1200×630 PNG share card | OG tags, ⌘K | None | `/api/graph/[id]` via CDN |
 | `/mcp` | Remote MCP server (streamable HTTP, stateless): 8 tools (incl. `repo_map`, ADR 0007; `highlights_list`, ADR 0013; `paper_brief`, ADR 0014) + the `ui://lineage/paper.html` MCP App view (ADR 0006) | Claude custom connector, Claude Code, any MCP client | None | `serveGraph` (same path as `/api/graph`), OpenAlex for author tools |
 | `/mcp/app-with-deps.js` | MCP Apps bridge (copied from `@modelcontextprotocol/ext-apps` at build, CORS `*`, 1 d cache) | The in-chat view | None | static |
@@ -224,7 +224,7 @@ flowchart LR
 | Product / feature | Components | Data it owns | Models / agents |
 |---|---|---|---|
 | Paper view (`log --graph`, `blame`, `stakes`) | `PaperView`, `GitGraph`, `Panels`, `layout.ts` | none (reads `Graph`) | none: Tier 0 rules |
-| Brief (ADR 0014) | `brief` tab + Purpose strip (`BriefPanel`, `StandaloneBrief` when the graph is unavailable), `/api/brief`, `brief/serve.ts`, `extract.ts`, `write.ts`, `validate.ts`, `brief/store.ts`; MCP `paper_brief`; Export JSON carries it | Blob `briefs/v1/{id}.json` (Brief, kept forever) + `briefs/spend/{day}.json` (daily ledger) | **AI.brief.write: Sonnet (`claude-sonnet-5-5`, thinking off), 1 call per new paper, ≈ $0.066; capped at $1/day.** Extract, budget and validate are Tier 0 rules around it |
+| Brief (ADR 0014) | `brief` tab + Purpose strip (`BriefPanel`, `StandaloneBrief` when the graph is unavailable), `/api/brief`, `brief/serve.ts`, `extract.ts`, `write.ts`, `validate.ts`, `brief/store.ts`; MCP `paper_brief`; Export JSON carries it | Blob `briefs/v1/{id}.json` (Brief, kept forever) + `briefs/spend/{day}.json` (daily ledger) | **AI.brief.write: Sonnet 5.5 via Vercel AI Gateway (OIDC, no stored key), thinking off, 1 call per new paper, ≈ $0.044; capped at $1/day.** Extract, budget and validate are Tier 0 rules around it |
 | Graph build | `/api/graph`, `build.ts`, `s2.ts`, `openalex.ts`, `store.ts`, `graph.ts` + rule steps | Blob `bundles/v1/{id}.json` (RawBundle); CDN-cached `Graph` | none |
 | Seeds | `scripts/seeds-build.ts`, `fixtures-min.ts` | `public/seeds/*`, `fixtures/min/*` | none |
 | Share card | `/api/og` | CDN-cached PNG | none |
@@ -440,7 +440,7 @@ sequenceDiagram
     participant Blob as Blob briefs/
     participant Rules as rules (budget · extract · validate)
     participant arXiv as arxiv.org/html
-    participant AI as Sonnet (AI.brief.write, Tier 3)
+    participant AI as AI Gateway → Sonnet 5.5 (AI.brief.write, Tier 3)
     User->>CDN: GET /api/brief/2612.13142 (fired on every paper lookup)
     CDN-->>User: HIT → stored Brief (p95 100 ms, $0)
     CDN->>API: miss
@@ -450,7 +450,7 @@ sequenceDiagram
     API-->>User: 429 budget if spent + $0.10 > cap
     API->>arXiv: GET /html/{id} (MW.brief.extract, timeout 12 s)
     arXiv-->>API: LaTeXML → PaperText ≤ 48K chars + tables
-    API->>AI: write_brief forced tool call, cached system prefix (timeout 50 s, est. 30–40 s, ≈ $0.066)
+    API->>AI: write_brief forced tool call, Bearer OIDC, cached system prefix (timeout 50 s, est. 30–40 s, ≈ $0.044)
     AI-->>API: BriefDraft (zod)
     API->>Rules: MW.brief.validate: numbers must be printed in the paper (< 5 ms)
     API->>Blob: put Brief + add spend
@@ -607,6 +607,6 @@ Actuals measured 2026-11-28. Front-end rows: local production build (`next build
 
 Runtime: $0.00/day expected, $0.01/day ceiling (50 new papers/day, 500 views/day: 1,500 invocations/month vs 1M included; ~3 GB transfer vs 100 GB).
 
-Briefs (ADR 0014): ≈ $0.066 per new paper on Sonnet (12K in × $3/M + 2K out × $15/M), $0 for every later view (Blob + CDN). Hard ceiling `BRIEF_DAILY_USD` = $1.00/day ≈ 15 new papers/day ≈ $30/month max; at that point new briefs return 429 until 00:00 UTC and stored ones keep serving.
+Briefs (ADR 0014): ≈ $0.044 per new paper on Sonnet 5.5 through AI Gateway (12K in × $2/M + 2K out × $10/M), $0 for every later view (Blob + CDN). Billed to the team's AI Gateway credits. Hard ceiling `BRIEF_DAILY_USD` = $1.00/day ≈ 22 new papers/day ≈ $30/month max; at that point new briefs return 429 until 00:00 UTC and stored ones keep serving.
 
 Long storage (Blob, ADR 0002), at 50 new papers/day and 500 views/day: 1,500 puts/month, ≤ 15,000 gets/month (upper bound: every view a CDN miss; real misses ≈ 1 per paper per day + 1 per deploy), 41 MB/month growth. All inside the Hobby Blob allowance — TBD — verify the current limits at https://vercel.com/docs/vercel-blob/usage-and-pricing before relying on them. Caching never adds cost here: CDN hits are not invocations or Blob reads, so a longer TTL is cheaper, not dearer.

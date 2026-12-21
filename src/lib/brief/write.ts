@@ -1,3 +1,4 @@
+import { getVercelOidcToken } from "@vercel/oidc";
 import { z } from "zod";
 import { BriefDraft, type PaperText } from "./schema";
 
@@ -5,13 +6,34 @@ import { BriefDraft, type PaperText } from "./schema";
  * AI.brief.write — the one judgment step (Tier 3: Sonnet, thinking off; chosen by Michael 2026-12-21).
  * Input frozen: PaperText.text (≤ 48K chars). Output frozen: BriefDraft via a forced tool call (schema-validated).
  * The system prompt + tool schema are the stable, cached prefix; only the paper text varies.
+ *
+ * Route (ADR 0014 B10): Vercel AI Gateway, authenticated by the deployment's own OIDC token — the same identity
+ * Blob already uses, so no model key is stored. ANTHROPIC_API_KEY (direct) or AI_GATEWAY_API_KEY override it.
  */
 
-export const BRIEF_MODEL = process.env.BRIEF_MODEL ?? "claude-sonnet-5-5";
-/** USD per 1M tokens (in, out). Verify at docs.claude.com/pricing before changing the model. */
-const RATES: Record<string, [number, number]> = { "claude-sonnet-5-5": [3, 15], "claude-haiku-5-5": [1, 5], "claude-opus-5-5": [5, 25] };
-/** Reserved against the daily cap before a call (12K in + 3K out on Sonnet ≈ $0.081). */
+const GATEWAY_URL = "https://ai-gateway.vercel.sh/v1/messages";
+const DIRECT_URL = "https://api.anthropic.com/v1/messages";
+export const GATEWAY_MODEL = "anthropic/claude-sonnet-5.5";
+export const DIRECT_MODEL = "claude-sonnet-5-5";
+/** USD per 1M tokens: [input, output, cache read, cache write]. Gateway rates from its live catalog (2026-12-21); direct = docs.claude.com. */
+const RATES: Record<string, [number, number, number, number]> = {
+  "anthropic/claude-sonnet-5.5": [2, 10, 0.1, 2.5],
+  "anthropic/claude-haiku-5.5": [1, 5, 0.1, 1.25],
+  "claude-sonnet-5-5": [3, 15, 0.3, 3.75],
+  "claude-haiku-5-5": [1, 5, 0.1, 1.25],
+};
+/** Reserved against the daily cap before a call (12K in + 3K out on Sonnet via the Gateway ≈ $0.054). */
 export const RESERVE_USD = 0.1;
+
+type Route = { url: string; headers: Record<string, string>; model: string };
+/** Direct key → Gateway key → Gateway via OIDC → none. */
+export async function resolveRoute(env: Record<string, string | undefined> = process.env, oidc: () => Promise<string> = getVercelOidcToken): Promise<Route | null> {
+  const base = { "content-type": "application/json", "anthropic-version": "2023-06-01" };
+  if (env.ANTHROPIC_API_KEY) return { url: DIRECT_URL, headers: { ...base, "x-api-key": env.ANTHROPIC_API_KEY }, model: env.BRIEF_MODEL ?? DIRECT_MODEL };
+  const token = env.AI_GATEWAY_API_KEY || (await oidc().catch(() => ""));
+  if (token) return { url: GATEWAY_URL, headers: { ...base, authorization: `Bearer ${token}` }, model: env.BRIEF_MODEL ?? GATEWAY_MODEL };
+  return null;
+}
 
 export const SYSTEM = `You write the Bottom line of a research paper for a business reader who will act on it.
 Use only the paper text you are given. Fill the write_brief tool.
@@ -37,18 +59,18 @@ export class WriteError extends Error {
 }
 
 export const costUsd = (model: string, u: { input: number; output: number; cacheRead: number; cacheWrite: number }) => {
-  const [i, o] = RATES[model] ?? RATES["claude-sonnet-5-5"];
-  return (u.input * i + u.cacheWrite * i * 1.25 + u.cacheRead * i * 0.1 + u.output * o) / 1e6;
+  const [i, o, r, w] = RATES[model] ?? RATES["claude-sonnet-5-5"]; // unknown model → price at the dearer direct rate
+  return (u.input * i + u.cacheWrite * w + u.cacheRead * r + u.output * o) / 1e6;
 };
 
-export async function writeBrief(p: PaperText, opts: { fetchImpl?: typeof fetch; apiKey?: string; model?: string; feedback?: string } = {}): Promise<WriteResult> {
-  const key = opts.apiKey ?? process.env.ANTHROPIC_API_KEY;
-  if (!key) throw new WriteError("no_key", "Briefs are not configured on this deployment (no ANTHROPIC_API_KEY).");
-  const model = opts.model ?? BRIEF_MODEL;
+export async function writeBrief(p: PaperText, opts: { fetchImpl?: typeof fetch; route?: Route | null; feedback?: string } = {}): Promise<WriteResult> {
+  const route = opts.route !== undefined ? opts.route : await resolveRoute();
+  if (!route) throw new WriteError("no_key", "Briefs are not configured on this deployment (no AI Gateway or model access).");
+  const model = route.model;
   const user = `arXiv ${p.arxivId}${p.source === "arxiv-abstract" ? " (abstract only: no full text was available)" : ""}\n\n${p.text}${opts.feedback ? `\n\nFIX: ${opts.feedback}` : ""}`;
-  const res = await (opts.fetchImpl ?? fetch)("https://api.anthropic.com/v1/messages", {
+  const res = await (opts.fetchImpl ?? fetch)(route.url, {
     method: "POST",
-    headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
+    headers: route.headers,
     body: JSON.stringify({
       model,
       max_tokens: 4000,
