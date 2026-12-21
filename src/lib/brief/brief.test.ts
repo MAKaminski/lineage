@@ -105,11 +105,15 @@ describe("AI.brief.write (HTTP contract, model faked)", () => {
       const body = JSON.parse(String(init?.body));
       expect(body.tool_choice).toEqual({ type: "tool", name: "write_brief" });
       expect(body.system[0].cache_control).toEqual({ type: "ephemeral" });
-      return Response.json({ content: [{ type: "tool_use", name: "write_brief", input: golden }], usage: { input_tokens: 12000, output_tokens: 2000, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } });
+      expect(Object.keys(body.tools[0].input_schema.properties)).toEqual(expect.arrayContaining(["dollars_summary", "dollars_math", "dollars_assumptions"]));
+      const { dollars, ...rest } = golden;
+      const input = { ...rest, dollars_summary: dollars.summary, dollars_math: JSON.stringify(dollars.math), dollars_assumptions: dollars.assumptions };
+      return Response.json({ content: [{ type: "tool_use", name: "write_brief", input }], usage: { input_tokens: 12000, output_tokens: 2000, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } });
     }) as unknown as typeof fetch;
     const route = await resolveRoute({}, async () => "oidc-token");
     expect(route).toMatchObject({ url: "https://ai-gateway.vercel.sh/v1/messages", model: "anthropic/claude-sonnet-5.5", headers: { authorization: "Bearer oidc-token" } });
     const r = await writeBrief(extractFromHtml("2612.13142", html)!, { fetchImpl: f, route });
+    expect(r.draft).toEqual(golden); // flat tool fields → nested dollars
     expect(r.usage.usd).toBeCloseTo(0.044, 5); // Gateway Sonnet 5.5: 12K × $2/M + 2K × $10/M
     expect(costUsd("claude-sonnet-5-5", { input: 12000, output: 2000, cacheRead: 0, cacheWrite: 0 })).toBeCloseTo(0.066, 5); // direct
   });
@@ -118,7 +122,7 @@ describe("AI.brief.write (HTTP contract, model faked)", () => {
     expect((await resolveRoute({ AI_GATEWAY_API_KEY: "g" }, async () => "o"))?.headers.authorization).toBe("Bearer g");
     expect(await resolveRoute({}, async () => { throw new Error("no oidc"); })).toBeNull();
   });
-  it("accepts nested fields the model sent as JSON strings (seen live on 2612.13142)", () => {
+  it("accepts array/object fields the model sent as JSON strings", () => {
     const sent = { ...golden, dollars: JSON.stringify(golden.dollars), flow: JSON.stringify(golden.flow) };
     expect(unstring(sent)).toEqual(golden);
     expect(unstring(JSON.stringify(golden))).toEqual(golden);

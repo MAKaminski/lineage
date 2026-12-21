@@ -42,15 +42,26 @@ Rules:
 - purpose: what the authors set out to prove, in plain words. Not a restatement of the title.
 - discovered: up to 5 findings, most important first. Each one carries its key number exactly as the paper prints it (same digits, same units). Never round, convert or compute a number in this field.
 - metrics: only numbers printed in the paper (tables included). value = the paper's model; baseline = the strongest competing baseline as printed, or null.
-- dollars: translate the headline result into dollars as a labeled illustration. Show every step in math. Any input that is not from the paper (book size, loss rate, review cost, volume) is an assumption and must be listed in assumptions with the word "Assumed". If the paper has no result that maps to money, say so in summary and use math to show what would have to be measured.
+- dollars_summary: one sentence on what the headline result is worth in dollars, as a labeled illustration.
+- dollars_math: the worked steps, one line each (e.g. "$1.0B book × 5% loss = $50M").
+- dollars_assumptions: every input in dollars_math that is not from the paper (book size, loss rate, review cost, volume), each starting with "Assumed". If the paper has no result that maps to money, say so in dollars_summary and use dollars_math to show what would have to be measured.
 - flow: how the method turns its input into its output, 2–8 steps.
 - benefits and costs: from the paper only. Costs include compute, data, serving and evidence limits (e.g. retrospective only, no causal test).
 - Plain, definitive sentences. No hedging words, no marketing language.`;
 
+/**
+ * The tool takes Dollars as three flat fields: live on Sonnet 5.5 (2026-12-21) the nested `dollars` object came back as a
+ * plain sentence on 2 of 2 calls. Flat fields are what the model reliably fills; toDraft() rebuilds the nested shape.
+ */
+const D = BriefDraft.shape.dollars.shape;
+export const ToolDraft = BriefDraft.omit({ dollars: true }).extend({ dollars_summary: D.summary, dollars_math: D.math, dollars_assumptions: D.assumptions });
+const toDraft = ({ dollars_summary, dollars_math, dollars_assumptions, ...rest }: z.infer<typeof ToolDraft>): BriefDraft =>
+  ({ ...rest, dollars: { summary: dollars_summary, math: dollars_math, assumptions: dollars_assumptions } });
+
 const TOOL = {
   name: "write_brief",
   description: "Record the paper's Bottom line and drill-down.",
-  input_schema: z.toJSONSchema(BriefDraft, { target: "draft-7" }),
+  input_schema: z.toJSONSchema(ToolDraft, { target: "draft-7" }),
 };
 
 export interface WriteResult { draft: BriefDraft; model: string; usage: { input: number; output: number; cacheRead: number; cacheWrite: number; usd: number } }
@@ -100,7 +111,7 @@ export async function writeBrief(p: PaperText, opts: { fetchImpl?: typeof fetch;
   const usage = { input: u.input_tokens ?? 0, output: u.output_tokens ?? 0, cacheRead: u.cache_read_input_tokens ?? 0, cacheWrite: u.cache_creation_input_tokens ?? 0, usd: 0 };
   usage.usd = Math.round(costUsd(model, usage) * 1e5) / 1e5;
   const call = body.content?.find((c) => c.type === "tool_use" && c.name === TOOL.name);
-  const parsed = BriefDraft.safeParse(unstring(call?.input));
+  const parsed = ToolDraft.safeParse(unstring(call?.input));
   if (!parsed.success) throw Object.assign(new WriteError("schema", `The model's brief did not match the schema: ${parsed.error.issues[0] ? `${parsed.error.issues[0].path.join(".") || "input"}: ${parsed.error.issues[0].message}` : "no tool call"}`), { usage });
-  return { draft: parsed.data, model, usage };
+  return { draft: toDraft(parsed.data), model, usage };
 }
