@@ -19,12 +19,28 @@ const decode = (s: string) =>
   s.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, e: string) =>
     e[0] === "#" ? String.fromCodePoint(e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : (ENT[e.toLowerCase()] ?? m));
 
-/** Tags → text. Math keeps its TeX alttext so numbers inside formulas survive. */
+const TEX: Record<string, string> = { downarrow: "↓", uparrow: "↑", times: "×", cdot: "·", to: "→", rightarrow: "→", leq: "≤", geq: "≥", pm: "±", approx: "≈", lambda: "λ", alpha: "α", beta: "β", mu: "μ", sigma: "σ", ldots: "…", dots: "…", in: "∈", infty: "∞" };
+/** TeX alttext → readable text ("\\mathcal{L}_{\\text{agg}}" → "L_agg", "{}_{\\text{G}}\\,\\downarrow" → "G ↓"). Numbers are untouched. */
+export function texToText(t: string): string {
+  return t
+    .replace(/\\(?:text|mathrm|mathbf|mathcal|mathit|textbf|operatorname|bar|hat|tilde)\{([^{}]*)\}/g, "$1")
+    .replace(/\\([a-zA-Z]+)/g, (m, w: string) => TEX[w] ?? "")
+    .replace(/\\[,;:! ]/g, " ")
+    .replace(/\\([{}])/g, "")
+    .replace(/\{\}/g, "")
+    .replace(/_\{([^{}]*)\}/g, "_$1")
+    .replace(/\^\{([^{}]*)\}/g, "^$1")
+    .replace(/[{}]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Tags → text. Math keeps its TeX alttext (made readable) so numbers inside formulas survive. */
 export function toText(html: string): string {
   return decode(
     html
       .replace(/<(script|style|annotation|annotation-xml)\b[\s\S]*?<\/\1>/gi, " ")
-      .replace(/<math\b[^>]*\balttext="([^"]*)"[\s\S]*?<\/math>/gi, " $1 ")
+      .replace(/<math\b[^>]*\balttext="([^"]*)"[\s\S]*?<\/math>/gi, (_m, alt: string) => ` ${texToText(decode(alt))} `)
       .replace(/<(br|\/p|\/div|\/li|\/h\d|\/tr)\b[^>]*>/gi, "\n")
       .replace(/<[^>]+>/g, " "),
   )

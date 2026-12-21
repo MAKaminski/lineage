@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { extractFromAtom, extractFromHtml, extractPaper } from "./extract";
+import { extractFromAtom, extractFromHtml, extractPaper, texToText } from "./extract";
 import type { BriefDraft, PaperText } from "./schema";
 import { briefText, serveBrief } from "./serve";
 import { memoryBriefStore } from "./store";
@@ -39,6 +39,12 @@ describe("MW.brief.extract (rules)", () => {
     expect(p.source).toBe("arxiv-abstract");
     expect(p.tables).toEqual([]);
     expect(extractFromAtom("x", "<feed></feed>")).toBeNull();
+  });
+  it("TeX in table headers reads as text; numbers survive", () => {
+    expect(texToText("sMAPE {}_{\\text{G}}\\,\\downarrow")).toBe("sMAPE _G ↓");
+    expect(texToText("HAT-GPT-S (Stage 1 + \\mathcal{L}_{\\text{agg}} )")).toBe("HAT-GPT-S (Stage 1 + L_agg )");
+    expect(texToText("10^{-5}")).toBe("10^-5");
+    expect(texToText("\\{0.25,0.5,0.75\\}")).toBe("0.25,0.5,0.75");
   });
   it("must-refuse: a page with no abstract and no sections is not a paper", () => {
     expect(extractFromHtml("x", "<html><body><p>Not found</p></body></html>")).toBeNull();
