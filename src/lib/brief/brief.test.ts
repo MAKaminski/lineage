@@ -5,7 +5,7 @@ import type { BriefDraft, PaperText } from "./schema";
 import { briefText, serveBrief } from "./serve";
 import { memoryBriefStore } from "./store";
 import { validateDraft } from "./validate";
-import { costUsd, resolveRoute, writeBrief, type WriteResult } from "./write";
+import { costUsd, resolveRoute, unstring, writeBrief, type WriteResult } from "./write";
 
 const html = readFileSync("fixtures/brief/sample.html", "utf8");
 const atom = readFileSync("fixtures/brief/abstract.xml", "utf8");
@@ -117,5 +117,11 @@ describe("AI.brief.write (HTTP contract, model faked)", () => {
     expect((await resolveRoute({ ANTHROPIC_API_KEY: "a", AI_GATEWAY_API_KEY: "g" }, async () => "o"))?.url).toBe("https://api.anthropic.com/v1/messages");
     expect((await resolveRoute({ AI_GATEWAY_API_KEY: "g" }, async () => "o"))?.headers.authorization).toBe("Bearer g");
     expect(await resolveRoute({}, async () => { throw new Error("no oidc"); })).toBeNull();
+  });
+  it("accepts nested fields the model sent as JSON strings (seen live on 2612.13142)", () => {
+    const sent = { ...golden, dollars: JSON.stringify(golden.dollars), flow: JSON.stringify(golden.flow) };
+    expect(unstring(sent)).toEqual(golden);
+    expect(unstring(JSON.stringify(golden))).toEqual(golden);
+    expect(unstring({ purpose: "{not json" })).toEqual({ purpose: "{not json" });
   });
 });

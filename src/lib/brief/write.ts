@@ -63,6 +63,19 @@ export const costUsd = (model: string, u: { input: number; output: number; cache
   return (u.input * i + u.cacheWrite * w + u.cacheRead * r + u.output * o) / 1e6;
 };
 
+/** Models sometimes send a nested object or array as a JSON string ("dollars": "{...}"); parse those back before validating. */
+export function unstring(v: unknown): unknown {
+  const parse = (x: unknown) => {
+    if (typeof x !== "string") return x;
+    const t = x.trim();
+    if (!/^[[{]/.test(t)) return x;
+    try { return JSON.parse(t); } catch { return x; }
+  };
+  const top = parse(v);
+  if (!top || typeof top !== "object" || Array.isArray(top)) return top;
+  return Object.fromEntries(Object.entries(top).map(([k, x]) => [k, parse(x)]));
+}
+
 export async function writeBrief(p: PaperText, opts: { fetchImpl?: typeof fetch; route?: Route | null; feedback?: string } = {}): Promise<WriteResult> {
   const route = opts.route !== undefined ? opts.route : await resolveRoute();
   if (!route) throw new WriteError("no_key", "Briefs are not configured on this deployment (no AI Gateway or model access).");
@@ -87,7 +100,7 @@ export async function writeBrief(p: PaperText, opts: { fetchImpl?: typeof fetch;
   const usage = { input: u.input_tokens ?? 0, output: u.output_tokens ?? 0, cacheRead: u.cache_read_input_tokens ?? 0, cacheWrite: u.cache_creation_input_tokens ?? 0, usd: 0 };
   usage.usd = Math.round(costUsd(model, usage) * 1e5) / 1e5;
   const call = body.content?.find((c) => c.type === "tool_use" && c.name === TOOL.name);
-  const parsed = BriefDraft.safeParse(call?.input);
-  if (!parsed.success) throw Object.assign(new WriteError("schema", `The model's brief did not match the schema: ${parsed.error.issues[0]?.message ?? "no tool call"}`), { usage });
+  const parsed = BriefDraft.safeParse(unstring(call?.input));
+  if (!parsed.success) throw Object.assign(new WriteError("schema", `The model's brief did not match the schema: ${parsed.error.issues[0] ? `${parsed.error.issues[0].path.join(".") || "input"}: ${parsed.error.issues[0].message}` : "no tool call"}`), { usage });
   return { draft: parsed.data, model, usage };
 }
