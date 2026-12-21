@@ -24,6 +24,7 @@ Michael reviewed two arXiv papers (NuFormer 2.0, HAT-GPT-S) with a Bottom-line f
 |---|---|---|
 | B11 | **`/briefs` lists every stored brief**, from one Blob object `briefs/index.json` (newest first), appended when a brief is written and rebuilt from `briefs/v1/` if missing | Michael: "a page where they're all listed". One small read per CDN miss instead of N brief reads; same store, same read-modify-write pattern as the ledger |
 | B12 | **Home-page live strip** (`LiveBriefs`): last 5 briefs, "N min ago · someone briefed <title>", polls `/api/briefs` every 30 s | Michael: a FOMO hook that shows people are using it. Anonymous by design: Lineage stores no identity, so no names or locations are shown |
+| B11a | **The index self-heals**: each read lists `briefs/v1/` (1 call) and adds stored briefs missing from `briefs/index.json` | Found 2026-12-21: 7 briefs written back to back left 4 out of the index, since Blob reads can trail a write and the read-modify-write lost rows |
 | B13 | **`EXTRACT_VERSION`**: a stored brief below it gets its rule-owned tables re-parsed from arXiv on the next lookup, **no model call**, then saved | Fixes briefs written before a rule change (2612.13142's TeX tables) for $0 instead of $0.05 per paper |
 
 ## Accepted risks

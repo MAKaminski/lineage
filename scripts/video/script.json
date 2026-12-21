@@ -1,10 +1,52 @@
 [
- {"id":"intro","say":"Every paper you love is built on dozens you've never read. What if you could see them?","cap":"Every paper you love is built on dozens you've never read. What if you could see them?"},
- {"id":"paste","say":"Meet Lineage. Drop in any archive link.","cap":"Meet Lineage. Drop in any arXiv link."},
- {"id":"graph","say":"And watch its history grow. Every branch is a line of ideas, merging into the paper.","cap":"And watch its history grow. Every branch is a line of ideas, merging into the paper."},
- {"id":"blame","say":"See exactly who those ideas came from.","cap":"See exactly who those ideas came from."},
- {"id":"stakes","say":"And how much each one really counts.","cap":"And how much each one really counts."},
- {"id":"author","say":"Or type a name. Ashish Vaswani. Twenty years of work, on one timeline.","cap":"Or type a name. Ashish Vaswani: twenty years of work, on one timeline."},
- {"id":"walk","say":"Click any paper, and keep digging.","cap":"Click any paper, and keep digging."},
- {"id":"outro","say":"Lineage. Find your favorite papers, and everything that went into making them.","cap":"Lineage. Find your favorite papers, and everything that went into making them."}
+ {
+  "id": "intro",
+  "say": "Every paper you love is built on dozens you've never read. What if you could see them?",
+  "cap": "Every paper you love is built on dozens you've never read. What if you could see them?"
+ },
+ {
+  "id": "paste",
+  "say": "Meet Lineage. Drop in any archive link.",
+  "cap": "Meet Lineage. Drop in any arXiv link."
+ },
+ {
+  "id": "graph",
+  "say": "And watch its history grow. Every branch is a line of ideas, merging into the paper.",
+  "cap": "And watch its history grow. Every branch is a line of ideas, merging into the paper."
+ },
+ {
+  "id": "blame",
+  "say": "See exactly who those ideas came from.",
+  "cap": "See exactly who those ideas came from."
+ },
+ {
+  "id": "stakes",
+  "say": "And how much each one really counts.",
+  "cap": "And how much each one really counts."
+ },
+ {
+  "id": "author",
+  "say": "Or type a name. Ashish Vaswani. Twenty years of work, on one timeline.",
+  "cap": "Or type a name. Ashish Vaswani: twenty years of work, on one timeline."
+ },
+ {
+  "id": "walk",
+  "say": "Click any paper, and keep digging.",
+  "cap": "Click any paper, and keep digging."
+ },
+ {
+  "id": "brief",
+  "say": "And now every paper gets a brief. What it set out to prove, what it found, and what it's worth in dollars.",
+  "cap": "And now every paper gets a brief: what it set out to prove, what it found, and what it's worth in dollars."
+ },
+ {
+  "id": "live",
+  "say": "See what people are reading, live, and open any brief in one click.",
+  "cap": "See what people are reading, live, and open any brief in one click."
+ },
+ {
+  "id": "outro",
+  "say": "Lineage. Find your favorite papers, what they found, and everything that went into making them.",
+  "cap": "Lineage. Find your favorite papers, what they found, and everything that went into making them."
+ }
 ]

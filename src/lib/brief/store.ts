@@ -43,18 +43,19 @@ export const blobBriefStore: BriefStore = {
   async addSpend(day, usd) { const s = await this.spend(day); const next = { usd: Math.round((s.usd + usd) * 1e5) / 1e5, n: s.n + 1 }; await put(spendKey(day), JSON.stringify(next), opts); return next; },
   async index() {
     const r = z.array(BriefIndexEntry).safeParse(await readJson(INDEX).catch(() => null));
-    if (r.success) return sortIndex(r.data);
-    // Backfill (first run, or a corrupt index): read every stored brief once, then keep the index.
-    const rows: BriefIndexEntry[] = [];
+    const rows: BriefIndexEntry[] = r.success ? r.data : [];
+    // Self-heal (ADR 0014 B11a): Blob reads can trail a write by seconds, so two briefs written close together can
+    // lose a row in the read-modify-write. One list call finds stored briefs missing from the index; read only those.
+    const have = new Set(rows.map((x) => x.key));
+    const missing: string[] = [];
     let cursor: string | undefined;
     do {
       const page = await list({ prefix: "briefs/v1/", cursor, limit: 1000 });
-      for (const b of page.blobs) {
-        const brief = await this.get(b.pathname.replace(/^briefs\/v1\//, "").replace(/\.json$/, "")).catch(() => null);
-        if (brief) rows.push(indexEntry(brief));
-      }
+      for (const b of page.blobs) { const k = decodeURIComponent(b.pathname.replace(/^briefs\/v1\//, "").replace(/\.json$/, "")); if (!have.has(k)) missing.push(k); }
       cursor = page.hasMore ? page.cursor : undefined;
     } while (cursor);
+    if (!missing.length && r.success) return sortIndex(rows);
+    for (const k of missing) { const brief = await this.get(k).catch(() => null); if (brief) rows.push(indexEntry(brief)); }
     const sorted = sortIndex(rows);
     await put(INDEX, JSON.stringify(sorted), opts);
     return sorted;
