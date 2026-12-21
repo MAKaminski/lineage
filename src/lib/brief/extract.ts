@@ -7,6 +7,8 @@ import type { BriefTable, PaperText } from "./schema";
  * ~$0.07 instead of ~$0.30 for the whole paper. Falls back to the abstract from the arXiv API.
  */
 
+/** Bump when a rule-owned field (tables) changes shape or cleanup; stored briefs below it are re-parsed for $0. 2 = TeX → text. */
+export const EXTRACT_VERSION = 2;
 export const MAX_CHARS = 48_000; // ≈ 12K tokens at ~4 chars/token
 const KEY_SECTION = /result|experiment|evaluat|ablation|benchmark|conclu|discussion|limitation|deploy|production|efficien|cost|throughput|latency|impact|business|scal/i;
 const SKIP_SECTION = /^(\d+(\.\d+)*\s*)?(references|bibliography|acknowledg)/i;

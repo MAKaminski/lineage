@@ -15,7 +15,7 @@ export interface CommandFlag {
 
 export interface Command {
   id: string;
-  noun: "paper" | "author" | "repo" | "seeds" | "highlights" | "view" | "app";
+  noun: "paper" | "author" | "repo" | "seeds" | "highlights" | "briefs" | "view" | "app";
   verb: string;
   title: string;
   help: string;
@@ -130,6 +130,15 @@ export const commands: Command[] = [
     flags: [{ name: "post", type: "boolean", help: "Print the ready-to-paste post text" }, json],
     route: "/#trending", endpoint: "GET /api/highlights",
     processes: ["MW.highlights.read", "FE.highlights.render"], returns: "Highlights",
+  },
+  // ---- briefs (ADR 0014 B11): every paper that has a brief ----
+  {
+    id: "briefs.list", noun: "briefs", verb: "list", title: "All briefs",
+    help: "Every paper Lineage has briefed, newest first, with its purpose",
+    surfaces: ["palette", "mcp"],
+    flags: [{ name: "limit", type: "number", help: "How many", default: 50 }, json],
+    route: "/briefs", endpoint: "GET /api/briefs",
+    processes: ["MW.briefs.list", "BE.briefs.index", "FE.briefs.render", "FE.briefs.live"], returns: "{ total, briefs: BriefIndexEntry[] }",
   },
   // ---- view actions (UI only: palette + shortcuts, payload already in hand) ----
   { id: "view.replay", noun: "view", verb: "replay", title: "Replay history", help: "Grow the graph year by year", surfaces: ["palette", "shortcut"], shortcut: "r", route: "/abs/[id]", endpoint: "none", processes: ["FE.paper.render"] },

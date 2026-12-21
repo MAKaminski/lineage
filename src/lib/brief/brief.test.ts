@@ -142,3 +142,35 @@ describe("fixtures/brief/brief.json (used by e2e)", () => {
     expect(Brief.safeParse(JSON.parse(readFileSync("fixtures/brief/brief.json", "utf8"))).success).toBe(true);
   });
 });
+
+describe("briefs index + $0 table refresh (ADR 0014 B11, B13)", () => {
+  const now = new Date("2026-12-21T15:00:00Z");
+  it("listBriefs returns stored briefs newest first", async () => {
+    const { listBriefs } = await import("./serve");
+    const store = memoryBriefStore();
+    await serveBrief("2612.13142", { store, write: fakeWrite(), fetchImpl: fetchHtml, capUsd: 1, now });
+    await serveBrief("2612.30145", { store, write: fakeWrite(), fetchImpl: fetchHtml, capUsd: 1, now: new Date("2026-12-21T16:00:00Z") });
+    const r = await listBriefs(10, store);
+    expect(r.total).toBe(2);
+    expect(r.briefs.map((b) => b.key)).toEqual(["2612.30145", "2612.13142"]);
+  });
+  it("a stored brief below EXTRACT_VERSION gets its tables re-parsed with no model call", async () => {
+    const store = memoryBriefStore(); const write = fakeWrite();
+    const first = await serveBrief("2612.13142", { store, write, fetchImpl: fetchHtml, capUsd: 1, now });
+    if (!first.ok) throw new Error("expected ok");
+    await store.put("2612.13142", { ...first.brief, xv: undefined, tables: [{ caption: "old", rows: [["\\downarrow"]] }] });
+    const again = await serveBrief("2612.13142", { store, write, fetchImpl: fetchHtml, capUsd: 1, now });
+    expect(write).toHaveBeenCalledTimes(1);
+    if (!again.ok) throw new Error("expected ok");
+    expect(again.brief.tables[0].caption).toBe("Table 3: Main results.");
+    expect(again.brief.purpose).toBe(first.brief.purpose);
+    expect((await store.get("2612.13142"))?.xv).toBe(2);
+  });
+  it("ago() reads like a person", async () => {
+    const { ago } = await import("./ago");
+    const t = Date.parse("2026-12-21T15:00:00Z");
+    expect(ago("2026-12-21T14:59:30Z", t)).toBe("just now");
+    expect(ago("2026-12-21T14:57:00Z", t)).toBe("3 min ago");
+    expect(ago("2026-12-21T10:00:00Z", t)).toBe("5 h ago");
+  });
+});

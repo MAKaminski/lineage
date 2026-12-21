@@ -486,3 +486,48 @@ processes:
     accept: "TBD — Playwright on a stored fixture brief (E1 rung)"
     budget: "INP ≤ 200 ms, $0"
     code: src/components/BriefPanel.tsx
+  # ---- Briefs index + live strip (ADR 0014 B11–B13, 2026-12-21) ----
+  - id: BE.briefs.index
+    layer: back-end
+    status: mvp
+    trigger: "MW.brief.serve after a new brief is stored (addToIndex); MW.briefs.list (read)"
+    input: "Brief (put) → BriefIndexEntry {key, title, purpose ≤ 240 chars, generatedAt, partial}"
+    processing: "rule: private Blob briefs/index.json, newest first, one row per key (replace on rewrite); missing or corrupt → backfill by listing briefs/v1/ and reading each brief once"
+    output: "BriefIndexEntry[]; state: absent → backfilled → appended"
+    fails_as: "read error → [] (page shows 'Nothing yet'); write error → ignored (row returns on the next backfill)"
+    accept: "brief.test.ts: index newest first; new brief appears in listBriefs"
+    budget: "≈ 400 B per brief; 1 Blob get per CDN miss (≤ 2/min with 30 s cache); $0"
+    code: src/lib/brief/store.ts
+  - id: MW.briefs.list
+    layer: middleware
+    status: mvp
+    trigger: GET /api/briefs?limit=, /briefs render (ISR 60 s), / render (ISR 1 h), briefs_list MCP tool
+    input: "limit 1–500 (default 500; MCP 50)"
+    processing: "rule: BE.briefs.index → slice"
+    output: "{ total, briefs: BriefIndexEntry[] } (CDN s-maxage 30 s, swr 300 s, CORS *)"
+    fails_as: "store error → { total: 0, briefs: [] }"
+    accept: "brief.test.ts listBriefs; MCP tools/list includes briefs_list"
+    budget: "warm ≤ 50 ms (CDN); miss = 1 Blob get, est. ≤ 300 ms; $0"
+    code: src/lib/brief/serve.ts
+  - id: FE.briefs.render
+    layer: front-end
+    status: mvp
+    trigger: /briefs (header + footer link, ⌘K 'All briefs')
+    input: "listBriefs(500)"
+    processing: "rule: one row per paper — title → /abs/[id]?tab=brief, id · date · 'abstract only' · graph link, purpose"
+    output: "server-rendered page, 0 KB extra client JS; states: ok | empty ('Nothing yet')"
+    fails_as: "store down → empty state"
+    accept: "e2e/briefs.spec.ts: heading renders, 0 console errors"
+    budget: "ISR 60 s; LCP ≤ 2.5 s, $0"
+    code: src/app/briefs/page.tsx
+  - id: FE.briefs.live
+    layer: front-end
+    status: mvp
+    trigger: / load; then every 30 s (poll) and every 15 s (age tick)
+    input: "initial rows from the ISR render; GET /api/briefs?limit=5"
+    processing: "rule: last 5 briefs newest first — 'N min ago · someone briefed <title> <id>' linking /abs/[id]?tab=brief; pulsing live dot (off under reduced motion)"
+    output: "#live strip on /; states: ok | empty ('Paste an arXiv link above and yours is first')"
+    fails_as: "poll error → keep the last rows"
+    accept: "e2e/briefs.spec.ts: stubbed rows render as links, 0 console errors"
+    budget: "1 request / 30 s / open tab, CDN-served; $0"
+    code: src/components/LiveBriefs.tsx

@@ -6,6 +6,8 @@ import { SITE } from "@/lib/site";
 import { TourVideo, TOUR_YOUTUBE_URL } from "@/components/TourVideo";
 import { Trending } from "@/components/Trending";
 import { readHighlights } from "@/lib/highlights";
+import { LiveBriefs } from "@/components/LiveBriefs";
+import { listBriefs } from "@/lib/brief/serve";
 
 /** ISR: re-read the stored highlights at most hourly (ADR 0013 H7). */
 export const revalidate = 3600;
@@ -27,12 +29,14 @@ const BOOKMARKLET = `javascript:location.href=location.href.replace(/^https?:\\/
 
 export default async function Landing() {
   const highlights = await readHighlights();
+  const recent = (await listBriefs(5)).briefs;
   const seeds = [...seedIndex].reverse(); // newest first, like git log
   return (
     <div className="land">
       <header className="hdr" style={{ borderBottom: 0, justifyContent: "space-between" }}>
         <span className="logo"><b>◆</b> lineage</span>
         <nav className="mono" style={{ display: "flex", gap: 18, alignItems: "center", fontSize: 13.5 }}>
+          <Link href="/briefs" className="mu" style={{ textDecoration: "none" }}>briefs</Link>
           <Link href="/about" className="mu" style={{ textDecoration: "none" }}>how it works</Link>
           <a href={SITE.repo} style={{ color: "var(--tx)", textDecoration: "none" }}>GitHub ★</a>
           <PaletteHint />
@@ -65,6 +69,8 @@ export default async function Landing() {
           </div>
           <HeroGraph />
         </div>
+
+        <LiveBriefs initial={recent} />
 
         <section id="tour" aria-labelledby="tour-h" style={{ marginTop: 56 }}>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 12 }}>

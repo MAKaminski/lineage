@@ -72,6 +72,7 @@ export function Footer() {
         </a>
       </span>
       <span>·</span><span>not affiliated with arXiv</span>
+      <span>·</span><Link href="/briefs">briefs</Link>
       <span>·</span><Link href="/about">method &amp; limits</Link>
       <span>·</span><Link href="/publish">post your paper</Link>
       <span>·</span><a href="https://github.com/MAKaminski/lineage" target="_blank" rel="noreferrer">source</a>
