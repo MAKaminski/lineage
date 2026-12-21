@@ -408,3 +408,81 @@ processes:
     accept: "visual check in fixture, off and unavailable modes"
     budget: "server-rendered, 0 KB client JS, $0"
     code: src/components/Trending.tsx
+  # ---- Brief (ADR 0014, 2026-12-21): purpose, findings, dollars for any arXiv paper ----
+  - id: MW.brief.serve
+    layer: middleware
+    status: mvp
+    trigger: GET /api/brief/[id] (every paper lookup fires it), paper_brief MCP tool
+    input: "raw: string (arXiv id or URL); DOI and S2 ids → 422 not_arxiv"
+    processing: "rule: BE.brief.store get → hit returns · else de-dupe in-flight per id → MW.brief.budget → MW.brief.extract → AI.brief.write (1 retry on schema error) → MW.brief.validate → BE.brief.store put"
+    output: "Brief (CDN s-maxage 30 d) | BriefError {kind: bad_id|not_arxiv|not_found|budget|not_configured|upstream}; state: absent → written (stored forever)"
+    fails_as: "400 bad_id · 422 not_arxiv · 404 not_found · 429 budget (retry-after = seconds to 00:00 UTC) · 503 not_configured (no key) · 502 upstream; store errors ignored (brief still returns)"
+    accept: "src/lib/brief/brief.test.ts: stored → 0 model calls; first lookup writes once and records spend; over cap → 429 with 0 model calls; DOI → 422; no key → 503"
+    budget: "stored: p95 TBD — measure with route logs (est. ≤ 150 ms, $0) · first lookup: arXiv fetch ≤ 2 s + Sonnet est. 30–40 s, ≈ $0.066"
+    code: src/lib/brief/serve.ts
+  - id: BE.brief.store
+    layer: back-end
+    status: mvp
+    trigger: called by MW.brief.serve and MW.brief.budget
+    input: "arxivId; Brief (put); day YYYY-MM-DD and usd (spend ledger)"
+    processing: "rule: private Vercel Blob, briefs/v1/{arxivId}.json (zod-parsed on read, drift = miss) and briefs/spend/{day}.json {usd, n} read-modify-write"
+    output: "Brief | null; Spend {usd, n}; state: absent → stored (kept forever)"
+    fails_as: "read error → miss (generate); write error → ignored, logged by caller"
+    accept: "memoryBriefStore in brief.test.ts; same Blob pattern as BE.bundle.store"
+    budget: "≈ 6–15 KB per brief; $0 at expected volume"
+    code: src/lib/brief/store.ts
+  - id: MW.brief.budget
+    layer: middleware
+    status: mvp
+    trigger: before any model call in MW.brief.serve
+    input: "spent today (BE.brief.store), cap BRIEF_DAILY_USD (default 1.00), reserve $0.10 per call"
+    processing: "rule: refuse when spent + reserve > cap; after a call add the actual usage cost"
+    output: "go | 429 budget"
+    fails_as: "ledger unreadable → treated as $0 spent (fail open, bounded by the next successful read)"
+    accept: "brief.test.ts: ledger at $0.95 with cap $1 → 429, 0 model calls"
+    budget: "< 100 ms, $0"
+    code: src/lib/brief/serve.ts
+  - id: MW.brief.extract
+    layer: middleware
+    status: mvp
+    trigger: MW.brief.serve on a miss
+    input: "arxivId → https://arxiv.org/html/{id} (LaTeXML); fallback https://export.arxiv.org/api/query?id_list={id}"
+    processing: "rule: abstract + sections (results/ablation/efficiency/conclusion etc. ≤ 6,000 chars each, others ≤ 800) + tables parsed to rows (≤ 8); math → TeX alttext; bibliography dropped; total ≤ 48,000 chars"
+    output: "PaperText {title, source: arxiv-html|arxiv-abstract, text, tables}"
+    fails_as: "no HTML → abstract (partial brief); no abstract → 404 not_found; arXiv down → 502"
+    accept: "brief.test.ts on fixtures/brief/sample.html: title, abstract, results section, 2 tables parsed; non-paper HTML → null (must-refuse)"
+    budget: "fetch ≤ 2 s (timeout 12 s), parse < 50 ms, $0"
+    code: src/lib/brief/extract.ts
+  - id: AI.brief.write
+    layer: middleware-ai
+    status: mvp
+    trigger: MW.brief.serve after extract and budget
+    input: "PaperText.text (≤ 48K chars ≈ 12K tokens), frozen; system prompt + tool schema = cached prefix"
+    processing: "judgment — Sonnet (claude-sonnet-5-5, thinking off; Tier 3 by Michael's choice 2026-12-21) fills the write_brief tool: purpose, discovered (numbers as printed), dollars (math + labeled assumptions), metrics, flow, benefits, costs. The only step delegated to the model"
+    output: "BriefDraft (zod-validated tool input) + usage {input, output, cacheRead, cacheWrite, usd}"
+    fails_as: "no key → 503 not_configured; HTTP error/timeout (50 s) → 502; schema miss → 1 retry with the error, then 502"
+    accept: "eval pairs (fixtures/brief/): golden = sample paper → every metric value printed in the paper, ≥ 1 assumption labeled 'Assumed'; edge = abstract-only → partial, metrics may be empty; must-refuse = no dollar mapping → summary says so, no invented figures. Live eval TBD — run once ANTHROPIC_API_KEY is set"
+    budget: "≈ 12K in × $3/M + 2K out × $15/M ≈ $0.066 per new paper; TTFT TBD — measure; e2e est. 30–40 s"
+    code: src/lib/brief/write.ts
+  - id: MW.brief.validate
+    layer: middleware
+    status: mvp
+    trigger: after AI.brief.write
+    input: "BriefDraft + the exact text the model read"
+    processing: "rule: every number in purpose, discovered and metrics must be printed in the text (commas/trailing zeros normalized; integers ≤ 12 exempt); metric rows with an unprinted value are dropped, other misses listed in unverified[]; dollars exempt (shown with math + assumptions)"
+    output: "BriefDraft (metrics filtered) + unverified: string[]"
+    fails_as: "n/a (pure)"
+    accept: "brief.test.ts: invented 9.99 in a finding → unverified; invented metric → dropped; '1,886.7' matches '1886.7'"
+    budget: "< 5 ms, $0"
+    code: src/lib/brief/validate.ts
+  - id: FE.brief.render
+    layer: front-end
+    status: mvp
+    trigger: paper page load (fetch fires on every lookup) · brief tab (4) · Purpose strip click
+    input: "Brief | BriefError from GET /api/brief/[id]"
+    processing: "rule: Purpose strip above every tab; brief tab = Bottom line (Purpose / Discovered / Dollars with math) → Headline metrics (paper vs baseline bars) → Flow → Benefits & costs → Tables; StandaloneBrief under the empty/error state when the graph is unavailable; Export JSON includes the brief"
+    output: "UI states loading → ready | partial | budget | error"
+    fails_as: "error panel with the server's message"
+    accept: "TBD — Playwright on a stored fixture brief (E1 rung)"
+    budget: "INP ≤ 200 ms, $0"
+    code: src/components/BriefPanel.tsx

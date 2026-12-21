@@ -14,6 +14,7 @@ import { VIEW_URI, viewHtml } from "@/mcp/view";
 import { pathOfKey, sourceLabel } from "@/lib/parse";
 import { serverTrack } from "@/lib/analytics-server";
 import { readHighlights } from "@/lib/highlights";
+import { briefText, serveBrief } from "@/lib/brief/serve";
 
 export const maxDuration = 60; // repo_map builds up to 8 graphs sequentially (BUDGET_MS 40 s)
 
@@ -82,6 +83,18 @@ const handler = (req: Request) => {
       paperTool("paper.map", "graph");
       paperTool("paper.blame", "blame");
       paperTool("paper.stakes", "stakes");
+
+      // ---- paper_brief (ADR 0014): text for the model, the Brief as structured content ----
+      const br = byId("paper.brief");
+      server.registerTool(
+        mcpToolName(br),
+        { title: br.title, description: `${br.help}. Written once per paper by a model from the arXiv full text and stored; every number in the findings is checked against the paper, and dollars are a labeled illustration with its assumptions.`, inputSchema: arxivArg, annotations: READ_ONLY },
+        tracked(mcpToolName(br), async ({ arxivId }: { arxivId: string }) => {
+          const r = await serveBrief(arxivId.trim());
+          if (!r.ok) return fail(`${r.error.message}${r.error.retryAfter ? ` Retry in ${r.error.retryAfter}s.` : ""}`);
+          return { content: [{ type: "text", text: briefText(r.brief, `${SITE.url}${pathOfKey(r.brief.key)}?tab=brief`) }], structuredContent: { ...r.brief } };
+        }, (a) => a.arxivId.trim()),
+      );
 
       // ---- paper_merges (issue #9): text only, the table is the answer ----
       const mg = byId("paper.merges");
