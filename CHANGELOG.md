@@ -11,6 +11,7 @@ How to cut a release: bump `version` in `package.json`, add a section here (with
 ## [Unreleased]
 
 ### Added
+- **All briefs** at `/briefs` (header + footer + ⌘K), `GET /api/briefs`, MCP `briefs_list`; and a **live strip** on the home page showing the last 5 papers someone briefed, refreshed every 30 s. Briefs written before a table-cleanup change are re-parsed for $0 on their next view (ADR 0014 B11–B13).
 - **Brief** (ADR 0014): every arXiv paper now gets a Bottom line — **Purpose** (what the authors set out to prove), **Discovered** (findings with their printed numbers), **Dollars** (worked math with labeled assumptions) — then headline-metric bars, flow, benefits & costs, and the paper's tables. New `brief` tab (shortcut `4`), a Purpose strip above every tab, `GET /api/brief/[id]`, MCP tool `paper_brief`, and Export JSON now includes the brief. Works for papers Semantic Scholar hasn't indexed yet.
 - **Trending this week** (`/#trending`, ADR 0013): the papers, authors and repos people looked up on Lineage over the last 7 days, ranked by Tier 0 rules (score = people + rise vs last week; ≥ 2 people; top 5). Only lookups that opened a real record count; typed text is never logged or shown.
 - The same payload for other platforms: `GET /api/highlights` (CORS `*`, includes `post` and `postShort` ≤ 280 chars), CLI `lineage highlights list [--post] [--json]`, MCP tool `highlights_list`, ⌘K "Trending on Lineage".

@@ -19,6 +19,13 @@ Michael reviewed two arXiv papers (NuFormer 2.0, HAT-GPT-S) with a Bottom-line f
 | B10 | **Call the model through Vercel AI Gateway with the deployment's OIDC token** (`anthropic/claude-sonnet-5.5`). `ANTHROPIC_API_KEY` or `AI_GATEWAY_API_KEY` override it if ever set | Michael (2026-12-21): Lineage already has its identity on Vercel; Blob uses the same OIDC token. No model key to create, store or rotate, one fewer service; Gateway's Sonnet 5.5 price ($2/$10 per M) is below direct ($3/$15). Spend shows on the team's AI Gateway credits |
 | B9 | arXiv only (DOI / S2 papers → 422 `not_arxiv`) | Full text comes from arXiv HTML; other publishers are paywalled or have no stable HTML |
 
+## Addendum 2026-12-21: index, live strip, $0 refresh
+| # | Decision | Why |
+|---|---|---|
+| B11 | **`/briefs` lists every stored brief**, from one Blob object `briefs/index.json` (newest first), appended when a brief is written and rebuilt from `briefs/v1/` if missing | Michael: "a page where they're all listed". One small read per CDN miss instead of N brief reads; same store, same read-modify-write pattern as the ledger |
+| B12 | **Home-page live strip** (`LiveBriefs`): last 5 briefs, "N min ago · someone briefed <title>", polls `/api/briefs` every 30 s | Michael: a FOMO hook that shows people are using it. Anonymous by design: Lineage stores no identity, so no names or locations are shown |
+| B13 | **`EXTRACT_VERSION`**: a stored brief below it gets its rule-owned tables re-parsed from arXiv on the next lookup, **no model call**, then saved | Fixes briefs written before a rule change (2612.13142's TeX tables) for $0 instead of $0.05 per paper |
+
 ## Accepted risks
 - Spend ledger is read-modify-write: two briefs finishing in the same second can lose one increment (≤ $0.07 over the cap). In-process de-dupe stops two tabs on the same new paper paying twice.
 - Live eval of the prompt is TBD until the first preview deploy (the OIDC token only exists on Vercel); unit tests fake the model at the HTTP contract.

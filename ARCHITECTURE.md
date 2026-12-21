@@ -36,9 +36,11 @@ Decisions: [`.claude/decisions/0001-lineage-mvp-build.md`](.claude/decisions/000
 | `/api/author/search` | JSON `AuthorCandidate[]` | UI, CLI | None | OpenAlex (1 call) |
 | `/api/author/[id]` | JSON `AuthorTimeline` | UI, CLI | None | OpenAlex (2+ calls) |
 | `/api/graph/[id]` | JSON `Graph` | UI, CLI | None | Blob long storage; on first view Semantic Scholar (2 calls), then saved |
+| `/briefs` | Every paper that has a brief, newest first: title → brief tab, id, date, graph link, purpose (ADR 0014 B11) | Header + footer link, ⌘K "All briefs" | None | ISR 60 s: `listBriefs` (Blob `briefs/index.json`) |
+| `/api/briefs` | JSON `{ total, briefs: BriefIndexEntry[] }` newest first, `?limit=`; CORS `*` | Home live strip (poll 30 s), MCP `briefs_list`, other sites | None | Blob `briefs/index.json` (30 s CDN + 5 min swr) |
 | `/api/brief/[id]` | JSON `Brief` (ADR 0014): purpose, findings, dollars, metrics, flow, benefits, costs, tables | UI (every paper lookup), MCP `paper_brief`, Export JSON | None (cost bounded by `BRIEF_DAILY_USD`) | Blob `briefs/v1/{id}.json`; on first lookup arXiv HTML (1 call, abstract fallback) + Vercel AI Gateway (OIDC, 1 Sonnet 5.5 call), then saved; CDN 30 d |
 | `/api/og/[id]` | 1200×630 PNG share card | OG tags, ⌘K | None | `/api/graph/[id]` via CDN |
-| `/mcp` | Remote MCP server (streamable HTTP, stateless): 8 tools (incl. `repo_map`, ADR 0007; `highlights_list`, ADR 0013; `paper_brief`, ADR 0014) + the `ui://lineage/paper.html` MCP App view (ADR 0006) | Claude custom connector, Claude Code, any MCP client | None | `serveGraph` (same path as `/api/graph`), OpenAlex for author tools |
+| `/mcp` | Remote MCP server (streamable HTTP, stateless): 9 tools (incl. `repo_map`, ADR 0007; `highlights_list`, ADR 0013; `paper_brief` and `briefs_list`, ADR 0014) + the `ui://lineage/paper.html` MCP App view (ADR 0006) | Claude custom connector, Claude Code, any MCP client | None | `serveGraph` (same path as `/api/graph`), OpenAlex for author tools |
 | `/mcp/app-with-deps.js` | MCP Apps bridge (copied from `@modelcontextprotocol/ext-apps` at build, CORS `*`, 1 d cache) | The in-chat view | None | static |
 
 States of `#trending` (ADR 0013): **ok** (papers list full width, authors + repos below), **partial** (only lists with items render), **empty** / **off** (one line: "Trending fills in once the daily job has run." / "Nothing reached 2 people this week yet."), **unavailable** (one muted line; rest of `/` unaffected). Server-rendered, so no loading state. Mockups from the running app in fixture mode: `docs/trending/` (ok desktop, ok mobile, off).
@@ -76,6 +78,7 @@ States per paper view: **loading** (clone log), **ready**, **partial** (banner: 
 | Map a repo's papers | /repo/[owner]/[name] | ⌘K | `GET /api/repo/[owner]/[name]` | new tab / toast | FE.url.parse, MW.repo.papers, MW.graph.build, FE.repo.render |
 | Seeds: the memory lineage | / | ⌘K | `GET /seeds/index.json` | new tab / toast | BE.seed.build |
 | Trending on Lineage | /#trending | ⌘K | `GET /api/highlights` | new tab / toast | MW.highlights.read, FE.highlights.render |
+| All briefs | /briefs | ⌘K | `GET /api/briefs` | new tab / toast | MW.briefs.list, BE.briefs.index, FE.briefs.render, FE.briefs.live |
 | Replay history | /abs/[id] | `r` | `none` | instant (in payload) | FE.paper.render |
 | Next commit | /abs/[id] | `j` | `none` | instant (in payload) | FE.paper.render |
 | Previous commit | /abs/[id] | `k` | `none` | instant (in payload) | FE.paper.render |
@@ -224,6 +227,7 @@ flowchart LR
 | Product / feature | Components | Data it owns | Models / agents |
 |---|---|---|---|
 | Paper view (`log --graph`, `blame`, `stakes`) | `PaperView`, `GitGraph`, `Panels`, `layout.ts` | none (reads `Graph`) | none: Tier 0 rules |
+| Briefs index + live strip (ADR 0014 B11–B12) | `/briefs`, `LiveBriefs` on `/`, `/api/briefs`, MCP `briefs_list` | Blob `briefs/index.json` (one row per brief, backfilled from `briefs/v1/` if missing) | none: Tier 0 rules |
 | Brief (ADR 0014) | `brief` tab + Purpose strip (`BriefPanel`, `StandaloneBrief` when the graph is unavailable), `/api/brief`, `brief/serve.ts`, `extract.ts`, `write.ts`, `validate.ts`, `brief/store.ts`; MCP `paper_brief`; Export JSON carries it | Blob `briefs/v1/{id}.json` (Brief, kept forever) + `briefs/spend/{day}.json` (daily ledger) | **AI.brief.write: Sonnet 5.5 via Vercel AI Gateway (OIDC, no stored key), thinking off, 1 call per new paper, ≈ $0.044; capped at $1/day.** Extract, budget and validate are Tier 0 rules around it |
 | Graph build | `/api/graph`, `build.ts`, `s2.ts`, `openalex.ts`, `store.ts`, `graph.ts` + rule steps | Blob `bundles/v1/{id}.json` (RawBundle); CDN-cached `Graph` | none |
 | Seeds | `scripts/seeds-build.ts`, `fixtures-min.ts` | `public/seeds/*`, `fixtures/min/*` | none |
@@ -561,6 +565,10 @@ stateDiagram-v2
 | AI.brief.write | middleware-ai | mvp | MW.brief.serve after extract and budget | BriefDraft (zod-validated tool input) + usage {input, output, cacheRead, cacheWrite, usd} | ≈ 12K in × $2/M + 2K out × $10/M ≈ $0.044 per new paper (Gateway rates); TTFT TBD — measure; e2e est. 30–40 s | `src/lib/brief/write.ts` |
 | MW.brief.validate | middleware | mvp | after AI.brief.write | BriefDraft (metrics filtered) + unverified: string[] | < 5 ms, $0 | `src/lib/brief/validate.ts` |
 | FE.brief.render | front-end | mvp | paper page load (fetch fires on every lookup) · brief tab (4) · Purpose strip click | UI states loading → ready \| partial \| budget \| error | INP ≤ 200 ms, $0 | `src/components/BriefPanel.tsx` |
+| BE.briefs.index | back-end | mvp | MW.brief.serve after a new brief is stored (addToIndex); MW.briefs.list (read) | BriefIndexEntry[]; state: absent → backfilled → appended | ≈ 400 B per brief; 1 Blob get per CDN miss (≤ 2/min with 30 s cache); $0 | `src/lib/brief/store.ts` |
+| MW.briefs.list | middleware | mvp | GET /api/briefs?limit=, /briefs render (ISR 60 s), / render (ISR 1 h), briefs_list MCP tool | { total, briefs: BriefIndexEntry[] } (CDN s-maxage 30 s, swr 300 s, CORS *) | warm ≤ 50 ms (CDN); miss = 1 Blob get, est. ≤ 300 ms; $0 | `src/lib/brief/serve.ts` |
+| FE.briefs.render | front-end | mvp | /briefs (header + footer link, ⌘K 'All briefs') | server-rendered page, 0 KB extra client JS; states: ok \| empty ('Nothing yet') | ISR 60 s; LCP ≤ 2.5 s, $0 | `src/app/briefs/page.tsx` |
+| FE.briefs.live | front-end | mvp | / load; then every 30 s (poll) and every 15 s (age tick) | #live strip on /; states: ok \| empty ('Paste an arXiv link above and yours is first') | 1 request / 30 s / open tab, CDN-served; $0 | `src/components/LiveBriefs.tsx` |
 <!-- /gen:processes -->
 
 ## 6. Operating envelope

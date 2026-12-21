@@ -47,9 +47,16 @@ export const Brief = BriefDraft.extend({
   unverified: z.array(z.string()),
   model: z.string(),
   generatedAt: z.string(),
+  /** Version of the rule-owned fields (tables). A stored brief below EXTRACT_VERSION gets them re-parsed for $0 (no model call). */
+  xv: z.number().optional(),
   usage: z.object({ input: z.number(), output: z.number(), cacheRead: z.number(), cacheWrite: z.number(), usd: z.number() }),
 });
 export type Brief = z.infer<typeof Brief>;
+
+/** One row of briefs/index.json: what /briefs, the home-page live strip and briefs_list show. */
+export const BriefIndexEntry = z.object({ key: z.string(), title: z.string(), purpose: z.string(), generatedAt: z.string(), partial: z.boolean() });
+export type BriefIndexEntry = z.infer<typeof BriefIndexEntry>;
+export const indexEntry = (b: Brief): BriefIndexEntry => ({ key: b.key, title: b.title, purpose: b.purpose.length > 240 ? `${b.purpose.slice(0, 237)}…` : b.purpose, generatedAt: b.generatedAt, partial: b.partial });
 
 /** What the extractor hands the model and the validator. */
 export interface PaperText {

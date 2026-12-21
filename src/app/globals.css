@@ -157,3 +157,26 @@ pre.ascii { margin: 0; font: inherit; color: var(--tx); overflow-x: auto; white-
 .btable th, .btable td { border-bottom: 1px solid var(--line); padding: 5px 9px; text-align: right; white-space: nowrap; }
 .btable th:first-child, .btable td:first-child { text-align: left; }
 @media (max-width: 640px) { .bline { grid-template-columns: 1fr; gap: 4px; } .bline dd { margin-bottom: 10px; } .briefstrip { flex-direction: column; gap: 4px; } }
+
+/* ---- Briefs index + live strip (ADR 0014 B11–B12) ---- */
+.live { margin-top: 40px; padding: 16px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.livehead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+.livehead h2 { font-size: 18px; margin: 0; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+.livehead a { font-size: 13px; }
+.pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--ac); box-shadow: 0 0 0 0 var(--ac); animation: pulse 1.8s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ac) 60%, transparent); } 70% { box-shadow: 0 0 0 10px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.live ol { list-style: none; margin: 0; padding: 0; }
+.live li { display: grid; grid-template-columns: 88px auto minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.live li .t { color: var(--tx); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.live li .t:hover { color: var(--ac); }
+.live li .when, .live li .id { font-size: 12px; }
+.live li.newest .when { color: var(--ac); }
+@media (max-width: 640px) { .live li { grid-template-columns: 1fr; gap: 2px; } .live li .t { white-space: normal; } }
+@media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+.briefsidx { max-width: 1240px; margin: 0 auto; padding: 28px 28px 48px; }
+.briefrows { list-style: none; margin: 0 0 20px; padding: 0; }
+.briefrows li { padding: 16px 0; border-top: 1px solid var(--line); }
+.briefrows .t { font-size: 18px; font-weight: 600; color: var(--tx); text-decoration: none; }
+.briefrows .t:hover { color: var(--ac); }
+.briefrows .meta { font-size: 12px; margin: 4px 0 6px; }
+.briefrows p { margin: 0; color: var(--tx2); max-width: 900px; }

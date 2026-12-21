@@ -14,7 +14,7 @@ import { VIEW_URI, viewHtml } from "@/mcp/view";
 import { pathOfKey, sourceLabel } from "@/lib/parse";
 import { serverTrack } from "@/lib/analytics-server";
 import { readHighlights } from "@/lib/highlights";
-import { briefText, serveBrief } from "@/lib/brief/serve";
+import { ago, briefText, listBriefs, serveBrief } from "@/lib/brief/serve";
 
 export const maxDuration = 60; // repo_map builds up to 8 graphs sequentially (BUDGET_MS 40 s)
 
@@ -94,6 +94,18 @@ const handler = (req: Request) => {
           if (!r.ok) return fail(`${r.error.message}${r.error.retryAfter ? ` Retry in ${r.error.retryAfter}s.` : ""}`);
           return { content: [{ type: "text", text: briefText(r.brief, `${SITE.url}${pathOfKey(r.brief.key)}?tab=brief`) }], structuredContent: { ...r.brief } };
         }, (a) => a.arxivId.trim()),
+      );
+
+      // ---- briefs_list (ADR 0014 B11) ----
+      const bl = byId("briefs.list");
+      server.registerTool(
+        mcpToolName(bl),
+        { title: bl.title, description: `${bl.help}. Each row links to the full brief; use paper_brief for one paper's Bottom line.`, inputSchema: z.object({ limit: z.number().int().min(1).max(500).optional().describe("How many, newest first (default 50)") }), annotations: READ_ONLY },
+        tracked(mcpToolName(bl), async ({ limit }: { limit?: number }) => {
+          const { total, briefs } = await listBriefs(limit ?? 50);
+          const text = total === 0 ? "No briefs yet." : [`${total} papers briefed, newest first:`, "", ...briefs.map((b) => `${b.key}  ${b.title} (${ago(b.generatedAt)})\n    ${b.purpose}\n    ${SITE.url}/abs/${b.key}?tab=brief`)].join("\n");
+          return { content: [{ type: "text", text }], structuredContent: { total, briefs } };
+        }),
       );
 
       // ---- paper_merges (issue #9): text only, the table is the answer ----

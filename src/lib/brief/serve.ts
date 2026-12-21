@@ -1,5 +1,5 @@
 import { parsePaper } from "../parse";
-import { ExtractError, extractPaper } from "./extract";
+import { EXTRACT_VERSION, ExtractError, extractPaper } from "./extract";
 import type { Brief } from "./schema";
 import { getBriefStore, type BriefStore } from "./store";
 import { validateDraft } from "./validate";
@@ -37,7 +37,15 @@ export async function serveBrief(raw: string, deps: BriefDeps = {}): Promise<Bri
   const id = ref.id;
   const store = deps.store ?? getBriefStore();
   const stored = await store.get(id).catch(() => null);
-  if (stored) return { ok: true, brief: stored, cache: CACHE_BRIEF, fresh: false };
+  if (stored && (stored.xv ?? 1) >= EXTRACT_VERSION) return { ok: true, brief: stored, cache: CACHE_BRIEF, fresh: false };
+  if (stored) {
+    // Rule-owned fields changed (e.g. TeX cleanup in tables): re-parse them from arXiv for $0, keep the model's text.
+    const paper = await extractPaper(id, deps.fetchImpl ?? fetch).catch(() => null);
+    if (!paper) return { ok: true, brief: stored, cache: "public, s-maxage=3600", fresh: false };
+    const upgraded: Brief = { ...stored, tables: paper.tables, xv: EXTRACT_VERSION };
+    await store.put(id, upgraded).catch(() => {});
+    return { ok: true, brief: upgraded, cache: CACHE_BRIEF, fresh: false };
+  }
   const running = inflight.get(id);
   if (running) return running; // two tabs on a brand-new paper pay once
   const p = generate(id, store, deps).finally(() => inflight.delete(id));
@@ -72,9 +80,10 @@ async function generate(id: string, store: BriefStore, deps: BriefDeps): Promise
     const { draft, unverified } = validateDraft(out.draft, paper.text);
     const brief: Brief = {
       ...draft, v: 1, key: id, arxivId: id, title: paper.title, source: paper.source, partial: paper.source !== "arxiv-html",
-      tables: paper.tables, unverified, model: out.model, generatedAt: now.toISOString(), usage: out.usage,
+      tables: paper.tables, unverified, model: out.model, generatedAt: now.toISOString(), usage: out.usage, xv: EXTRACT_VERSION,
     };
     await store.put(id, brief).catch(() => {}); // storage is an optimisation; the brief still returns
+    await store.addToIndex(brief).catch(() => {}); // feeds /briefs and the home-page live strip
     return { ok: true, brief, cache: CACHE_BRIEF, fresh: true };
   } catch (e) {
     if (e instanceof ExtractError) return { ok: false, status: e.kind === "not_found" ? 404 : 502, cache: CACHE_NONE, error: { kind: e.kind === "not_found" ? "not_found" : "upstream", message: e.message } };
@@ -103,3 +112,11 @@ export function briefText(b: Brief, url: string): string {
     `Full brief: ${url}`,
   ].join("\n");
 }
+
+/** MW.briefs.list — every stored brief, newest first (GET /api/briefs, /briefs, home live strip, briefs_list). */
+export async function listBriefs(limit = 500, store: BriefStore = getBriefStore()) {
+  const rows = await store.index().catch(() => []);
+  return { total: rows.length, briefs: rows.slice(0, Math.max(1, Math.min(limit, 500))) };
+}
+
+export { ago } from "./ago";
