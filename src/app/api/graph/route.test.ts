@@ -103,7 +103,7 @@ describe("GET /api/graph/[id] with long storage", () => {
     expect(second.nodes).toEqual(first.nodes); // same rules, same graph
   });
 
-  it("lanes-mode scrape (batch throttled) is served but not saved", async () => {
+  it("lanes-mode scrape (batch throttled) is served and saved for 1 h (ADR 0015), so repeat views don't re-ask", async () => {
     vi.useFakeTimers();
     const store = memoryStore();
     setStore(store);
@@ -114,10 +114,13 @@ describe("GET /api/graph/[id] with long storage", () => {
     vi.useRealTimers();
     expect(r.status).toBe(200);
     expect(r.headers.get("cache-control")).toBe("public, s-maxage=300");
-    expect(store.data.size).toBe(0);
+    expect(store.data.get("2601.00001")?.refEdges).toBeNull();
+    const f = vi.fn(); vi.stubGlobal("fetch", f);
+    expect(Graph.parse(await (await call("2601.00001")).json()).meta.source).toBe("stored");
+    expect(f).not.toHaveBeenCalled();
   });
 
-  it("zero-reference scrape (bibliography not parsed yet) is served, cached 1 h, not saved", async () => {
+  it("zero-reference scrape (bibliography not parsed yet) is served, cached 1 h, saved for 1 d", async () => {
     const store = memoryStore();
     setStore(store);
     vi.stubGlobal("fetch", vi.fn(async (url: string | URL | Request) => {
@@ -129,7 +132,8 @@ describe("GET /api/graph/[id] with long storage", () => {
     const r = await call("2601.00001");
     expect(r.status).toBe(200);
     expect(r.headers.get("cache-control")).toBe("public, s-maxage=3600");
-    expect(store.data.size).toBe(0);
+    expect(store.data.get("2601.00001")?.references).toEqual([]);
+    expect(store.data.get("2601.00001")?.fetchedAt).toBeTruthy();
   });
 
   it("S2 0 refs + OpenAlex refs → served, saved with refSource=openalex, next view from storage keeps the stamp", async () => {
@@ -164,6 +168,53 @@ describe("GET /api/graph/[id] with long storage", () => {
     const r = await call("2601.00001");
     expect(r.status).toBe(200);
     expect(Graph.parse(await r.json()).meta.source).toBe("live");
+  });
+});
+
+/* ---------- ADR 0015: every S2 answer is kept; 90-day freshness for complete bundles ---------- */
+const daysAgo = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString();
+describe("S2 freshness (ADR 0015)", () => {
+  it("complete bundle 89 days old → stored, 0 calls; 91 days old → re-scraped once and re-saved", async () => {
+    const store = memoryStore({ "2601.00001": { ...BUNDLE, fetchedAt: daysAgo(89) } });
+    setStore(store);
+    const none = vi.fn(); vi.stubGlobal("fetch", none);
+    expect(Graph.parse(await (await call("2601.00001")).json()).meta.source).toBe("stored");
+    expect(none).not.toHaveBeenCalled();
+    store.data.set("2601.00001", { ...BUNDLE, fetchedAt: daysAgo(91) });
+    vi.stubGlobal("fetch", fakeS2());
+    expect(Graph.parse(await (await call("2601.00001")).json()).meta.source).toBe("live");
+    expect(Date.now() - Date.parse(store.data.get("2601.00001")!.fetchedAt!)).toBeLessThan(60_000);
+  });
+  it("stale bundle + S2 busy → the old answer, not an error", async () => {
+    vi.useFakeTimers();
+    setStore(memoryStore({ "2601.00001": { ...BUNDLE, fetchedAt: daysAgo(120) } }));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 429, headers: { "retry-after": "1" } })));
+    const p = call("2601.00001");
+    await vi.runAllTimersAsync();
+    const r = await p;
+    vi.useRealTimers();
+    expect(r.status).toBe(200);
+    expect(Graph.parse(await r.json()).meta.source).toBe("stored");
+  });
+  it("a stale complete bundle is never replaced by a throttled (lanes) re-scrape", async () => {
+    vi.useFakeTimers();
+    const store = memoryStore({ "2601.00001": { ...BUNDLE, fetchedAt: daysAgo(100) } });
+    setStore(store);
+    vi.stubGlobal("fetch", fakeS2(429));
+    const p = call("2601.00001");
+    await vi.runAllTimersAsync();
+    const g = Graph.parse(await (await p).json());
+    vi.useRealTimers();
+    expect(g.meta.branchMode).toBe("branches");
+    expect(store.data.get("2601.00001")!.refEdges).not.toBeNull();
+  });
+  it("not indexed → remembered 1 d: the second view makes 0 S2 calls", async () => {
+    const store = memoryStore(); setStore(store);
+    const f = vi.fn(async () => new Response("{}", { status: 404 })); vi.stubGlobal("fetch", f);
+    expect((await call("2699.99997")).status).toBe(404);
+    const n = f.mock.calls.length;
+    expect((await call("2699.99997")).status).toBe(404);
+    expect(f.mock.calls.length).toBe(n);
   });
 });
 
@@ -208,6 +259,9 @@ describe("GET /api/graph/[id] for papers not on arXiv (OPP-2.1)", () => {
     vi.stubGlobal("fetch", f);
     const g = Graph.parse(await (await call(`doi:${LSTM_DOI}`)).json());
     expect(g.head.key).toBe(`s2:${LSTM_S2}`);
+    expect(urls.length).toBe(3);
+    // ADR 0015: the DOI → id answer and the bundle are both kept, so a repeat view makes 0 S2 calls
+    await call(`doi:${LSTM_DOI}`);
     expect(urls.length).toBe(3);
   });
   it("unknown DOI → 404 naming the DOI", async () => {

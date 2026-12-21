@@ -532,7 +532,7 @@ stateDiagram-v2
 | FE.publish.check | front-end | mvp | typing in the metadata box on /publish | Finding[] {field, level: error\|warn\|ok, msg}, errors first | < 1 ms, $0 | `src/lib/publish.ts` |
 | FE.publish.cutoff | front-end | mvp | /publish mount, then every 30 s | Cutoff {cutoff: Date, announce: Date} | < 1 ms, $0 | `src/lib/publish.ts` |
 | BE.seed.build | back-end | mvp | pnpm seeds:build (manual, local) | public/seeds/{id}.json + index.json; draft → built → verified → published | ≤ 60 s total, $0 | `scripts/seeds-build.ts` |
-| BE.bundle.store | back-end | mvp | called by MW.graph.build (get before any S2 call; put after a first scrape) | RawBundle \| null; state: absent → stored (kept forever, overwritten on re-scrape) | get TBD — measure with log store_ms (est. ≤ 100 ms); 27 KB gzip per paper (1706.03762), $0 at expected volume | `src/lib/store.ts` |
+| BE.bundle.store | back-end | mvp | called by MW.graph.build (get before any S2 call; put after a first scrape) | RawBundle (with fetchedAt) \| null; state: absent → stored → stale (past its MW.s2.freshness window) → re-scraped | get TBD — measure with log store_ms (est. ≤ 100 ms); 27 KB gzip per paper (1706.03762), $0 at expected volume | `src/lib/store.ts` |
 | MW.graph.build | middleware | mvp | GET /api/graph/[id] cache miss | Graph + Cache-Control | p95 3,500 ms cold (keyed), ≤ 25 s hard cap, $0 | `src/lib/build.ts` |
 | MW.s2.fetch | middleware | mvp | called by MW.graph.build | JSON | 8 s timeout per call, $0 | `src/lib/s2.ts` |
 | MW.oa.fetch | middleware | mvp | called by MW.graph.build when MW.s2.fetch returns 0 references | RawReference[] + refEdges, refSource=openalex; or null when OpenAlex has none | 8 s timeout per call; 3 calls / 721 ms for 60 refs (live 2026-12-02), $0 | `src/lib/openalex.ts` |
@@ -569,6 +569,8 @@ stateDiagram-v2
 | MW.briefs.list | middleware | mvp | GET /api/briefs?limit=, /briefs render (ISR 60 s), / render (ISR 1 h), briefs_list MCP tool | { total, briefs: BriefIndexEntry[] } (CDN s-maxage 30 s, swr 300 s, CORS *) | warm ≤ 50 ms (CDN); miss = 1 Blob get, est. ≤ 300 ms; $0 | `src/lib/brief/serve.ts` |
 | FE.briefs.render | front-end | mvp | /briefs (header + footer link, ⌘K 'All briefs') | server-rendered page, 0 KB extra client JS; states: ok \| empty ('Nothing yet') | ISR 60 s; LCP ≤ 2.5 s, $0 | `src/app/briefs/page.tsx` |
 | FE.briefs.live | front-end | mvp | / load; then every 30 s (poll) and every 15 s (age tick) | #live strip on /; states: ok \| empty ('Paste an arXiv link above and yours is first') | 1 request / 30 s / open tab, CDN-served; $0 | `src/components/LiveBriefs.tsx` |
+| MW.s2.freshness | middleware | mvp | MW.graph.build, before any S2 call | go (scrape) \| serve stored \| 404 from memo | < 1 ms, $0; S2 calls per paper ≤ 2 per 90 days when complete | `src/lib/freshness.ts` |
+| BE.s2.memo | back-end | mvp | MW.graph.build after a DOI lookup or a not-found answer | Memo \| null; state: absent → remembered → stale | ≤ 200 B each, 1 Blob get on a CDN miss; $0 | `src/lib/store.ts` |
 <!-- /gen:processes -->
 
 ## 6. Operating envelope
@@ -616,5 +618,7 @@ Actuals measured 2026-11-28. Front-end rows: local production build (`next build
 Runtime: $0.00/day expected, $0.01/day ceiling (50 new papers/day, 500 views/day: 1,500 invocations/month vs 1M included; ~3 GB transfer vs 100 GB).
 
 Briefs (ADR 0014): ≈ $0.044 per new paper on Sonnet 5.5 through AI Gateway (12K in × $2/M + 2K out × $10/M), $0 for every later view (Blob + CDN). Billed to the team's AI Gateway credits. Hard ceiling `BRIEF_DAILY_USD` = $1.00/day ≈ 22 new papers/day ≈ $30/month max; at that point new briefs return 429 until 00:00 UTC and stored ones keep serving.
+
+Semantic Scholar (ADR 0015): every answer is kept with its time; a complete paper costs ≤ 2 S2 calls per 90 days whatever its views, a not-yet-indexed paper ≤ 1 call/day, a DOI lookup ≤ 1 call per 90 days.
 
 Long storage (Blob, ADR 0002), at 50 new papers/day and 500 views/day: 1,500 puts/month, ≤ 15,000 gets/month (upper bound: every view a CDN miss; real misses ≈ 1 per paper per day + 1 per deploy), 41 MB/month growth. All inside the Hobby Blob allowance — TBD — verify the current limits at https://vercel.com/docs/vercel-blob/usage-and-pricing before relying on them. Caching never adds cost here: CDN hits are not invocations or Blob reads, so a longer TTL is cheaper, not dearer.

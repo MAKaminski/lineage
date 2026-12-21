@@ -127,10 +127,10 @@ processes:
     status: mvp
     trigger: called by MW.graph.build (get before any S2 call; put after a first scrape)
     input: "arxivId: string (normalized); raw: RawBundle (put only)"
-    processing: "rule: private Vercel Blob object bundles/v1/{arxivId}.json; get → zod parse (drift = miss); put only when branchMode=branches and references > 0; off when no store is connected"
-    output: "RawBundle | null; state: absent → stored (kept forever, overwritten on re-scrape)"
+    processing: "rule: private Vercel Blob object bundles/v1/{arxivId}.json; get → zod parse (drift = miss), fetchedAt filled from the Blob upload time on pre-ADR-0015 bundles; every scrape is put with fetchedAt (complete, 0-refs and lanes alike), except an incomplete scrape never replaces a complete bundle (ADR 0015); off when no store is connected"
+    output: "RawBundle (with fetchedAt) | null; state: absent → stored → stale (past its MW.s2.freshness window) → re-scraped"
     fails_as: "store error → treated as a miss, logged store_error; the request scrapes S2 and still returns 200"
-    accept: "route tests: stored → 0 S2 calls; first view scrapes once then serves from store; lanes and empty scrapes not saved; store down → 200"
+    accept: "route tests: stored → 0 S2 calls; first view scrapes once then serves from store; lanes and empty scrapes saved and served from store inside their window; store down → 200"
     budget: "get TBD — measure with log store_ms (est. ≤ 100 ms); 27 KB gzip per paper (1706.03762), $0 at expected volume"
     code: src/lib/store.ts
   - id: MW.graph.build
@@ -531,3 +531,26 @@ processes:
     accept: "e2e/briefs.spec.ts: stubbed rows render as links, 0 console errors"
     budget: "1 request / 30 s / open tab, CDN-served; $0"
     code: src/components/LiveBriefs.tsx
+  # ---- S2 freshness (ADR 0015, 2026-12-21): every Semantic Scholar answer is kept; ask again only when it is stale ----
+  - id: MW.s2.freshness
+    layer: middleware
+    status: mvp
+    trigger: MW.graph.build, before any S2 call
+    input: "stored RawBundle.fetchedAt or memo.at; its class (complete | empty | lanes | miss | doi)"
+    processing: "rule: fresh when now − at < TTL — complete 90 d, DOI→id 90 d, 0 refs 1 d, not found 1 d, lanes 1 h. Fresh → serve stored, 0 S2 calls. Stale → re-scrape; S2 error or an incomplete re-scrape → serve the stale stored answer"
+    output: "go (scrape) | serve stored | 404 from memo"
+    fails_as: "n/a (pure); a missing timestamp counts as stale"
+    accept: "src/app/api/graph/route.test.ts: 89 d → 0 calls, 91 d → 1 re-scrape; stale + 429 → 200 stored; lanes never replaces complete; 404 remembered; DOI remembered"
+    budget: "< 1 ms, $0; S2 calls per paper ≤ 2 per 90 days when complete"
+    code: src/lib/freshness.ts
+  - id: BE.s2.memo
+    layer: back-end
+    status: mvp
+    trigger: MW.graph.build after a DOI lookup or a not-found answer
+    input: "DOI → key (or null), or key → not found"
+    processing: "rule: private Blob memo/v1/doi/{doi}.json and memo/v1/miss/{key}.json, {at, key?}"
+    output: "Memo | null; state: absent → remembered → stale"
+    fails_as: "read/write error → treated as absent (S2 is asked, as before)"
+    accept: "route tests: second DOI view and second not-found view make 0 S2 calls"
+    budget: "≤ 200 B each, 1 Blob get on a CDN miss; $0"
+    code: src/lib/store.ts

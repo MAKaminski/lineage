@@ -20,6 +20,7 @@ describe("BE.bundle.store", () => {
     const raw = RawBundle.parse(partial);
     expect(await s.get("2601.00001")).toBeNull();
     await s.put("2601.00001", raw);
-    expect(await s.get("2601.00001")).toEqual(raw);
+    expect(await s.get("2601.00001")).toMatchObject(raw); // + fetchedAt stamped on put (ADR 0015)
+    expect((await s.get("2601.00001"))?.fetchedAt).toBeTruthy();
   });
 });
