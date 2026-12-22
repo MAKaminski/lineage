@@ -1,5 +1,6 @@
 "use client";
 
+import { pathOfKey } from "@/lib/parse";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ago } from "@/lib/brief/ago";
@@ -30,7 +31,7 @@ export function LiveBriefs({ initial }: { initial: BriefIndexEntry[] }) {
             <li key={r.key} className={i === 0 ? "newest" : undefined}>
               <span className="mono mu when">{ago(r.generatedAt, now)}</span>
               <span className="mu">someone briefed</span>
-              <Link href={`/abs/${r.key}?tab=brief`} className="t">{r.title}</Link>
+              <Link href={`${pathOfKey(r.key)}?tab=brief`} className="t">{r.title}</Link>
               <span className="mono mu id">{r.key}</span>
             </li>
           ))}

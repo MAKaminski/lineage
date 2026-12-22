@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!-- Synthetic paper: same JATS shapes as medRxiv and PubMed Central, no real paper's text. -->
+<article xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:hw="org.highwire.hpp">
+<front><journal-meta><journal-title>testRxiv</journal-title></journal-meta><article-meta>
+<title-group><article-title>Spotting <italic>Low Mood</italic> from Speech</article-title></title-group>
+<abstract abstract-type="teaser"><p>Teaser 4242.</p></abstract>
+<abstract><title>ABSTRACT</title><p>We classify mood from speech in 275 people. Accuracy is 0.84 against 0.71 for a text baseline.</p></abstract>
+</article-meta></front>
+<body>
+<sec id="s1"><title>INTRODUCTION</title><p>Prior work<xref ref-type="bibr" rid="c1">9191</xref> used questionnaires.</p></sec>
+<sec id="s3"><label>3.</label><title>RESULTS</title>
+<p>Opening line of the results.</p>
+<sec id="s3a"><label>3.1.</label><title>Scenario A</title><p>FILLER Sensitivity reached 0.79 &#x00026; specificity 0.88.</p>
+<fig id="f1"><label>Figure 1:</label><caption><p>Pipeline overview.</p></caption><graphic xlink:href="f1"/></fig></sec>
+<table-wrap id="t1"><label>Table 1:</label><caption><title>Scores by model.</title></caption><table><thead><tr><th>Model</th><th>Accuracy</th></tr></thead><tbody><tr><td>Text</td><td>0.71</td></tr><tr><td>Speech</td><td>0.84</td></tr></tbody></table></table-wrap>
+<table-wrap id="t2"><label>Table 2:</label><caption><title>Scanned table, 3 scenarios.</title></caption><graphic xlink:href="t2"/></table-wrap>
+</sec>
+<sec id="s4"><title>DISCUSSION</title><p>Closing point.</p></sec>
+<sec id="s5"><title>Acknowledgements</title><p>Grant 7777.</p></sec>
+</body>
+<back><ref-list><ref id="c1"><mixed-citation>Some ref 2099</mixed-citation></ref></ref-list></back>
+</article>

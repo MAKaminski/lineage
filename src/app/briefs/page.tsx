@@ -1,3 +1,4 @@
+import { pathOfKey } from "@/lib/parse";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer, Header } from "@/components/Shell";
@@ -22,8 +23,8 @@ export default async function BriefsPage() {
           <ol className="briefrows">
             {briefs.map((b) => (
               <li key={b.key}>
-                <Link href={`/abs/${b.key}?tab=brief`} className="t">{b.title}</Link>
-                <div className="mono mu meta">{b.key} · briefed {b.generatedAt.slice(0, 10)}{b.partial ? " · abstract only" : ""} · <Link href={`/abs/${b.key}`}>graph</Link></div>
+                <Link href={`${pathOfKey(b.key)}?tab=brief`} className="t">{b.title}</Link>
+                <div className="mono mu meta">{b.key} · briefed {b.generatedAt.slice(0, 10)}{b.partial ? " · abstract only" : ""} · <Link href={pathOfKey(b.key)}>graph</Link></div>
                 <p>{b.purpose}</p>
               </li>
             ))}

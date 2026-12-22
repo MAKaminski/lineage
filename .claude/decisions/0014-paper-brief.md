@@ -17,7 +17,7 @@ Michael reviewed two arXiv papers (NuFormer 2.0, HAT-GPT-S) with a Bottom-line f
 | B7 | **Brief needs only arXiv**, not Semantic Scholar | Papers S2 hasn't indexed yet (e.g. 2612.30145) still get a brief under the empty state (`StandaloneBrief`) |
 | B8 | Export JSON = `Graph` + `brief` when present; MCP `paper_brief` = text Bottom line + Brief as structured content | One registry entry (`paper.brief`) feeds palette, shortcut `4` and MCP |
 | B10 | **Call the model through Vercel AI Gateway with the deployment's OIDC token** (`anthropic/claude-sonnet-5.5`). `ANTHROPIC_API_KEY` or `AI_GATEWAY_API_KEY` override it if ever set | Michael (2026-12-21): Lineage already has its identity on Vercel; Blob uses the same OIDC token. No model key to create, store or rotate, one fewer service; Gateway's Sonnet 5.5 price ($2/$10 per M) is below direct ($3/$15). Spend shows on the team's AI Gateway credits |
-| B9 | arXiv only (DOI / S2 papers → 422 `not_arxiv`) | Full text comes from arXiv HTML; other publishers are paywalled or have no stable HTML |
+| B9 | arXiv only (DOI / S2 papers → 422 `not_arxiv`). **Superseded by ADR 0016** | Full text comes from arXiv HTML; other publishers are paywalled or have no stable HTML |
 
 ## Addendum 2026-12-21: index, live strip, $0 refresh
 | # | Decision | Why |
@@ -35,7 +35,7 @@ Michael reviewed two arXiv papers (NuFormer 2.0, HAT-GPT-S) with a Bottom-line f
 - E1: Playwright test on a stored fixture brief; MCP App view for `paper_brief` (text-only today).
 - E2: Haiku first, Sonnet on validator failure (would cut cost ~60%).
 - E3: Re-brief on a new arXiv version (vN) of the paper.
-- E4: DOI papers with open full text (PMC, ACL Anthology).
+- E4: DOI papers with open full text. Built for medRxiv, bioRxiv and PMC (ADR 0016); ACL Anthology is not.
 
 ## Revisit when
 The ledger shows the cap hit on ≥ 3 days in a week (raise cap or move to E2), or unverified numbers appear in > 20% of briefs (tighten the prompt).
