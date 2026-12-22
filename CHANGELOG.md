@@ -11,6 +11,7 @@ How to cut a release: bump `version` in `package.json`, add a section here (with
 ## [Unreleased]
 
 ### Changed
+- Tour video now plays from Lineage itself (`/video/lineage-explainer.mp4`, captions on) instead of a YouTube embed, so the site shows the current 46-second cut with no third-party request.
 - Tour video re-cut with two new scenes (the Brief on NuFormer 2.0; the live strip and `/briefs`). Recorder fixed for the renamed search box.
 - `/briefs` and the live strip no longer miss briefs written seconds apart: the index heals itself from the stored briefs on read (ADR 0014 B11a).
 - **Semantic Scholar is asked once, then remembered** (ADR 0015): every answer is kept in Blob with its time. Complete papers refresh after 90 days; a paper S2 hasn't indexed, a DOI lookup, a 0-reference or throttled scrape are no longer re-asked on every view. If S2 errors on a refresh, the stored graph is served instead.

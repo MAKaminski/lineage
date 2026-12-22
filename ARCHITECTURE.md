@@ -19,7 +19,7 @@ Decisions: [`.claude/decisions/0001-lineage-mvp-build.md`](.claude/decisions/000
 ### Route map
 | Route | Screen | Reached from | Auth | Data |
 |---|---|---|---|---|
-| `/` | Landing (hero, 35-second tour `#tour`, trending `#trending` (ADR 0013), seeds) | Direct, Show HN, ⌘K "Trending on Lineage" | None | ISR 1 h: `readHighlights()` (Blob `highlights/v1.json`) + `src/data/seeds.ts` (static); tour = YouTube `g1RFML4PwVg` behind a click-to-load poster (`TourVideo`; no YouTube request until play, so LCP is the local JPEG) |
+| `/` | Landing (hero, 46-second tour `#tour`, trending `#trending` (ADR 0013), seeds) | Direct, Show HN, ⌘K "Trending on Lineage" | None | ISR 1 h: `readHighlights()` (Blob `highlights/v1.json`) + `src/data/seeds.ts` (static); tour = self-hosted `/video/lineage-explainer.mp4` + VTT captions behind a click-to-load poster (`TourVideo`; the 2.7 MB mp4 loads only on play, so LCP is the local JPEG) |
 | `/abs/[id]` | Paper view: `log --graph` | URL swap, paste box, seed row, checkout, ⌘K | None | Seeds: static props · others: `GET /api/graph/[id]` |
 | `/abs/[id]?tab=blame` | Paper view: `blame` | Tab, key `2` | None | same payload |
 | `/abs/[id]?tab=stakes` | Paper view: `stakes` | Tab, key `3` | None | same payload |
@@ -114,7 +114,7 @@ flowchart TD
     trending -->|click paper row| abs
     trending -->|click author row| author
     trending -->|click repo row| repo
-    landing -->|click watch the 35-second tour| tour["/#tour video (static MP4 + captions)"]
+    landing -->|click watch the 46-second tour| tour["/#tour video (static MP4 + captions)"]
     abs -->|key 2 or click blame| blame["/abs/[id]?tab=blame"]
     abs -->|key 3 or click stakes| stakes["/abs/[id]?tab=stakes"]
     blame -->|key 1| abs

@@ -3,7 +3,7 @@ import { seedIndex } from "@/data/seeds";
 import { CommandBar, Footer, ThemeButton } from "@/components/Shell";
 import { PaletteHint } from "@/components/PaletteHint";
 import { SITE } from "@/lib/site";
-import { TourVideo, TOUR_YOUTUBE_URL } from "@/components/TourVideo";
+import { TourVideo, TOUR_SRC, TOUR_SECONDS } from "@/components/TourVideo";
 import { Trending } from "@/components/Trending";
 import { readHighlights } from "@/lib/highlights";
 import { LiveBriefs } from "@/components/LiveBriefs";
@@ -64,7 +64,7 @@ export default async function Landing() {
               <a href={BOOKMARKLET} className="btn" style={{ minHeight: 30, padding: "4px 10px" }} title="Click on any arxiv.org page to open its lineage">◆ View lineage</a>
             </p>
             <p className="mono" style={{ fontSize: 12.5, margin: "12px 0 0" }}>
-              <a href="#tour" style={{ color: "var(--ac)" }}>▶ watch the 35-second tour</a>
+              <a href="#tour" style={{ color: "var(--ac)" }}>▶ watch the {TOUR_SECONDS}-second tour</a>
             </p>
           </div>
           <HeroGraph />
@@ -74,8 +74,8 @@ export default async function Landing() {
 
         <section id="tour" aria-labelledby="tour-h" style={{ marginTop: 56 }}>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 12 }}>
-            <h2 id="tour-h" style={{ fontSize: 20, margin: 0, fontWeight: 600 }}>The 35-second tour</h2>
-            <span className="mono mu" style={{ fontSize: 12.5 }}>sound on · captions on · <a href={TOUR_YOUTUBE_URL} style={{ color: "var(--ac)" }}>watch on YouTube</a></span>
+            <h2 id="tour-h" style={{ fontSize: 20, margin: 0, fontWeight: 600 }}>The {TOUR_SECONDS}-second tour</h2>
+            <span className="mono mu" style={{ fontSize: 12.5 }}>sound on · captions on · <a href={TOUR_SRC} style={{ color: "var(--ac)" }}>open the mp4</a></span>
           </div>
           <div className="panel" style={{ padding: 8, borderRadius: 14, boxShadow: "0 30px 80px rgba(0,0,0,.35)" }}>
             <TourVideo />

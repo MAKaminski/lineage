@@ -2,23 +2,28 @@
 
 import { useState } from "react";
 
-export const TOUR_YOUTUBE_ID = "g1RFML4PwVg";
-export const TOUR_YOUTUBE_URL = `https://youtu.be/${TOUR_YOUTUBE_ID}`;
+export const TOUR_SRC = "/video/lineage-explainer.mp4";
+export const TOUR_SECONDS = 46;
 
-/** The tour video on YouTube. Click-to-load facade: no YouTube script or cookie until the viewer presses play, so LCP stays a local JPEG. */
+/** The tour video, self-hosted. Click-to-load facade: the 2.7 MB mp4 is fetched only when the viewer presses play, so LCP stays a local JPEG. */
 export function TourVideo() {
   const [on, setOn] = useState(false);
   const box = { position: "relative" as const, width: "100%", aspectRatio: "16 / 9", borderRadius: 8, overflow: "hidden", background: "#000" };
   if (on) {
     return (
       <div style={box}>
-        <iframe
-          src={`https://www.youtube-nocookie.com/embed/${TOUR_YOUTUBE_ID}?autoplay=1&rel=0&cc_load_policy=1`}
-          title="Lineage in 35 seconds"
-          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-          allowFullScreen
-          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 }}
-        />
+        <video
+          src={TOUR_SRC}
+          poster="/video/lineage-explainer-poster.jpg"
+          controls
+          autoPlay
+          playsInline
+          preload="auto"
+          title={`Lineage in ${TOUR_SECONDS} seconds`}
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", background: "#000" }}
+        >
+          <track kind="captions" src="/video/lineage-explainer.vtt" srcLang="en" label="English" default />
+        </video>
       </div>
     );
   }
@@ -26,7 +31,7 @@ export function TourVideo() {
     <button
       type="button"
       onClick={() => setOn(true)}
-      aria-label="Play the 35-second tour (YouTube)"
+      aria-label={`Play the ${TOUR_SECONDS}-second tour`}
       style={{ ...box, display: "block", padding: 0, border: 0, cursor: "pointer" }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}

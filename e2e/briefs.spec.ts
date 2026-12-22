@@ -27,3 +27,17 @@ test("home live strip lists the latest briefs as links", async ({ page }) => {
   await expect(strip).toContainText("3 min ago");
   expect(errors).toEqual([]);
 });
+
+test("tour plays the self-hosted mp4 with captions, no YouTube request", async ({ page }) => {
+  const errors = watchErrors(page);
+  const thirdParty: string[] = [];
+  page.on("request", (r) => { if (/youtube/.test(r.url())) thirdParty.push(r.url()); });
+  await page.route("**/video/lineage-explainer.mp4", (r) => r.fulfill({ status: 204, body: "" }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "Play the 46-second tour" }).click();
+  const video = page.locator("#tour video, video").first();
+  await expect(video).toHaveAttribute("src", "/video/lineage-explainer.mp4");
+  await expect(video.locator("track[kind=captions]")).toHaveAttribute("src", "/video/lineage-explainer.vtt");
+  expect(thirdParty).toEqual([]);
+  expect(errors.filter((e) => !/media|video|NotSupported|play\(\)/i.test(e))).toEqual([]);
+});
