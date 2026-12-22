@@ -11,6 +11,28 @@
   "It reaches 41.8 BLEU on English-French after 3.5 days of training on eight GPUs.",
   "Training cost is a small fraction of the best previous models (2.3 · 10^19 FLOPs for the big model)."
  ],
+ "verdicts": [
+  {
+   "subject": "Transformer (big)",
+   "relation": "better_than",
+   "object": "ConvS2S ensemble",
+   "measure": "EN-DE BLEU",
+   "subjectValue": "28.4",
+   "objectValue": "26.36",
+   "betterIs": "higher",
+   "when": null
+  },
+  {
+   "subject": "Transformer (big)",
+   "relation": "better_than",
+   "object": "ConvS2S ensemble",
+   "measure": "EN-FR BLEU",
+   "subjectValue": "41.8",
+   "objectValue": "41.29",
+   "betterIs": "higher",
+   "when": null
+  }
+ ],
  "dollars": {
   "summary": "Cutting training to 3.5 days on 8 GPUs makes each model iteration roughly an order of magnitude cheaper.",
   "math": [

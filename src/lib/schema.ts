@@ -191,6 +191,8 @@ export const RawBundle = z.object({
   refEdges: z.array(z.object({ id: z.string(), refs: z.array(z.string()) })).nullable(),
   /** When S2 answered (ADR 0015). Absent on bundles saved before 2026-12-21: the store fills it from the Blob upload time. */
   fetchedAt: z.string().optional(),
+  /** When the head authors' first names were filled in from OpenAlex (MW.author.names). Absent = not tried yet. */
+  namesAt: z.string().optional(),
   /** Where the references came from. Absent = Semantic Scholar (all bundles before ADR 0003). */
   refSource: RefSource.optional(),
 });

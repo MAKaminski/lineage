@@ -236,33 +236,34 @@ function fakeLstm() {
     ]);
     return new Response("{}", { status: 404 });
   });
-  return { f, urls };
+  /** Semantic Scholar calls only: the author-name lookup goes to OpenAlex (ADR 0017). */
+  return { f, s2: () => urls.filter((u) => u.includes("semanticscholar.org")) };
 }
 
 describe("GET /api/graph/[id] for papers not on arXiv (OPP-2.1)", () => {
   it("s2:<id> → 200 Graph keyed s2:, arxivId null, same 2 S2 calls, stored under bundles/v1/s2:<id>", async () => {
     const store = memoryStore();
     setStore(store);
-    const { f, urls } = fakeLstm();
+    const { f, s2 } = fakeLstm();
     vi.stubGlobal("fetch", f);
     const g = Graph.parse(await (await call(`s2:${LSTM_S2}`)).json());
     expect(g.head).toMatchObject({ key: `s2:${LSTM_S2}`, arxivId: null, s2PaperId: LSTM_S2, title: "Long Short-Term Memory" });
     expect(g.stats.refs).toBe(2);
     expect(g.nodes.find((n) => n.id === "r2")!.parent).toBe("r1");
-    expect(urls.length).toBe(2);
-    expect(urls[1]).toContain(`"ids":["${LSTM_S2}","r1","r2"]`);
+    expect(s2().length).toBe(2);
+    expect(s2()[1]).toContain(`"ids":["${LSTM_S2}","r1","r2"]`);
     expect(await store.get(`s2:${LSTM_S2}`)).not.toBeNull();
   });
   it("DOI → resolves to the S2 key with one extra call (doi.org-style path segments)", async () => {
     setStore(memoryStore());
-    const { f, urls } = fakeLstm();
+    const { f, s2 } = fakeLstm();
     vi.stubGlobal("fetch", f);
     const g = Graph.parse(await (await call(`doi:${LSTM_DOI}`)).json());
     expect(g.head.key).toBe(`s2:${LSTM_S2}`);
-    expect(urls.length).toBe(3);
+    expect(s2().length).toBe(3);
     // ADR 0015: the DOI → id answer and the bundle are both kept, so a repeat view makes 0 S2 calls
     await call(`doi:${LSTM_DOI}`);
-    expect(urls.length).toBe(3);
+    expect(s2().length).toBe(3);
   });
   it("unknown DOI → 404 naming the DOI", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 404 })));

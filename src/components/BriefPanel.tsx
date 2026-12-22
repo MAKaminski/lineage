@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { sourceLabel } from "@/lib/brief/label";
-import type { Brief } from "@/lib/brief/schema";
+import { RELATION, sourceLabel, verdictEvidence } from "@/lib/brief/label";
+import type { Brief, Verdict } from "@/lib/brief/schema";
 import { parsePaper } from "@/lib/parse";
 
 /** FE.brief.render — the Bottom line (Purpose / Discovered / Dollars), then drill-downs: metrics → flow, benefits & costs → tables. */
@@ -66,6 +66,22 @@ function Metrics({ b }: { b: Brief }) {
   );
 }
 
+/** What the paper determined, as logic: A | better than | B | evidence. */
+function Verdicts({ rows }: { rows: Verdict[] }) {
+  return (
+    <ul className="bverdicts" data-brief-verdicts>
+      {rows.map((v, i) => (
+        <li key={i}>
+          <span className="vside">{v.subject}</span>{" "}
+          <span className="vrel mono" data-tone={RELATION[v.relation].tone}>{RELATION[v.relation].text}</span>{" "}
+          <span className="vside">{v.object}</span>{" "}
+          <span className="vwhy mono mu">{verdictEvidence(v)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function BriefPanel({ s }: { s: BriefState }) {
   if (s.status === "loading") {
     return (
@@ -90,6 +106,7 @@ export function BriefPanel({ s }: { s: BriefState }) {
       <dl className="bline">
         <dt>Purpose</dt><dd>{b.purpose}</dd>
         <dt>Discovered</dt><dd><ol>{b.discovered.map((d) => <li key={d}>{d}</li>)}</ol></dd>
+        {!!b.verdicts?.length && <><dt>Determined</dt><dd><Verdicts rows={b.verdicts} /></dd></>}
         <dt>Dollars</dt>
         <dd>
           <p style={{ margin: "0 0 8px" }}>{b.dollars.summary}</p>

@@ -1,6 +1,6 @@
 import { buildGraph } from "./graph";
 import { RawBundle, type Graph, type RawReference } from "./schema";
-import { fetchOpenAlexReferences, OpenAlexError } from "./openalex";
+import { fetchOpenAlexReferences, fullNames, isAbbreviated, oaClient, OpenAlexError } from "./openalex";
 import { recoverReferences, type RecoverStats } from "./recover";
 import { s2Client, S2Error, selectorOf, type RetryPolicy, REQUEST_POLICY } from "./s2";
 
@@ -19,6 +19,23 @@ export interface BuildResult {
   oa: { calls: number; ms: number; trace: string[]; error: string | null } | null;
   /** MW.ref.recover (OPP-2.3.E1); null when no detached row needed it. */
   recover: RecoverStats | null;
+}
+
+/** Does this bundle still show initials we have not tried to fill in? */
+export const needsNames = (raw: RawBundle) => !raw.namesAt && (raw.paper.authors ?? []).some((a) => a.name && isAbbreviated(a.name));
+
+/** MW.author.names: head authors' full names, 1 OpenAlex call per paper, then kept with the bundle. On failure the initials stay and the next build asks again. */
+export async function nameAuthors(raw: RawBundle, key: string, fetchImpl: typeof fetch = fetch): Promise<RawBundle> {
+  const ext = raw.paper.externalIds ?? {};
+  const arxiv = /^(s2|doi):/.test(key) ? ext.ArXiv : key;
+  const doi = arxiv ? `10.48550/arXiv.${arxiv}` : ext.DOI;
+  if (!needsNames(raw) || typeof doi !== "string") return raw;
+  try {
+    const work = await oaClient(fetchImpl).work(doi, "authorships");
+    return { ...raw, namesAt: new Date().toISOString(), paper: { ...raw.paper, authors: fullNames(raw.paper.authors ?? [], work) } };
+  } catch (e) {
+    return e instanceof OpenAlexError && e.kind === "not_found" ? { ...raw, namesAt: new Date().toISOString() } : raw;
+  }
 }
 
 export async function fetchBundle(key: string, policy: RetryPolicy = REQUEST_POLICY, fetchImpl: typeof fetch = fetch) {
@@ -76,7 +93,8 @@ export async function fetchBundle(key: string, policy: RetryPolicy = REQUEST_POL
     ...(fallback ? { refSource: "openalex" } : {}),
   });
   // OPP-2.3.E1: detached real works → exact OpenAlex title match. First scrape only (stored with the bundle); never throws.
-  const { raw, stats: recover } = await recoverReferences(parsed, fetchImpl).catch(() => ({ raw: parsed, stats: null }));
+  const { raw: recovered, stats: recover } = await recoverReferences(parsed, fetchImpl).catch(() => ({ raw: parsed, stats: null }));
+  const raw = await nameAuthors(recovered, key, fetchImpl);
   return { raw, s2: s2.stats, oa, recover };
 }
 

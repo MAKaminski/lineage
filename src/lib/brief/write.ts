@@ -42,6 +42,7 @@ Use only the paper text you are given. Fill the write_brief tool.
 Rules:
 - purpose: what the authors set out to prove, in plain words. Not a restatement of the title.
 - discovered: up to 5 findings, most important first. Each one carries its key number exactly as the paper prints it (same digits, same units). Never round, convert or compute a number in this field.
+- verdicts: what the paper determined, as logic, not prose. Each row reads "subject relation object" on its own: "Ridge classifier / better_than / XGBoost", "High depression score / decreases / Sentiment score". One comparison per row, up to 8, most important first. Cover the paper's method against its strongest rival (including when it loses), then the other comparisons and effects it establishes, including null results (no_effect_on). Use better_than / worse_than / equal_to for comparisons and increases / decreases / no_effect_on for effects. Values exactly as printed, or null. Only what the paper's own evidence supports.
 - metrics: only numbers printed in the paper (tables included). value = the paper's model; baseline = the strongest competing baseline as printed, or null.
 - dollars_summary: one sentence on what the headline result is worth in dollars, as a labeled illustration.
 - dollars_math: the worked steps, one line each (e.g. "$1.0B book × 5% loss = $50M").
@@ -98,7 +99,7 @@ export async function writeBrief(p: PaperText, opts: { fetchImpl?: typeof fetch;
     headers: route.headers,
     body: JSON.stringify({
       model,
-      max_tokens: 4000,
+      max_tokens: 5000,
       system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
       tools: [TOOL],
       tool_choice: { type: "tool", name: TOOL.name },
