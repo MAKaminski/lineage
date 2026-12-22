@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export const TOUR_YOUTUBE_ID = "g1RFML4PwVg";
+export const TOUR_YOUTUBE_ID = "f6DvCg05rsU";
 export const TOUR_YOUTUBE_URL = `https://youtu.be/${TOUR_YOUTUBE_ID}`;
 
 /** The tour video on YouTube. Click-to-load facade: no YouTube script or cookie until the viewer presses play, so LCP stays a local JPEG. */
@@ -14,7 +14,7 @@ export function TourVideo() {
       <div style={box}>
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${TOUR_YOUTUBE_ID}?autoplay=1&rel=0&cc_load_policy=1`}
-          title="Lineage in 35 seconds"
+          title="Lineage in 46 seconds"
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
           allowFullScreen
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 }}
@@ -26,7 +26,7 @@ export function TourVideo() {
     <button
       type="button"
       onClick={() => setOn(true)}
-      aria-label="Play the 35-second tour (YouTube)"
+      aria-label="Play the 46-second tour (YouTube)"
       style={{ ...box, display: "block", padding: 0, border: 0, cursor: "pointer" }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
