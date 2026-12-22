@@ -68,9 +68,9 @@ export const commands: Command[] = [
     id: "paper.brief", noun: "paper", verb: "brief", title: "brief — purpose, findings, dollars",
     help: "The paper's Bottom line: what it set out to prove, what it found (with its numbers) and what that is worth in dollars, plus metrics, flow, benefits, costs and tables",
     surfaces: ["palette", "shortcut", "mcp"], shortcut: "4",
-    arg: { name: "paper", help: "arXiv id or URL" }, flags: [json],
+    arg: { name: "paper", help: "arXiv id or URL, DOI (doi:10.x/y) or Semantic Scholar id (s2:<id>)" }, flags: [json],
     route: "/abs/[id]?tab=brief", endpoint: "GET /api/brief/[id]",
-    processes: ["MW.brief.serve", "BE.brief.store", "MW.brief.budget", "MW.brief.extract", "AI.brief.write", "MW.brief.validate", "FE.brief.render"], returns: "Brief",
+    processes: ["MW.brief.serve", "BE.brief.store", "MW.brief.budget", "MW.brief.extract", "MW.brief.sources", "AI.brief.write", "MW.brief.validate", "FE.brief.render"], returns: "Brief",
   },
   {
     id: "paper.merges", noun: "paper", verb: "merges", title: "merges — where idea branches converge",

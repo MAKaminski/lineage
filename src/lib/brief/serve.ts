@@ -1,6 +1,8 @@
 import { parsePaper } from "../parse";
 import { EXTRACT_VERSION, ExtractError, extractPaper } from "./extract";
-import type { Brief } from "./schema";
+import { isPartial } from "./label";
+import type { Brief, PaperText } from "./schema";
+import { extractOpenPaper, resolveOpenPaper, type OpenPaper } from "./sources";
 import { getBriefStore, type BriefStore } from "./store";
 import { validateDraft } from "./validate";
 import { RESERVE_USD, WriteError, writeBrief, type WriteResult } from "./write";
@@ -12,12 +14,14 @@ import { RESERVE_USD, WriteError, writeBrief, type WriteResult } from "./write";
  */
 
 export const CACHE_BRIEF = "public, s-maxage=2592000, stale-while-revalidate=2592000"; // 30 d: a stored brief never changes
+const CACHE_DAY = "public, s-maxage=86400";
+const RETRY_TEXT_MS = 24 * 3600_000;
 const CACHE_NONE = "no-store";
 export const dailyCapUsd = (env = process.env) => Number(env.BRIEF_DAILY_USD ?? 1);
 export const utcDay = (d = new Date()) => d.toISOString().slice(0, 10);
 const secondsToUtcMidnight = (d = new Date()) => Math.ceil((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1) - d.getTime()) / 1000);
 
-export type BriefError = { kind: "bad_id" | "not_arxiv" | "not_found" | "budget" | "not_configured" | "upstream"; message: string; retryAfter?: number };
+export type BriefError = { kind: "bad_id" | "no_text" | "not_found" | "budget" | "not_configured" | "upstream"; message: string; retryAfter?: number };
 export type BriefResult = { ok: true; brief: Brief; cache: string; fresh: boolean } | { ok: false; status: number; error: BriefError; cache: string };
 
 export interface BriefDeps {
@@ -33,9 +37,51 @@ const inflight = new Map<string, Promise<BriefResult>>();
 export async function serveBrief(raw: string, deps: BriefDeps = {}): Promise<BriefResult> {
   const ref = parsePaper(raw);
   if (!ref.ok) return { ok: false, status: 400, cache: CACHE_NONE, error: { kind: "bad_id", message: ref.error } };
-  if (ref.kind !== "arxiv") return { ok: false, status: 422, cache: "public, s-maxage=86400", error: { kind: "not_arxiv", message: "Briefs read the paper's full text from arXiv, so they need an arXiv paper." } };
-  const id = ref.id;
   const store = deps.store ?? getBriefStore();
+  if (ref.kind === "arxiv") return serveArxiv(ref.id, store, deps);
+
+  // Not (known to be) on arXiv (ADR 0016). A stored brief needs no lookup; otherwise Semantic Scholar says which paper this is.
+  const now = (deps.now ?? new Date()).getTime();
+  const done = (b: Brief): BriefResult => ({ ok: true, brief: b, cache: b.retryText ? CACHE_DAY : CACHE_BRIEF, fresh: false });
+  const due = (b: Brief) => !!b.retryText && now - Date.parse(b.generatedAt) > RETRY_TEXT_MS;
+  let stored = await store.get(ref.key).catch(() => null);
+  if (stored && !due(stored)) return done(stored);
+  let paper: OpenPaper;
+  try {
+    paper = await resolveOpenPaper(ref, deps.fetchImpl ?? fetch);
+  } catch (e) {
+    if (stored) return done(stored);
+    if (e instanceof ExtractError) return extractFail(e);
+    throw e;
+  }
+  if (paper.arxivId) return serveArxiv(paper.arxivId, store, deps);
+  // The same paper may be stored under its other key: by S2 id, or by DOI from before S2 indexed it.
+  for (const k of [paper.key, ...(paper.doi ? [`doi:${paper.doi}`] : [])]) if (!stored && k !== ref.key) stored = await store.get(k).catch(() => null);
+  if (stored && !due(stored)) return done(stored);
+  const fallback = stored;
+  const r = await once(paper.key, async () => {
+    if (!fallback) return generate(paper.key, () => extractOpenPaper(paper, deps.fetchImpl ?? fetch), store, deps);
+    const text = await extractOpenPaper(paper, deps.fetchImpl ?? fetch).catch(() => null);
+    return text && !isPartial(text.source) ? generate(paper.key, async () => text, store, deps) : done(fallback); // only full text is worth a second call
+  });
+  return !r.ok && fallback ? done(fallback) : r;
+}
+
+/** Two tabs on a brand-new paper pay once. */
+function once(key: string, run: () => Promise<BriefResult>): Promise<BriefResult> {
+  const running = inflight.get(key);
+  if (running) return running;
+  const p = run().finally(() => inflight.delete(key));
+  inflight.set(key, p);
+  return p;
+}
+
+const extractFail = (e: ExtractError): BriefResult => {
+  const [status, kind, cache] = ({ not_found: [404, "not_found", CACHE_NONE], no_text: [422, "no_text", CACHE_DAY], upstream: [502, "upstream", CACHE_NONE] } as const)[e.kind];
+  return { ok: false, status, cache, error: { kind, message: e.message } };
+};
+
+async function serveArxiv(id: string, store: BriefStore, deps: BriefDeps): Promise<BriefResult> {
   const stored = await store.get(id).catch(() => null);
   if (stored && (stored.xv ?? 1) >= EXTRACT_VERSION) return { ok: true, brief: stored, cache: CACHE_BRIEF, fresh: false };
   if (stored) {
@@ -46,18 +92,14 @@ export async function serveBrief(raw: string, deps: BriefDeps = {}): Promise<Bri
     await store.put(id, upgraded).catch(() => {});
     return { ok: true, brief: upgraded, cache: CACHE_BRIEF, fresh: false };
   }
-  const running = inflight.get(id);
-  if (running) return running; // two tabs on a brand-new paper pay once
-  const p = generate(id, store, deps).finally(() => inflight.delete(id));
-  inflight.set(id, p);
-  return p;
+  return once(id, () => generate(id, () => extractPaper(id, deps.fetchImpl ?? fetch), store, deps));
 }
 
-async function generate(id: string, store: BriefStore, deps: BriefDeps): Promise<BriefResult> {
+async function generate(key: string, read: () => Promise<PaperText>, store: BriefStore, deps: BriefDeps): Promise<BriefResult> {
   const now = deps.now ?? new Date();
   const day = utcDay(now);
   const e = process.env;
-  if (!deps.write && !e.ANTHROPIC_API_KEY && !e.AI_GATEWAY_API_KEY && !e.VERCEL_OIDC_TOKEN && !e.VERCEL) return { ok: false, status: 503, cache: CACHE_NONE, error: { kind: "not_configured", message: "Briefs are not configured on this deployment (no AI Gateway or model access)." } }; // before fetching arXiv for nothing
+  if (!deps.write && !e.ANTHROPIC_API_KEY && !e.AI_GATEWAY_API_KEY && !e.VERCEL_OIDC_TOKEN && !e.VERCEL) return { ok: false, status: 503, cache: CACHE_NONE, error: { kind: "not_configured", message: "Briefs are not configured on this deployment (no AI Gateway or model access)." } }; // before fetching the paper for nothing
   const cap = deps.capUsd ?? dailyCapUsd();
   const spent = await store.spend(day).catch(() => ({ usd: 0, n: 0 }));
   if (spent.usd + RESERVE_USD > cap) {
@@ -65,7 +107,7 @@ async function generate(id: string, store: BriefStore, deps: BriefDeps): Promise
     return { ok: false, status: 429, cache: CACHE_NONE, error: { kind: "budget", retryAfter, message: `Today's budget for new briefs ($${cap.toFixed(2)}, ${spent.n} papers) is used up. Briefs already written still open; new ones resume at 00:00 UTC.` } };
   }
   try {
-    const paper = await extractPaper(id, deps.fetchImpl ?? fetch);
+    const paper = await read();
     const write = deps.write ?? writeBrief;
     let out: WriteResult;
     try {
@@ -79,14 +121,15 @@ async function generate(id: string, store: BriefStore, deps: BriefDeps): Promise
     await store.addSpend(day, out.usage.usd).catch(() => {});
     const { draft, unverified } = validateDraft(out.draft, paper.text);
     const brief: Brief = {
-      ...draft, v: 1, key: id, arxivId: id, title: paper.title, source: paper.source, partial: paper.source !== "arxiv-html",
+      ...draft, v: 1, key, arxivId: paper.arxivId, title: paper.title, source: paper.source, partial: isPartial(paper.source),
+      ...(paper.sourceName ? { sourceName: paper.sourceName } : {}), ...(paper.retryText ? { retryText: true } : {}),
       tables: paper.tables, unverified, model: out.model, generatedAt: now.toISOString(), usage: out.usage, xv: EXTRACT_VERSION,
     };
-    await store.put(id, brief).catch(() => {}); // storage is an optimisation; the brief still returns
+    await store.put(key, brief).catch(() => {}); // storage is an optimisation; the brief still returns
     await store.addToIndex(brief).catch(() => {}); // feeds /briefs and the home-page live strip
-    return { ok: true, brief, cache: CACHE_BRIEF, fresh: true };
+    return { ok: true, brief, cache: brief.retryText ? CACHE_DAY : CACHE_BRIEF, fresh: true };
   } catch (e) {
-    if (e instanceof ExtractError) return { ok: false, status: e.kind === "not_found" ? 404 : 502, cache: CACHE_NONE, error: { kind: e.kind === "not_found" ? "not_found" : "upstream", message: e.message } };
+    if (e instanceof ExtractError) return extractFail(e);
     if (e instanceof WriteError) return { ok: false, status: e.kind === "no_key" ? 503 : 502, cache: CACHE_NONE, error: { kind: e.kind === "no_key" ? "not_configured" : "upstream", message: e.message } };
     throw e;
   }
@@ -96,7 +139,7 @@ async function generate(id: string, store: BriefStore, deps: BriefDeps): Promise
 export function briefText(b: Brief, url: string): string {
   const pct = (m: Brief["metrics"][number]) => (m.baseline ? ` vs ${m.baselineName ?? "baseline"} ${m.baseline}` : "");
   return [
-    `${b.title} (arXiv ${b.arxivId})${b.partial ? " — abstract only" : ""}`,
+    `${b.title} (${b.arxivId ? `arXiv ${b.arxivId}` : [b.sourceName, b.key.startsWith("doi:") ? b.key : null].filter(Boolean).join(" · ")})${b.partial ? " — abstract only" : ""}`,
     "",
     `PURPOSE: ${b.purpose}`,
     "",

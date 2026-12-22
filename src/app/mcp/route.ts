@@ -16,7 +16,7 @@ import { serverTrack } from "@/lib/analytics-server";
 import { readHighlights } from "@/lib/highlights";
 import { ago, briefText, listBriefs, serveBrief } from "@/lib/brief/serve";
 
-export const maxDuration = 60; // repo_map builds up to 8 graphs sequentially (BUDGET_MS 40 s)
+export const maxDuration = 120; // repo_map builds up to 8 graphs sequentially (BUDGET_MS 40 s); a first paper_brief is one model call (timeout 50 s) + fetching the text
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true } as const;
 const fail = (text: string) => ({ isError: true, content: [{ type: "text" as const, text }] });
@@ -88,7 +88,7 @@ const handler = (req: Request) => {
       const br = byId("paper.brief");
       server.registerTool(
         mcpToolName(br),
-        { title: br.title, description: `${br.help}. Written once per paper by a model from the arXiv full text and stored; every number in the findings is checked against the paper, and dollars are a labeled illustration with its assumptions.`, inputSchema: arxivArg, annotations: READ_ONLY },
+        { title: br.title, description: `${br.help}. Written once per paper by a model from its full text (arXiv, medRxiv, bioRxiv or PubMed Central; the abstract when no full text is open) and stored; every number in the findings is checked against the paper, and dollars are a labeled illustration with its assumptions.`, inputSchema: arxivArg, annotations: READ_ONLY },
         tracked(mcpToolName(br), async ({ arxivId }: { arxivId: string }) => {
           const r = await serveBrief(arxivId.trim());
           if (!r.ok) return fail(`${r.error.message}${r.error.retryAfter ? ` Retry in ${r.error.retryAfter}s.` : ""}`);
@@ -103,7 +103,7 @@ const handler = (req: Request) => {
         { title: bl.title, description: `${bl.help}. Each row links to the full brief; use paper_brief for one paper's Bottom line.`, inputSchema: z.object({ limit: z.number().int().min(1).max(500).optional().describe("How many, newest first (default 50)") }), annotations: READ_ONLY },
         tracked(mcpToolName(bl), async ({ limit }: { limit?: number }) => {
           const { total, briefs } = await listBriefs(limit ?? 50);
-          const text = total === 0 ? "No briefs yet." : [`${total} papers briefed, newest first:`, "", ...briefs.map((b) => `${b.key}  ${b.title} (${ago(b.generatedAt)})\n    ${b.purpose}\n    ${SITE.url}/abs/${b.key}?tab=brief`)].join("\n");
+          const text = total === 0 ? "No briefs yet." : [`${total} papers briefed, newest first:`, "", ...briefs.map((b) => `${b.key}  ${b.title} (${ago(b.generatedAt)})\n    ${b.purpose}\n    ${SITE.url}${pathOfKey(b.key)}?tab=brief`)].join("\n");
           return { content: [{ type: "text", text }], structuredContent: { total, briefs } };
         }),
       );

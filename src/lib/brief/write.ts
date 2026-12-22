@@ -1,5 +1,6 @@
 import { getVercelOidcToken } from "@vercel/oidc";
 import { z } from "zod";
+import { isPartial } from "./label";
 import { BriefDraft, type PaperText } from "./schema";
 
 /**
@@ -91,7 +92,7 @@ export async function writeBrief(p: PaperText, opts: { fetchImpl?: typeof fetch;
   const route = opts.route !== undefined ? opts.route : await resolveRoute();
   if (!route) throw new WriteError("no_key", "Briefs are not configured on this deployment (no AI Gateway or model access).");
   const model = route.model;
-  const user = `arXiv ${p.arxivId}${p.source === "arxiv-abstract" ? " (abstract only: no full text was available)" : ""}\n\n${p.text}${opts.feedback ? `\n\nFIX: ${opts.feedback}` : ""}`;
+  const user = `${p.arxivId ? `arXiv ${p.arxivId}` : `Source: ${p.sourceName}`}${isPartial(p.source) ? " (abstract only: no full text was available)" : ""}\n\n${p.text}${opts.feedback ? `\n\nFIX: ${opts.feedback}` : ""}`;
   const res = await (opts.fetchImpl ?? fetch)(route.url, {
     method: "POST",
     headers: route.headers,

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
 function watchErrors(page: Page) {
@@ -26,4 +27,15 @@ test("home live strip lists the latest briefs as links", async ({ page }) => {
   await expect(strip.getByRole("link", { name: /NuFormer 2\.0/ })).toHaveAttribute("href", "/abs/2612.30145?tab=brief");
   await expect(strip).toContainText("3 min ago");
   expect(errors).toEqual([]);
+});
+
+test("a medRxiv paper shows its brief and where the text came from", async ({ page }) => {
+  const doi = "10.64898/2026.02.11.25340000";
+  const brief = { ...JSON.parse(readFileSync("fixtures/brief/brief.json", "utf8")), key: `doi:${doi}`, arxivId: null, source: "full-text", sourceName: "medRxiv", partial: false };
+  await page.route("**/api/graph/**", (r) => r.fulfill({ status: 404, json: { error: "not_found", message: "x" } }));
+  await page.route("**/api/brief/**", (r) => r.fulfill({ json: brief }));
+  await page.goto(`/doi/${doi}`);
+  const panel = page.locator("[data-standalone-brief] [data-brief-state=ready]");
+  await expect(panel).toContainText(brief.purpose);
+  await expect(panel).toContainText("from the medRxiv full text");
 });

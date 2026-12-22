@@ -87,9 +87,8 @@ describe("MW.brief.serve", () => {
     if (!r.ok) { expect(r.status).toBe(429); expect(r.error.kind).toBe("budget"); expect(r.error.retryAfter).toBe(9 * 3600); }
     expect(write).not.toHaveBeenCalled();
   });
-  it("DOI → 422 not_arxiv; bad id → 400", async () => {
+  it("bad id → 400", async () => {
     const store = memoryBriefStore();
-    expect(await serveBrief("10.1162/neco.1997.9.8.1735", { store })).toMatchObject({ ok: false, status: 422 });
     expect(await serveBrief("nope", { store })).toMatchObject({ ok: false, status: 400 });
   });
   it("no API key → 503 not_configured, nothing stored", async () => {

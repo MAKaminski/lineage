@@ -131,7 +131,7 @@ export function s2Client(policy: RetryPolicy = REQUEST_POLICY, fetchImpl: typeof
       return out;
     },
     async paper(sel) {
-      return call<Record<string, unknown>>(`${BASE}/paper/${encodeSel(sel)}?fields=title,year,authors,externalIds,referenceCount,publicationDate`, {}, policy, stats, fetchImpl, pacer);
+      return call<Record<string, unknown>>(`${BASE}/paper/${encodeSel(sel)}?fields=title,year,authors,externalIds,referenceCount,publicationDate,abstract`, {}, policy, stats, fetchImpl, pacer);
     },
   };
 }

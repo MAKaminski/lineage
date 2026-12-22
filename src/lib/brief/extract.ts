@@ -65,6 +65,65 @@ export function parseTables(html: string): BriefTable[] {
   return out;
 }
 
+/** Elements by tag, inner XML. Not for tags that nest in themselves. */
+const els = (xml: string, tag: string) => [...xml.matchAll(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)</${tag}>`, "gi"))].map((m) => m[1]);
+const line = (xml: string) => toText(xml).replace(/\s+/g, " ").trim();
+const captionOf = (xml: string) => line(`${els(xml, "label")[0] ?? ""} ${els(xml, "caption")[0] ?? ""}`);
+
+/**
+ * Pure: JATS XML → PaperText (ADR 0016). JATS is what medRxiv, bioRxiv and PubMed Central all publish, so one parser covers them.
+ * A subsection counts as key when any section above it does ("3.3 Scenarios" under "Results"). Tables published as
+ * images have no rows to copy: their captions stay in the text.
+ */
+export function extractFromJats(xml: string, sourceName: string): PaperText | null {
+  const clean = xml.replace(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>/g, " ")
+    .replace(/<tex-math\b[\s\S]*?<\/tex-math>/gi, " ")
+    .replace(/<xref\b[^>]*ref-type="bibr"[^>]*>[\s\S]*?<\/xref>/gi, " ") // citation marks would read as numbers from the paper
+    .replace(/<\/title>/gi, "</title>\n");
+  const front = clean.match(/<front\b[\s\S]*?<\/front>/i)?.[0] ?? "";
+  const title = line(els(front, "article-title")[0] ?? "");
+  const absText = toText(front.match(/<abstract(?![^>]*abstract-type)[^>]*>([\s\S]*?)<\/abstract>/i)?.[1] ?? "").replace(/^Abstract\s*/i, "");
+  const tables: BriefTable[] = [];
+  const body = (clean.match(/<body\b[^>]*>([\s\S]*)<\/body>/i)?.[1] ?? "")
+    .replace(/<table-wrap\b[^>]*>([\s\S]*?)<\/table-wrap>/gi, (_m, t: string) => {
+      const rows = els(t, "tr").map((r) => [...r.matchAll(/<t[dh]\b[^>]*?(?:\/>|>([\s\S]*?)<\/t[dh]>)/gi)].map((c) => line(c[1] ?? ""))).filter((r) => r.some(Boolean));
+      if (rows.length < 2) return `<p>${captionOf(t)}</p>`;
+      if (tables.length < MAX_TABLES) tables.push({ caption: captionOf(t) || "Table", rows: rows.slice(0, 40) });
+      return " ";
+    })
+    .replace(/<fig\b[^>]*>([\s\S]*?)<\/fig>/gi, (_m, f: string) => `<p>${captionOf(f)}</p>`);
+
+  const sections: { name: string; body: string; key: boolean }[] = [];
+  const open: { name: string; key: boolean }[] = [];
+  for (const part of body.split(/(?=<sec\b)|(?=<\/sec>)/i)) {
+    let rest = part;
+    if (/^<\/sec>/i.test(part)) open.pop();
+    else if (/^<sec\b/i.test(part)) {
+      const h = part.match(/^<sec\b[^>]*>\s*(?:<label\b[^>]*>([\s\S]*?)<\/label>)?\s*(?:<title\b[^>]*>([\s\S]*?)<\/title>)?/i)!;
+      const name = line(`${h[1] ?? ""} ${h[2] ?? ""}`);
+      open.push({ name, key: KEY_SECTION.test(name) || (open.at(-1)?.key ?? false) });
+      rest = part.slice(h[0].length);
+    }
+    const text = toText(rest);
+    const at = open.at(-1);
+    if (text && !SKIP_SECTION.test(at?.name ?? "")) sections.push({ name: at?.name ?? "", body: text, key: at?.key ?? false });
+  }
+  if (!title || (!absText && !sections.length)) return null;
+
+  const head = `TITLE: ${title}\n\nABSTRACT:\n${absText}`;
+  const tableBlock = tables.length ? `\n\nTABLES:\n${tables.map(tableText).join("\n\n")}` : "";
+  // Long papers: shorten every section evenly, so the discussion at the end is never what gets cut off.
+  const render = (full: number, short: number) => sections.map((s) => {
+    const cap = s.key ? full : short;
+    return `\n\n${s.name ? `## ${s.name}\n` : ""}${s.body.length > cap ? `${s.body.slice(0, cap)} […]` : s.body}`;
+  }).join("");
+  const room = MAX_CHARS - head.length - tableBlock.length;
+  let prose = "";
+  for (const [full, short] of [[FULL_SECTION, SHORT_SECTION], [3_000, 600], [1_500, 300], [700, 150]]) { prose = render(full, short); if (prose.length <= room) break; }
+  const text = (head + prose.slice(0, Math.max(room, 0)) + tableBlock).slice(0, MAX_CHARS);
+  return { arxivId: null, title, source: sections.length ? "full-text" : "abstract", sourceName, text, tables };
+}
+
 const tableText = (t: BriefTable) => [t.caption, ...t.rows.map((r) => r.join(" | "))].join("\n").slice(0, 2_500);
 
 /** Pure: HTML string → PaperText. Exported for tests (fixtures/brief). */
@@ -107,7 +166,7 @@ export function extractFromAtom(arxivId: string, xml: string): PaperText | null 
 }
 
 export class ExtractError extends Error {
-  constructor(public kind: "not_found" | "upstream", msg: string) { super(msg); }
+  constructor(public kind: "not_found" | "no_text" | "upstream", msg: string) { super(msg); }
 }
 
 /** Fetch HTML; on 404 (no LaTeX build) fall back to the abstract. Never throws on parse, only on network. */

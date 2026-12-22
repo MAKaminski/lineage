@@ -36,9 +36,14 @@ export type BriefTable = z.infer<typeof BriefTable>;
 export const Brief = BriefDraft.extend({
   v: z.literal(1),
   key: z.string(),
-  arxivId: z.string(),
+  /** null for papers that are not on arXiv (ADR 0016) */
+  arxivId: z.string().nullable(),
   title: z.string(),
-  source: z.enum(["arxiv-html", "arxiv-abstract"]),
+  /** full-text / abstract = read from `sourceName` instead of arXiv (ADR 0016) */
+  source: z.enum(["arxiv-html", "arxiv-abstract", "full-text", "abstract"]),
+  sourceName: z.string().optional(),
+  /** Full text exists but its host refused it this time: the paper is re-read a day later instead of staying abstract-only */
+  retryText: z.boolean().optional(),
   /** true when only the abstract was readable: findings are thinner and there are no tables */
   partial: z.boolean(),
   /** Tables parsed from the paper's HTML by rules (never by the model) */
@@ -60,9 +65,11 @@ export const indexEntry = (b: Brief): BriefIndexEntry => ({ key: b.key, title: b
 
 /** What the extractor hands the model and the validator. */
 export interface PaperText {
-  arxivId: string;
+  arxivId: string | null;
   title: string;
   source: Brief["source"];
+  sourceName?: string;
+  retryText?: boolean;
   /** Prompt body: abstract + prioritized sections + tables as text, capped */
   text: string;
   tables: BriefTable[];

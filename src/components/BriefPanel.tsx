@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { sourceLabel } from "@/lib/brief/label";
 import type { Brief } from "@/lib/brief/schema";
+import { parsePaper } from "@/lib/parse";
 
 /** FE.brief.render — the Bottom line (Purpose / Discovered / Dollars), then drill-downs: metrics → flow, benefits & costs → tables. */
 
@@ -11,12 +13,11 @@ export type BriefState =
   | { status: "error"; kind: string; message: string };
 
 /** Fires on every paper lookup (ADR 0014: "every lookup"); a stored brief returns at $0 from the CDN. */
-export function useBrief(key: string, arxivId: string | null): BriefState {
+export function useBrief(key: string): BriefState {
   const [s, set] = useState<BriefState>({ status: "loading" });
   useEffect(() => {
-    if (!arxivId) return;
     let live = true;
-    fetch(`/api/brief/${arxivId}`)
+    fetch(`/api/brief/${key}`)
       .then(async (r) => {
         const body = await r.json();
         if (!live) return;
@@ -24,8 +25,8 @@ export function useBrief(key: string, arxivId: string | null): BriefState {
       })
       .catch(() => live && set({ status: "error", kind: "upstream", message: "Could not reach Lineage. Reload to retry." }));
     return () => void (live = false);
-  }, [key, arxivId]);
-  return arxivId ? s : { status: "error", kind: "not_arxiv", message: "Briefs read the full text from arXiv, so they need an arXiv paper." };
+  }, [key]);
+  return s;
 }
 
 /** One-line Purpose strip shown above every tab, linking into the Brief. */
@@ -70,7 +71,7 @@ export function BriefPanel({ s }: { s: BriefState }) {
     return (
       <div className="panel brief" role="status" data-brief-state="loading">
         <h2>Reading the paper…</h2>
-        <p className="mu">A first lookup reads the arXiv full text and writes the brief once (about 30–40 seconds). After that it opens instantly for everyone.</p>
+        <p className="mu">A first lookup reads the full text and writes the brief once (about 30–40 seconds). After that it opens instantly for everyone.</p>
       </div>
     );
   }
@@ -85,7 +86,7 @@ export function BriefPanel({ s }: { s: BriefState }) {
   const b = s.brief;
   return (
     <div className="panel brief" data-brief-state="ready">
-      {b.partial && <div className="banner" style={{ margin: "0 0 14px" }}>Only the abstract was available on arXiv, so this brief has fewer numbers and no tables.</div>}
+      {b.partial && <div className="banner" style={{ margin: "0 0 14px" }}>Only the {sourceLabel(b)} could be read, so this brief has fewer numbers and no tables.</div>}
       <dl className="bline">
         <dt>Purpose</dt><dd>{b.purpose}</dd>
         <dt>Discovered</dt><dd><ol>{b.discovered.map((d) => <li key={d}>{d}</li>)}</ol></dd>
@@ -125,20 +126,22 @@ export function BriefPanel({ s }: { s: BriefState }) {
         </details>
       </details>
       <p className="mu mono" style={{ fontSize: 11.5, marginTop: 14 }}>
-        Written once by {b.model} on {b.generatedAt.slice(0, 10)} from the arXiv {b.source === "arxiv-html" ? "full text" : "abstract"} · findings checked against the paper · dollars are an illustration with labeled assumptions · ${b.usage.usd.toFixed(3)}
+        Written once by {b.model} on {b.generatedAt.slice(0, 10)} from the {sourceLabel(b)} · findings checked against the paper · dollars are an illustration with labeled assumptions · ${b.usage.usd.toFixed(3)}
       </p>
     </div>
   );
 }
 
-/** A paper Semantic Scholar has not indexed yet has no graph, but its brief only needs arXiv: show it under the empty/error state. */
+/** A paper Semantic Scholar has not indexed yet has no graph, but its brief only needs the text: show it under the empty/error state. */
 export function StandaloneBrief({ id }: { id: string }) {
-  const arxiv = /^(\d{4}\.\d{4,5}|[a-z-]+(\.[A-Z]{2})?\/\d{7})$/.test(id) ? id : null;
-  const s = useBrief(id, arxiv);
-  if (!arxiv) return null;
+  return parsePaper(id).ok ? <Standalone id={id} /> : null;
+}
+
+function Standalone({ id }: { id: string }) {
+  const s = useBrief(id);
   return (
     <section style={{ padding: "0 28px 36px" }} data-standalone-brief>
-      <div className="cap" style={{ margin: "8px 0 10px" }}>BRIEF · FROM THE ARXIV FULL TEXT, NO GRAPH NEEDED</div>
+      <div className="cap" style={{ margin: "8px 0 10px" }}>BRIEF · FROM THE PAPER ITSELF, NO GRAPH NEEDED</div>
       <BriefPanel s={s} />
     </section>
   );
