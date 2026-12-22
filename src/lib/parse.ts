@@ -36,6 +36,10 @@ export type PaperRef = { ok: true; kind: PaperKind; id: string; key: string; pat
 const DOI = /^10\.\d{4,9}\/\S+$/;
 const S2ID = /^[0-9a-f]{40}$/;
 const ARXIV_DOI = /^10\.48550\/arxiv\.(.+)$/i;
+/** medRxiv / bioRxiv pages carry the DOI in the path: medrxiv.org/content/10.64898/2026.02.11.25342657v1.full.pdf */
+const RXIV_PATH = /^(?:[\w-]+\.)*(?:med|bio)rxiv\.org\/content\/(?=10\.)/i;
+/** Their DOI ends at the number; "v1", ".full.pdf", ".abstract" name a version or view of the page and don't resolve. 10.1101 until late 2025, 10.64898 since. */
+const RXIV_DOI = /^(10\.(?:1101|64898)\/(?:\d{4}\.\d{2}\.\d{2}\.)?\d{6,8})(?:v\d+)?(?:[./].*)?$/;
 
 /** Route for a paper key: /abs/{arxiv}, /paper/{s2Id} or /doi/{doi}. */
 export function pathOfKey(key: string): string {
@@ -49,17 +53,17 @@ const ref = (kind: PaperKind, id: string): PaperRef => {
   return { ok: true, kind, id, key, path: pathOfKey(key) };
 };
 
-/** FE.url.parse: arXiv first (unchanged), then DOI (bare, doi:, doi.org, /doi/ route), then S2 id (bare, s2:, semanticscholar.org, /paper/ route). */
+/** FE.url.parse: arXiv first (unchanged), then DOI (bare, doi:, doi.org, medrxiv.org, biorxiv.org, /doi/ route), then S2 id (bare, s2:, semanticscholar.org, /paper/ route). */
 export function parsePaper(raw: string): PaperRef {
   const a = parseArxiv(raw);
   let s = (raw ?? "").trim();
   if (!s) return { ok: false, error: a.ok ? "" : a.error };
   // a DOI path segment can look like a legacy arXiv id, so DOIs are checked before trusting the arXiv parse
-  const doiCand = decodeURIComponent(s.replace(/^https?:\/\//i, "").replace(/^(dx\.)?doi\.org\//i, "").replace(/^[^/]*\/doi\//i, "").replace(/^doi:\s*/i, "")).replace(/[?#].*$/, "").replace(/[.,;]+$/, "");
+  const doiCand = decodeURIComponent(s.replace(/^https?:\/\//i, "").replace(/^(dx\.)?doi\.org\//i, "").replace(/^[^/]*\/doi\//i, "").replace(RXIV_PATH, "").replace(/^doi:\s*/i, "")).replace(/[?#].*$/, "").replace(/[.,;]+$/, "");
   if (DOI.test(doiCand)) {
     const ax = doiCand.match(ARXIV_DOI);
     if (ax) { const p = parseArxiv(ax[1]); if (p.ok) return ref("arxiv", p.id); }
-    return ref("doi", doiCand.toLowerCase());
+    return ref("doi", doiCand.toLowerCase().replace(RXIV_DOI, "$1"));
   }
   if (a.ok) return ref("arxiv", a.id);
   s = s.replace(/^https?:\/\//i, "").replace(/[?#].*$/, "").replace(/\/+$/, "").replace(/^s2:\s*/i, "");
