@@ -89,7 +89,7 @@ export function unstring(v: unknown): unknown {
   return Object.fromEntries(Object.entries(top).map(([k, x]) => [k, parse(x)]));
 }
 
-export async function writeBrief(p: PaperText, opts: { fetchImpl?: typeof fetch; route?: Route | null; feedback?: string } = {}): Promise<WriteResult> {
+export async function writeBrief(p: PaperText, opts: { fetchImpl?: typeof fetch; route?: Route | null; feedback?: string; timeoutMs?: number } = {}): Promise<WriteResult> {
   const route = opts.route !== undefined ? opts.route : await resolveRoute();
   if (!route) throw new WriteError("no_key", "Briefs are not configured on this deployment (no AI Gateway or model access).");
   const model = route.model;
@@ -105,7 +105,7 @@ export async function writeBrief(p: PaperText, opts: { fetchImpl?: typeof fetch;
       tool_choice: { type: "tool", name: TOOL.name },
       messages: [{ role: "user", content: user }],
     }),
-    signal: AbortSignal.timeout(50_000),
+    signal: AbortSignal.timeout(opts.timeoutMs ?? 50_000),
   }).catch((e: unknown) => { throw new WriteError("upstream", `The model did not answer (${String(e).slice(0, 80)}).`); });
   if (!res.ok) throw new WriteError("upstream", `The model answered ${res.status}.`);
   const body = (await res.json()) as { content?: { type: string; name?: string; input?: unknown }[]; usage?: Record<string, number> };

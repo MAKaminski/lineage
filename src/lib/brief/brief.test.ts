@@ -185,6 +185,12 @@ describe("briefs index + $0 table refresh (ADR 0014 B11, B13)", () => {
     expect(await serveBrief("2612.13142", next)).toMatchObject({ ok: true, brief: { verdicts: golden.verdicts, generatedAt: now.toISOString() } });
     expect(work).toHaveLength(1);
     expect(write).toHaveBeenCalledTimes(2);
+    // A view that read an old copy of the brief schedules a rewrite, but the latest copy already has verdicts: nothing is paid.
+    const real = store.get;
+    store.get = async (k, o) => { const b = await real(k); return b && !o?.latest ? { ...b, verdicts: undefined } : b; };
+    await serveBrief("2612.13142", next);
+    await work[1]();
+    expect(write).toHaveBeenCalledTimes(2);
   });
   it("ago() reads like a person", async () => {
     const { ago } = await import("./ago");

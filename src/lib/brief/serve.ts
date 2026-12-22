@@ -16,6 +16,7 @@ import { RESERVE_USD, WriteError, writeBrief, type WriteResult } from "./write";
 export const CACHE_BRIEF = "public, s-maxage=2592000, stale-while-revalidate=2592000"; // 30 d: a stored brief never changes
 const CACHE_MIN = "public, s-maxage=60"; // a rewrite is on its way
 const CACHE_DAY = "public, s-maxage=86400";
+const REWRITE_TIMEOUT_MS = 90_000; // nobody is waiting; the route allows 120 s
 const RETRY_TEXT_MS = 24 * 3600_000;
 const CACHE_NONE = "no-store";
 export const dailyCapUsd = (env = process.env) => Number(env.BRIEF_DAILY_USD ?? 1);
@@ -30,6 +31,7 @@ export interface BriefDeps {
   fetchImpl?: typeof fetch;
   write?: typeof writeBrief;
   capUsd?: number;
+  timeoutMs?: number;
   now?: Date;
   /** Runs work after the response is sent (next/server `after`). Without it, old briefs are served as they are. */
   later?: (work: () => Promise<unknown>) => void;
@@ -79,11 +81,21 @@ export async function serveBrief(raw: string, deps: BriefDeps = {}): Promise<Bri
  * It keeps its date, so /briefs and the live strip don't report old papers as just briefed.
  */
 function rewriteLater(old: Brief, key: string, read: () => Promise<PaperText>, store: BriefStore, deps: BriefDeps): BriefResult {
-  deps.later!(() => once(key, () => generate(key, async () => {
-    const text = await read();
-    if (isPartial(text.source) && !old.partial) throw new ExtractError("upstream", "Only the abstract answered; the full-text brief stays.");
-    return text;
-  }, store, deps, old.generatedAt)));
+  const t0 = performance.now();
+  const log = (o: Record<string, unknown>) => console.log(JSON.stringify({ event: "brief_rewrite", key, ms: Math.round(performance.now() - t0), ...o }));
+  const work = async (): Promise<BriefResult> => {
+    const latest = await store.get(key, { latest: true }).catch(() => null);
+    if (latest?.verdicts) return { ok: true, brief: latest, cache: CACHE_BRIEF, fresh: false }; // already rewritten: this view read an old copy
+    return generate(key, async () => {
+      const text = await read();
+      if (isPartial(text.source) && !old.partial) throw new ExtractError("upstream", "Only the abstract answered; the full-text brief stays.");
+      return text;
+    }, store, { ...deps, timeoutMs: REWRITE_TIMEOUT_MS }, old.generatedAt);
+  };
+  deps.later!(() => once(key, work).then(
+    (r) => log(r.ok ? { ok: true, paid: r.fresh, usd: r.fresh ? r.brief.usage.usd : 0, verdicts: r.brief.verdicts?.length, dropped: r.brief.unverified.length } : { ok: false, ...r.error }),
+    (e: unknown) => log({ ok: false, message: String(e) }),
+  ));
   return { ok: true, brief: old, cache: CACHE_MIN, fresh: false };
 }
 
@@ -132,12 +144,12 @@ async function generate(key: string, read: () => Promise<PaperText>, store: Brie
     const write = deps.write ?? writeBrief;
     let out: WriteResult;
     try {
-      out = await write(paper, { fetchImpl: deps.fetchImpl });
+      out = await write(paper, { fetchImpl: deps.fetchImpl, timeoutMs: deps.timeoutMs });
     } catch (e) {
       if (!(e instanceof WriteError) || e.kind !== "schema") throw e;
       const usd = (e as WriteError & { usage?: { usd: number } }).usage?.usd ?? 0;
       if (usd) await store.addSpend(day, usd).catch(() => {});
-      out = await write(paper, { fetchImpl: deps.fetchImpl, feedback: `${e.message}. Call write_brief again with every required field.` }); // one retry, then fail
+      out = await write(paper, { fetchImpl: deps.fetchImpl, timeoutMs: deps.timeoutMs, feedback: `${e.message}. Call write_brief again with every required field.` }); // one retry, then fail
     }
     await store.addSpend(day, out.usage.usd).catch(() => {});
     const { draft, unverified } = validateDraft(out.draft, paper.text);

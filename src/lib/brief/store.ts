@@ -12,7 +12,8 @@ import { Brief, BriefIndexEntry, indexEntry } from "./schema";
 export interface Spend { usd: number; n: number }
 export interface BriefStore {
   readonly name: "blob" | "memory" | "off";
-  get(key: string): Promise<Brief | null>;
+  /** latest = read past the CDN copy, which can be about a minute old after an overwrite. */
+  get(key: string, opts?: { latest?: boolean }): Promise<Brief | null>;
   put(key: string, b: Brief): Promise<void>;
   spend(day: string): Promise<Spend>;
   addSpend(day: string, usd: number): Promise<Spend>;
@@ -28,15 +29,15 @@ export const briefKey = (key: string) => `briefs/v1/${key}.json`;
 const spendKey = (day: string) => `briefs/spend/${day}.json`;
 const opts = { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true } as const;
 
-async function readJson(path: string): Promise<unknown> {
-  const res = await get(path, { access: "private" });
+async function readJson(path: string, latest = false): Promise<unknown> {
+  const res = await get(path, { access: "private", useCache: !latest });
   if (!res || res.statusCode !== 200) return null;
   return JSON.parse(await new Response(res.stream).text());
 }
 
 export const blobBriefStore: BriefStore = {
   name: "blob",
-  async get(key) { const r = Brief.safeParse(await readJson(briefKey(key))); return r.success ? r.data : null; },
+  async get(key, o) { const r = Brief.safeParse(await readJson(briefKey(key), o?.latest)); return r.success ? r.data : null; },
   async put(key, b) { await put(briefKey(key), JSON.stringify(b), opts); },
   async spend(day) { const s = (await readJson(spendKey(day)).catch(() => null)) as Spend | null; return s ?? { usd: 0, n: 0 }; },
   // Read-modify-write: two briefs finishing in the same second can lose one increment. Accepted at ≤ 15 briefs/day (ADR 0014).
