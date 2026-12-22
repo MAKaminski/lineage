@@ -9,9 +9,23 @@ import { z } from "zod";
 
 const s = (max: number) => z.string().min(1).max(max);
 
+/** One logical conclusion: "subject beats object on measure" or "subject raises object". Numbers are strings so units survive ("81%"). */
+export const Verdict = z.object({
+  subject: s(80).describe("Short noun phrase for the thing being judged, e.g. 'Fine-tuned CNN-BiLSTM'"),
+  relation: z.enum(["better_than", "equal_to", "worse_than", "increases", "decreases", "no_effect_on"]),
+  object: s(80).describe("Short noun phrase for what it is compared with or acts on, e.g. 'XGBoost' or 'Sentiment score'"),
+  measure: z.string().max(60).nullable().describe("What was measured, e.g. 'F1'. Null only if the paper names none"),
+  subjectValue: z.string().max(24).nullable().describe("The subject's number as printed, e.g. '0.79', or null"),
+  objectValue: z.string().max(24).nullable().describe("The object's number as printed, or null"),
+  betterIs: z.enum(["higher", "lower"]).nullable().describe("For comparisons: which direction of the measure is better"),
+  when: z.string().max(80).nullable().describe("The condition it holds under, e.g. 'text only', or null"),
+});
+export type Verdict = z.infer<typeof Verdict>;
+
 export const BriefDraft = z.object({
   purpose: s(600).describe("One or two plain sentences: what the authors set out to prove. No jargon a business reader would not know."),
   discovered: z.array(s(400)).min(1).max(5).describe("Numbered findings, most important first. Each one states its key number exactly as the paper prints it."),
+  verdicts: z.array(Verdict).max(8).describe("What the paper determined, as logical comparisons, most important first. Empty only if it determines nothing."),
   dollars: z.object({
     summary: s(400).describe("One sentence: what the headline result is worth in dollars, as a labeled illustration."),
     math: z.array(s(200)).min(1).max(8).describe("Worked lines, e.g. '$1.0B book × 5% loss = $50M'. Every input is either a number from the paper or an assumption listed below."),
@@ -34,6 +48,8 @@ export const BriefTable = z.object({ caption: z.string(), rows: z.array(z.array(
 export type BriefTable = z.infer<typeof BriefTable>;
 
 export const Brief = BriefDraft.extend({
+  /** Absent on briefs written before ADR 0017: they are rewritten in the background on their next view */
+  verdicts: z.array(Verdict).optional(),
   v: z.literal(1),
   key: z.string(),
   /** null for papers that are not on arXiv (ADR 0016) */

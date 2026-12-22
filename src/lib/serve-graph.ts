@@ -1,5 +1,5 @@
 import { seedGraphs } from "@/data/seeds";
-import { buildLive, buildStored } from "@/lib/build";
+import { buildLive, buildStored, nameAuthors, needsNames } from "@/lib/build";
 import { parsePaper } from "@/lib/parse";
 import { s2Client, S2Error } from "@/lib/s2";
 import type { ApiError, Graph } from "@/lib/schema";
@@ -62,7 +62,7 @@ export async function serveGraph(raw: string, depth: string | null = null, route
   // Long storage first (BE.bundle.store). A store outage reads as a miss: the scrape below is the source of truth.
   // ADR 0015: a stored answer inside its freshness window is served with 0 S2 calls (complete 90 d, 0 refs 1 d, lanes 1 h).
   const tStore = performance.now();
-  const stored = await store.get(key).catch((e: unknown) => { log({ store_error: "get", detail: String(e) }); return null; });
+  let stored = await store.get(key).catch((e: unknown) => { log({ store_error: "get", detail: String(e) }); return null; });
   const storeMs = Math.round(performance.now() - tStore);
   const servedStored = (why: "stored" | "stale") => {
     const graph = buildStored(stored!, key);
@@ -70,7 +70,13 @@ export async function serveGraph(raw: string, depth: string | null = null, route
     log({ status: 200, source: why, store: store.name, store_ms: storeMs, s2_calls: 0, fetched_at: stored!.fetchedAt, fresh_class: cls, nodes: graph.nodes.length, edges: graph.edges.length, branch_mode: graph.meta.branchMode });
     return { ok: true as const, status: 200 as const, graph, cache: why === "stale" ? CACHE_LANES : cls === "lanes" ? CACHE_LANES : cls === "empty" ? CACHE_EMPTY : CACHE_OK };
   };
-  if (stored && isFresh(stored.fetchedAt, bundleClass(stored))) return servedStored("stored");
+  if (stored && isFresh(stored.fetchedAt, bundleClass(stored))) {
+    if (needsNames(stored)) { // bundles saved before MW.author.names: fill in once, no S2 call
+      stored = await nameAuthors(stored, key, fetchImpl);
+      if (stored.namesAt) await store.put(key, stored).catch(() => {});
+    }
+    return servedStored("stored");
+  }
 
   // "Not indexed yet" is remembered for 1 d, so a paper S2 lacks (and its brief page) doesn't re-ask on every view.
   if (!stored) {

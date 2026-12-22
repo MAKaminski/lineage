@@ -27,6 +27,8 @@ Michael reviewed two arXiv papers (NuFormer 2.0, HAT-GPT-S) with a Bottom-line f
 | B11a | **The index self-heals**: each read lists `briefs/v1/` (1 call) and adds stored briefs missing from `briefs/index.json` | Found 2026-12-21: 7 briefs written back to back left 4 out of the index, since Blob reads can trail a write and the read-modify-write lost rows |
 | B13 | **`EXTRACT_VERSION`**: a stored brief below it gets its rule-owned tables re-parsed from arXiv on the next lookup, **no model call**, then saved | Fixes briefs written before a rule change (2612.13142's TeX tables) for $0 instead of $0.05 per paper |
 
+Extended by ADR 0016 (papers off arXiv) and ADR 0017 (verdicts).
+
 ## Accepted risks
 - Spend ledger is read-modify-write: two briefs finishing in the same second can lose one increment (≤ $0.07 over the cap). In-process de-dupe stops two tabs on the same new paper paying twice.
 - Live eval of the prompt is TBD until the first preview deploy (the OIDC token only exists on Vercel); unit tests fake the model at the HTTP contract.

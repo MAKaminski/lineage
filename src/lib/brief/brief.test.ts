@@ -14,6 +14,7 @@ const atom = readFileSync("fixtures/brief/abstract.xml", "utf8");
 const golden: BriefDraft = {
   purpose: "Prove that grouping a card's transactions by merchant beats flat sequence models.",
   discovered: ["Entity forecast error falls from 0.9666 to 0.4591 sMAPE.", "Fraud PR-AUC rises from 0.0091 to 0.0219."],
+  verdicts: [{ subject: "Grouped model", relation: "better_than", object: "XGBoost", measure: "Fraud PR-AUC", subjectValue: "0.0219", objectValue: "0.0091", betterIs: "higher", when: null }],
   dollars: { summary: "About 58% lower review cost per fraud caught.", math: ["0.0219 / 0.0091 = 2.4× precision", "1 − 1/2.4 = 58% lower cost per catch"], assumptions: ["Assumed: review cost per alert is constant"] },
   metrics: [{ label: "Fraud PR-AUC", value: 0.0219, baseline: 0.0091, baselineName: "XGBoost", betterIs: "higher" }],
   flow: [{ step: "Group", detail: "Split by merchant" }, { step: "Sequence", detail: "Model each group" }],
@@ -62,6 +63,12 @@ describe("MW.brief.validate (rules)", () => {
     expect(r.unverified).toContain("9.99");
     expect(r.draft.metrics.map((m) => m.label)).toEqual(["Fraud PR-AUC"]);
   });
+  it("verdicts: contradicted or unprinted rows are dropped and flagged; the rest stay", () => {
+    const [ok] = golden.verdicts;
+    const r = validateDraft({ ...golden, verdicts: [ok, { ...ok, object: "Flipped", relation: "worse_than" }, { ...ok, object: "Invented", objectValue: "77.7%" }, { ...ok, object: "Lower wins", subjectValue: "0.4591", objectValue: "0.9666", betterIs: "lower" }, { ...ok, relation: "no_effect_on", object: "Latency", measure: null, subjectValue: null, objectValue: null, betterIs: null }] }, src);
+    expect(r.draft.verdicts.map((v) => v.object)).toEqual(["XGBoost", "Lower wins", "Latency"]);
+    expect(r.unverified).toEqual(["Grouped model worse than Flipped (dropped: numbers say otherwise)", "Grouped model better than Invented (dropped: number not in the paper)"]);
+  });
   it("normalizes commas and trailing zeros", () => {
     const r = validateDraft({ ...golden, discovered: ["Training used 1886.7 GPU hours, fraud rate 0.040%."] }, src);
     expect(r.unverified).toEqual([]);
@@ -100,7 +107,7 @@ describe("MW.brief.serve", () => {
   it("briefText leads with the Bottom line", async () => {
     const r = await serveBrief("2612.13142", { store: memoryBriefStore(), write: fakeWrite(), fetchImpl: fetchHtml, capUsd: 1, now });
     if (!r.ok) throw new Error("expected ok");
-    expect(briefText(r.brief, "https://x/abs/2612.13142?tab=brief")).toMatch(/^Grouped Transformers.*\n\nPURPOSE: Prove[\s\S]*DISCOVERED:\n1\. [\s\S]*DOLLARS:/);
+    expect(briefText(r.brief, "https://x/abs/2612.13142?tab=brief")).toMatch(/^Grouped Transformers.*\n\nPURPOSE: Prove[\s\S]*DISCOVERED:\n1\. [\s\S]*DETERMINED:\n1\. Grouped model — better than — XGBoost \(Fraud PR-AUC: 0\.0219 vs 0\.0091\)\n\nDOLLARS:/);
   });
 });
 
@@ -164,6 +171,26 @@ describe("briefs index + $0 table refresh (ADR 0014 B11, B13)", () => {
     expect(again.brief.tables[0].caption).toBe("Table 3: Main results.");
     expect(again.brief.purpose).toBe(first.brief.purpose);
     expect((await store.get("2612.13142"))?.xv).toBe(2);
+  });
+  it("a stored brief without verdicts is served at once, then rewritten once with its original date (ADR 0017)", async () => {
+    const store = memoryBriefStore(); const write = fakeWrite(); const work: (() => Promise<unknown>)[] = [];
+    const base = { store, write, fetchImpl: fetchHtml, capUsd: 1, later: (w: () => Promise<unknown>) => void work.push(w) };
+    const first = await serveBrief("2612.13142", { ...base, now });
+    if (!first.ok) throw new Error("expected ok");
+    await store.put("2612.13142", { ...first.brief, verdicts: undefined, purpose: "old" });
+    const next = { ...base, now: new Date("2026-12-23T15:00:00Z") };
+    expect(await serveBrief("2612.13142", next)).toMatchObject({ ok: true, fresh: false, cache: "public, s-maxage=60", brief: { purpose: "old" } });
+    expect(write).toHaveBeenCalledTimes(1);
+    await Promise.all(work.map((w) => w()));
+    expect(await serveBrief("2612.13142", next)).toMatchObject({ ok: true, brief: { verdicts: golden.verdicts, generatedAt: now.toISOString() } });
+    expect(work).toHaveLength(1);
+    expect(write).toHaveBeenCalledTimes(2);
+    // A view that read an old copy of the brief schedules a rewrite, but the latest copy already has verdicts: nothing is paid.
+    const real = store.get;
+    store.get = async (k, o) => { const b = await real(k); return b && !o?.latest ? { ...b, verdicts: undefined } : b; };
+    await serveBrief("2612.13142", next);
+    await work[1]();
+    expect(write).toHaveBeenCalledTimes(2);
   });
   it("ago() reads like a person", async () => {
     const { ago } = await import("./ago");

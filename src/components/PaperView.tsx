@@ -137,7 +137,7 @@ export function PaperView({ g, initialTab = "graph" }: { g: Graph; initialTab?: 
             {g.meta.source === "seed" && <> · <span style={{ color: "var(--hash)" }}>pre-built seed</span></>}
           </div>
           <h1 className="h1">{g.head.title}</h1>
-          <div className="mu" style={{ fontSize: 13.5 }}>{g.head.authors.map((a) => a.name.split(/\s+/).slice(-1)[0]).join(", ")}</div>
+          <div className="mu" style={{ fontSize: 13.5 }}>{g.head.authors.slice(0, 40).map((a) => a.name).join(", ")}{g.head.authors.length > 40 ? ` +${g.head.authors.length - 40} more` : ""}</div>
         </div>
         <nav aria-label="Views" className="tabs" role="tablist">
           {TABS.map(([t, label]) => (

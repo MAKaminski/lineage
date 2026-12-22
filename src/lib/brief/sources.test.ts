@@ -14,6 +14,7 @@ const XML_URL = "https://www.medrxiv.org/content/early/2026/02/18/2026.02.11.253
 
 const draft: BriefDraft = {
   purpose: "Show that speech reveals low mood.", discovered: ["Accuracy is 0.84 against 0.71 for text."],
+  verdicts: [],
   dollars: { summary: "s", math: ["m"], assumptions: ["Assumed: x"] },
   metrics: [{ label: "Accuracy", value: 0.84, baseline: 0.71, baselineName: "Text", betterIs: "higher" }],
   flow: [{ step: "a", detail: "b" }, { step: "c", detail: "d" }], benefits: [], costs: [],

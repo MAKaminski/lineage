@@ -60,7 +60,7 @@ for (const id of SEEDS) {
       await expect(page.locator("[data-brief-strip]")).toBeVisible();
       await page.keyboard.press("4");
       await expect(page.locator('[data-brief-state="ready"]')).toBeVisible();
-      await expect(page.locator(".bline dt")).toHaveText(["Purpose", "Discovered", "Dollars"]);
+      await expect(page.locator(".bline dt")).toHaveText(["Purpose", "Discovered", "Determined", "Dollars"]);
       await page.keyboard.press("1");
 
       // checkout: select a commit that is on arXiv and re-root on it

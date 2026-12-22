@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { parse } from "yaml";
 import { RawBundle } from "../src/lib/schema";
+import { nameAuthors } from "../src/lib/build";
 import { AUTHOR_CAP, CONTEXT_CAP, CONTEXT_CHARS } from "../src/lib/normalize";
 
 const seeds = parse(readFileSync("seeds.yaml", "utf8")) as { arxivId: string; title: string }[];
@@ -45,6 +46,7 @@ for (const s of seeds) {
     })),
     refEdges: (raw.refEdges ?? []).map((e) => ({ id: e.id, refs: e.refs.filter((x) => ids.has(x)) })).filter((e) => e.refs.length),
   };
+  min.paper = (await nameAuthors(min, s.arxivId)).paper; // full first names, as a live build stores them
   writeFileSync(`fixtures/min/${s.arxivId}.json`, JSON.stringify(min));
   const counts = { methodology: 0, result: 0, background: 0, unlabeled: 0 };
   for (const r of raw.references) {

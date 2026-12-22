@@ -53,7 +53,7 @@ export interface OAWork {
   display_name?: string | null;
   publication_year?: number | null;
   cited_by_count?: number | null;
-  authorships?: { author?: { id?: string | null; display_name?: string | null } | null }[] | null;
+  authorships?: { author?: { id?: string | null; display_name?: string | null } | null; raw_author_name?: string | null }[] | null;
   referenced_works?: string[] | null;
   referenced_works_count?: number | null;
   locations?: { landing_page_url?: string | null }[] | null;
@@ -84,6 +84,30 @@ export function displayName(name: string | null | undefined): string | null {
   if (!name) return null;
   const parts = name.split(",").map((p) => p.trim());
   return parts.length === 2 && parts[0] && parts[1] && !/^(jr|sr|ii|iii|iv)\.?$/i.test(parts[1]) ? `${parts[1]} ${parts[0]}` : name.trim();
+}
+
+const words = (name: string) => name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\./g, " ").split(/\s+/).filter(Boolean);
+/** "R. Gajbhiye", "J.-P. Serre", "V. K." — the first name is only an initial. */
+export const isAbbreviated = (name: string) => words(name)[0]?.split("-").every((w) => w.length === 1) ?? false;
+
+/**
+ * MW.author.names (rule): Semantic Scholar shortens first names ("R. Gajbhiye"); OpenAlex keeps them as printed ("Rubal Gajbhiye").
+ * A name is replaced only when the surname agrees, by position when both lists have the same length, else by a unique surname + initial.
+ */
+export function fullNames<A extends { name?: string | null }>(authors: A[], work: Pick<OAWork, "authorships">): A[] {
+  const printed = (work.authorships ?? []).map((s) => {
+    const raw = displayName(s.raw_author_name), shown = displayName(s.author?.display_name);
+    return (raw && !isAbbreviated(raw) ? raw : (shown ?? raw ?? "")).replace(/\.(?=\p{L})/gu, ". ");
+  });
+  const last = (n: string) => words(n).at(-1);
+  return authors.map((a, i) => {
+    if (!a.name) return a;
+    const mine = a.name;
+    const hits = printed.length === authors.length
+      ? (last(printed[i]) === last(mine) ? [printed[i]] : [])
+      : printed.filter((p) => last(p) === last(mine) && words(p)[0]?.[0] === words(mine)[0]?.[0]);
+    return hits.length === 1 && !isAbbreviated(hits[0]) ? { ...a, name: hits[0] } : a;
+  });
 }
 
 /** Rule step: OpenAlex works → the RawBundle reference shape the rest of the pipeline already consumes. */
@@ -132,7 +156,7 @@ export function oaClient(fetchImpl: typeof fetch = fetch) {
   return {
     stats,
     /** The paper's OpenAlex record, by DOI (arXiv papers: 10.48550/arXiv.{id}, new- and old-style ids). */
-    work: (doi: string) => get<OAWork>(`/works/doi:${doi.split("/").map(encodeURIComponent).join("/")}?select=${WORK_FIELDS}`, "oa-work"),
+    work: (doi: string, fields = WORK_FIELDS) => get<OAWork>(`/works/doi:${doi.split("/").map(encodeURIComponent).join("/")}?select=${fields}`, "oa-work"),
     /** Title search (MW.ref.recover, OPP-2.3.E1). Best matches first, 5 results. */
     search: (q: string, fields: string) => get<{ results?: OAWork[] }>(`/works?filter=title.search:${encodeURIComponent(q.replace(/[,|:]/g, " "))}&per-page=5&select=${fields}`, "oa-title").then((r) => r.results ?? []),
     /** Author search by name (ADR 0004). Best matches first. */

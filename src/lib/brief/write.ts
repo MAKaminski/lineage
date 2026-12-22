@@ -42,6 +42,7 @@ Use only the paper text you are given. Fill the write_brief tool.
 Rules:
 - purpose: what the authors set out to prove, in plain words. Not a restatement of the title.
 - discovered: up to 5 findings, most important first. Each one carries its key number exactly as the paper prints it (same digits, same units). Never round, convert or compute a number in this field.
+- verdicts: what the paper determined, as logic, not prose. Each row reads "subject relation object" on its own: "Ridge classifier / better_than / XGBoost", "High depression score / decreases / Sentiment score". One comparison per row, up to 8, most important first. Cover the paper's method against its strongest rival (including when it loses), then the other comparisons and effects it establishes, including null results (no_effect_on). Use better_than / worse_than / equal_to for comparisons and increases / decreases / no_effect_on for effects. Values exactly as printed, or null. Only what the paper's own evidence supports.
 - metrics: only numbers printed in the paper (tables included). value = the paper's model; baseline = the strongest competing baseline as printed, or null.
 - dollars_summary: one sentence on what the headline result is worth in dollars, as a labeled illustration.
 - dollars_math: the worked steps, one line each (e.g. "$1.0B book × 5% loss = $50M").
@@ -88,7 +89,7 @@ export function unstring(v: unknown): unknown {
   return Object.fromEntries(Object.entries(top).map(([k, x]) => [k, parse(x)]));
 }
 
-export async function writeBrief(p: PaperText, opts: { fetchImpl?: typeof fetch; route?: Route | null; feedback?: string } = {}): Promise<WriteResult> {
+export async function writeBrief(p: PaperText, opts: { fetchImpl?: typeof fetch; route?: Route | null; feedback?: string; timeoutMs?: number } = {}): Promise<WriteResult> {
   const route = opts.route !== undefined ? opts.route : await resolveRoute();
   if (!route) throw new WriteError("no_key", "Briefs are not configured on this deployment (no AI Gateway or model access).");
   const model = route.model;
@@ -98,13 +99,13 @@ export async function writeBrief(p: PaperText, opts: { fetchImpl?: typeof fetch;
     headers: route.headers,
     body: JSON.stringify({
       model,
-      max_tokens: 4000,
+      max_tokens: 5000,
       system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
       tools: [TOOL],
       tool_choice: { type: "tool", name: TOOL.name },
       messages: [{ role: "user", content: user }],
     }),
-    signal: AbortSignal.timeout(50_000),
+    signal: AbortSignal.timeout(opts.timeoutMs ?? 50_000),
   }).catch((e: unknown) => { throw new WriteError("upstream", `The model did not answer (${String(e).slice(0, 80)}).`); });
   if (!res.ok) throw new WriteError("upstream", `The model answered ${res.status}.`);
   const body = (await res.json()) as { content?: { type: string; name?: string; input?: unknown }[]; usage?: Record<string, number> };

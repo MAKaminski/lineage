@@ -221,6 +221,17 @@ processes:
     accept: "golden 26 detached rows of the 5 seeds, recorded OpenAlex (fixtures/oa-recover): 3 of 6 real resolved (2 title-match, 1 duplicate; bar ≥ 3), 0 of 20 junk matched even when searched directly; Sankey Δ 0 (vitest src/lib/recover.test.ts)"
     budget: "0 calls when nothing is detached; else 1–2 calls per row, parallel, 8 s timeout, ≤ 10 rows; recorded 28 calls / 2,349 ms (≈ 84 ms each, 2026-12-05); first scrape only; $0"
     code: src/lib/recover.ts
+  - id: MW.author.names
+    layer: middleware
+    status: mvp
+    trigger: "MW.graph.build, when a head author's first name is only an initial; once for a stored bundle that was never checked"
+    input: "RawBundle.paper.authors + the paper's DOI (arXiv papers: 10.48550/arXiv.{id})"
+    processing: "rule: 1 OpenAlex call for the names as printed; a name is replaced only when the surname agrees (same position, or a unique surname + initial)"
+    output: "RawBundle.paper.authors with full names + namesAt, stored in the bundle"
+    fails_as: "OpenAlex error → initials stay, asked again on the next build; no OpenAlex record → initials stay for good"
+    accept: "src/lib/names.test.ts: R. Gajbhiye → Rubal Gajbhiye; surname mismatch unchanged; stored bundle filled in once with 0 S2 calls"
+    budget: "1 call, 8 s timeout, once per paper, $0"
+    code: src/lib/openalex.ts
   - id: MW.branch.assign
     layer: middleware
     status: mvp
@@ -414,7 +425,7 @@ processes:
     status: mvp
     trigger: GET /api/brief/[id] (every paper lookup fires it), paper_brief MCP tool
     input: "raw: string (arXiv id or URL, DOI, medRxiv / bioRxiv link, S2 id)"
-    processing: "rule: BE.brief.store get → hit returns · else de-dupe in-flight per id → MW.brief.budget → MW.brief.extract (arXiv) or MW.brief.sources (everything else) → AI.brief.write (1 retry on schema error) → MW.brief.validate → BE.brief.store put"
+    processing: "rule: BE.brief.store get → hit returns · else de-dupe in-flight per id → MW.brief.budget → MW.brief.extract (arXiv) or MW.brief.sources (everything else) → AI.brief.write (1 retry on schema error) → MW.brief.validate → BE.brief.store put. A stored brief without verdicts is served, then rewritten once after the response (ADR 0017)"
     output: "Brief (CDN s-maxage 30 d) | BriefError {kind: bad_id|no_text|not_found|budget|not_configured|upstream}; state: absent → written (stored forever)"
     fails_as: "400 bad_id · 422 no_text (no open full text or abstract) · 404 not_found · 429 budget (retry-after = seconds to 00:00 UTC) · 503 not_configured (no Gateway access) · 502 upstream; store errors ignored (brief still returns)"
     accept: "src/lib/brief/brief.test.ts: stored → 0 model calls; first lookup writes once and records spend; over cap → 429 with 0 model calls; no key → 503. sources.test.ts: medRxiv link → full-text brief under the graph key; refused full text → abstract brief, upgraded a day later"
@@ -469,7 +480,7 @@ processes:
     status: mvp
     trigger: MW.brief.serve after extract and budget
     input: "PaperText.text (≤ 48K chars ≈ 12K tokens), frozen; system prompt + tool schema = cached prefix"
-    processing: "judgment — Sonnet 5.5 via Vercel AI Gateway (anthropic/claude-sonnet-5.5, OIDC auth, thinking off; Tier 3 by Michael's choice 2026-12-21) fills the write_brief tool: purpose, discovered (numbers as printed), dollars (math + labeled assumptions), metrics, flow, benefits, costs. The only step delegated to the model"
+    processing: "judgment — Sonnet 5.5 via Vercel AI Gateway (anthropic/claude-sonnet-5.5, OIDC auth, thinking off; Tier 3 by Michael's choice 2026-12-21) fills the write_brief tool: purpose, discovered (numbers as printed), verdicts (subject · relation · object with values, ADR 0017), dollars (math + labeled assumptions), metrics, flow, benefits, costs. The only step delegated to the model"
     output: "BriefDraft (zod-validated tool input) + usage {input, output, cacheRead, cacheWrite, usd}"
     fails_as: "no OIDC token / key → 503 not_configured; HTTP error/timeout (50 s) → 502; schema miss → 1 retry with the error, then 502"
     accept: "eval pairs (fixtures/brief/): golden = sample paper → every metric value printed in the paper, ≥ 1 assumption labeled 'Assumed'; edge = abstract-only → partial, metrics may be empty; must-refuse = no dollar mapping → summary says so, no invented figures. Live eval TBD — run on the first preview deploy"
@@ -480,7 +491,7 @@ processes:
     status: mvp
     trigger: after AI.brief.write
     input: "BriefDraft + the exact text the model read"
-    processing: "rule: every number in purpose, discovered and metrics must be printed in the text (commas/trailing zeros normalized; integers ≤ 12 exempt); metric rows with an unprinted value are dropped, other misses listed in unverified[]; dollars exempt (shown with math + assumptions)"
+    processing: "rule: every number in purpose, discovered and metrics must be printed in the text (commas/trailing zeros normalized; integers ≤ 12 exempt); metric rows with an unprinted value are dropped, other misses listed in unverified[]; verdict rows with an unprinted number, or numbers that contradict better/worse than, are dropped and listed; dollars exempt (shown with math + assumptions)"
     output: "BriefDraft (metrics filtered) + unverified: string[]"
     fails_as: "n/a (pure)"
     accept: "brief.test.ts: invented 9.99 in a finding → unverified; invented metric → dropped; '1,886.7' matches '1886.7'"
@@ -491,7 +502,7 @@ processes:
     status: mvp
     trigger: paper page load (fetch fires on every lookup) · brief tab (4) · Purpose strip click
     input: "Brief | BriefError from GET /api/brief/[id]"
-    processing: "rule: Purpose strip above every tab; brief tab = Bottom line (Purpose / Discovered / Dollars with math) → Headline metrics (paper vs baseline bars) → Flow → Benefits & costs → Tables; StandaloneBrief under the empty/error state when the graph is unavailable; Export JSON includes the brief"
+    processing: "rule: Purpose strip above every tab; brief tab = Bottom line (Purpose / Discovered / Determined / Dollars with math) → Headline metrics (paper vs baseline bars) → Flow → Benefits & costs → Tables; StandaloneBrief under the empty/error state when the graph is unavailable; Export JSON includes the brief"
     output: "UI states loading → ready | partial | budget | error"
     fails_as: "error panel with the server's message"
     accept: "TBD — Playwright on a stored fixture brief (E1 rung)"

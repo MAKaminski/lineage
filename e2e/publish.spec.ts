@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 test("publish guide: steps, saved ticks, metadata check, cutoff, open lineage â€” 0 console errors", async ({ page }) => {
@@ -5,6 +6,7 @@ test("publish guide: steps, saved ticks, metadata check, cutoff, open lineage â€
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.route("**/api/graph/**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: "{}" }));
+  await page.route("**/api/brief/**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: readFileSync("fixtures/brief/brief.json", "utf8") })); // no model access in CI: the real route answers 503
 
   await page.goto("/publish");
   await expect(page.locator("h1")).toHaveText("Post your paper");
@@ -31,6 +33,7 @@ test("publish guide: steps, saved ticks, metadata check, cutoff, open lineage â€
   await page.getByLabel("Your paper").fill("arxiv.org/abs/1706.03762");
   await page.getByRole("button", { name: "See its lineage" }).click();
   await expect(page).toHaveURL(/\/abs\/1706\.03762$/);
+  await expect(page.locator("[data-brief-strip]")).toBeVisible(); // the paper page has settled, brief included
 
   expect(errors).toEqual([]);
 });

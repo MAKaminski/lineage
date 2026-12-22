@@ -38,4 +38,5 @@ test("a medRxiv paper shows its brief and where the text came from", async ({ pa
   const panel = page.locator("[data-standalone-brief] [data-brief-state=ready]");
   await expect(panel).toContainText(brief.purpose);
   await expect(panel).toContainText("from the medRxiv full text");
+  await expect(panel.locator("[data-brief-verdicts] li").first()).toHaveText(/Transformer \(big\) better than ConvS2S ensemble EN-DE BLEU: 28\.4 vs 26\.36/);
 });
