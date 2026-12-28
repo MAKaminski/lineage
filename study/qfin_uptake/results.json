@@ -1,0 +1,313 @@
+{
+ "papers_listed": 7480,
+ "papers": 6787,
+ "labeled_citations": 169880,
+ "method_citations": 63269,
+ "works_with_merged_records": 895,
+ "unlinked_reference_pct": 13.1,
+ "family_coverage_pct": 65.4,
+ "papers_by_year": {
+  "2022": 1095,
+  "2023": 1215,
+  "2024": 1278,
+  "2025": 1413,
+  "2026": 1786
+ },
+ "method_citations_by_year": {
+  "2022": 10892,
+  "2023": 11951,
+  "2024": 13083,
+  "2025": 13361,
+  "2026": 13982
+ },
+ "method_citations_per_paper": {
+  "2022": 9.95,
+  "2023": 9.84,
+  "2024": 10.24,
+  "2025": 9.46,
+  "2026": 7.83
+ },
+ "table1_adoption_pct": {
+  "2022": {
+   "Transformers & LLMs": 6.1,
+   "Reinforcement learning": 7.6,
+   "Deep learning": 28.8,
+   "Tree & classical ML": 19.1,
+   "Stochastic models & derivatives": 47.3,
+   "Portfolio, risk & microstructure": 37.7,
+   "Asset pricing & finance theory": 27.7,
+   "Econometrics & statistics": 46.1,
+   "Other": 86.6
+  },
+  "2023": {
+   "Transformers & LLMs": 8.4,
+   "Reinforcement learning": 9.8,
+   "Deep learning": 30.5,
+   "Tree & classical ML": 20.1,
+   "Stochastic models & derivatives": 45.2,
+   "Portfolio, risk & microstructure": 37.7,
+   "Asset pricing & finance theory": 30.1,
+   "Econometrics & statistics": 45.4,
+   "Other": 85.1
+  },
+  "2024": {
+   "Transformers & LLMs": 14.9,
+   "Reinforcement learning": 9.3,
+   "Deep learning": 34.8,
+   "Tree & classical ML": 20.7,
+   "Stochastic models & derivatives": 45.4,
+   "Portfolio, risk & microstructure": 36.4,
+   "Asset pricing & finance theory": 28.2,
+   "Econometrics & statistics": 42.6,
+   "Other": 85.2
+  },
+  "2025": {
+   "Transformers & LLMs": 16.4,
+   "Reinforcement learning": 10.9,
+   "Deep learning": 31.2,
+   "Tree & classical ML": 21.0,
+   "Stochastic models & derivatives": 44.1,
+   "Portfolio, risk & microstructure": 38.0,
+   "Asset pricing & finance theory": 30.5,
+   "Econometrics & statistics": 43.5,
+   "Other": 84.2
+  },
+  "2026": {
+   "Transformers & LLMs": 14.7,
+   "Reinforcement learning": 8.8,
+   "Deep learning": 22.6,
+   "Tree & classical ML": 17.4,
+   "Stochastic models & derivatives": 42.5,
+   "Portfolio, risk & microstructure": 35.2,
+   "Asset pricing & finance theory": 25.9,
+   "Econometrics & statistics": 42.4,
+   "Other": 82.6
+  }
+ },
+ "table2_counts": {
+  "2022": {
+   "Transformers & LLMs": 130,
+   "Reinforcement learning": 391,
+   "Deep learning": 1079,
+   "Tree & classical ML": 420,
+   "Stochastic models & derivatives": 1867,
+   "Portfolio, risk & microstructure": 903,
+   "Asset pricing & finance theory": 523,
+   "Econometrics & statistics": 1592,
+   "Other": 3987
+  },
+  "2023": {
+   "Transformers & LLMs": 319,
+   "Reinforcement learning": 426,
+   "Deep learning": 1161,
+   "Tree & classical ML": 478,
+   "Stochastic models & derivatives": 2181,
+   "Portfolio, risk & microstructure": 1039,
+   "Asset pricing & finance theory": 630,
+   "Econometrics & statistics": 1538,
+   "Other": 4179
+  },
+  "2024": {
+   "Transformers & LLMs": 673,
+   "Reinforcement learning": 438,
+   "Deep learning": 1413,
+   "Tree & classical ML": 509,
+   "Stochastic models & derivatives": 2325,
+   "Portfolio, risk & microstructure": 1089,
+   "Asset pricing & finance theory": 675,
+   "Econometrics & statistics": 1558,
+   "Other": 4403
+  },
+  "2025": {
+   "Transformers & LLMs": 762,
+   "Reinforcement learning": 437,
+   "Deep learning": 1200,
+   "Tree & classical ML": 578,
+   "Stochastic models & derivatives": 2225,
+   "Portfolio, risk & microstructure": 1156,
+   "Asset pricing & finance theory": 742,
+   "Econometrics & statistics": 1683,
+   "Other": 4578
+  },
+  "2026": {
+   "Transformers & LLMs": 685,
+   "Reinforcement learning": 418,
+   "Deep learning": 1005,
+   "Tree & classical ML": 485,
+   "Stochastic models & derivatives": 2612,
+   "Portfolio, risk & microstructure": 1278,
+   "Asset pricing & finance theory": 772,
+   "Econometrics & statistics": 1960,
+   "Other": 4767
+  }
+ },
+ "used_ratio_pct": {
+  "Transformers & LLMs": {
+   "pct": 38.7,
+   "ci95": [
+    36.7,
+    40.6
+   ]
+  },
+  "Reinforcement learning": {
+   "pct": 45.7,
+   "ci95": [
+    43.6,
+    47.8
+   ]
+  },
+  "Deep learning": {
+   "pct": 49.2,
+   "ci95": [
+    47.8,
+    50.4
+   ]
+  },
+  "Tree & classical ML": {
+   "pct": 51.7,
+   "ci95": [
+    50.0,
+    53.3
+   ]
+  },
+  "Stochastic models & derivatives": {
+   "pct": 43.1,
+   "ci95": [
+    42.1,
+    44.2
+   ]
+  },
+  "Portfolio, risk & microstructure": {
+   "pct": 30.2,
+   "ci95": [
+    29.3,
+    31.2
+   ]
+  },
+  "Asset pricing & finance theory": {
+   "pct": 26.9,
+   "ci95": [
+    25.7,
+    28.0
+   ]
+  },
+  "Econometrics & statistics": {
+   "pct": 46.8,
+   "ci95": [
+    45.8,
+    47.9
+   ]
+  },
+  "Other": {
+   "pct": 32.4,
+   "ci95": [
+    31.7,
+    33.1
+   ]
+  }
+ },
+ "used_ratio_by_year_pct": {
+  "2022": {
+   "Transformers & LLMs": 55.1,
+   "Reinforcement learning": 53.4,
+   "Deep learning": 51.2,
+   "Tree & classical ML": 58.3,
+   "Stochastic models & derivatives": 44.2,
+   "Portfolio, risk & microstructure": 33.1,
+   "Asset pricing & finance theory": 26.8,
+   "Econometrics & statistics": 51.1,
+   "Other": 35.2,
+   "All": 40.1
+  },
+  "2023": {
+   "Transformers & LLMs": 47.6,
+   "Reinforcement learning": 46.8,
+   "Deep learning": 49.2,
+   "Tree & classical ML": 56.2,
+   "Stochastic models & derivatives": 45.5,
+   "Portfolio, risk & microstructure": 31.3,
+   "Asset pricing & finance theory": 27.7,
+   "Econometrics & statistics": 47.9,
+   "Other": 34.2,
+   "All": 39.1
+  },
+  "2024": {
+   "Transformers & LLMs": 44.8,
+   "Reinforcement learning": 43.4,
+   "Deep learning": 49.2,
+   "Tree & classical ML": 48.2,
+   "Stochastic models & derivatives": 44.0,
+   "Portfolio, risk & microstructure": 30.3,
+   "Asset pricing & finance theory": 27.9,
+   "Econometrics & statistics": 45.9,
+   "Other": 31.9,
+   "All": 37.4
+  },
+  "2025": {
+   "Transformers & LLMs": 38.4,
+   "Reinforcement learning": 48.9,
+   "Deep learning": 49.2,
+   "Tree & classical ML": 51.1,
+   "Stochastic models & derivatives": 42.8,
+   "Portfolio, risk & microstructure": 30.2,
+   "Asset pricing & finance theory": 28.3,
+   "Econometrics & statistics": 47.4,
+   "Other": 32.9,
+   "All": 37.6
+  },
+  "2026": {
+   "Transformers & LLMs": 30.5,
+   "Reinforcement learning": 38.9,
+   "Deep learning": 47.1,
+   "Tree & classical ML": 47.6,
+   "Stochastic models & derivatives": 40.3,
+   "Portfolio, risk & microstructure": 27.6,
+   "Asset pricing & finance theory": 24.5,
+   "Econometrics & statistics": 43.4,
+   "Other": 29.1,
+   "All": 33.6
+  }
+ },
+ "transformers_used_ratio_ci95": {
+  "2022": [
+   46.9,
+   62.5
+  ],
+  "2023": [
+   42.0,
+   53.2
+  ],
+  "2024": [
+   41.2,
+   48.7
+  ],
+  "2025": [
+   35.1,
+   41.8
+  ],
+  "2026": [
+   27.2,
+   33.8
+  ]
+ },
+ "transformers_same_works_every_year": {
+  "works": 10,
+  "pct": {
+   "2022": 59.8,
+   "2023": 59.8,
+   "2024": 66.9,
+   "2025": 59.9,
+   "2026": 47.7
+  }
+ },
+ "overlap_stochastic_econometrics": {
+  "both_pct": 19.1,
+  "expected_if_independent_pct": 19.6,
+  "of_stochastic_pct": 42.8,
+  "of_econometrics_pct": 43.6
+ },
+ "table3_papers": {
+  "2022-23": 2229,
+  "2025-26": 3106
+ }
+}
