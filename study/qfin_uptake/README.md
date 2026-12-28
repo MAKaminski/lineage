@@ -1,4 +1,4 @@
-# qfin_uptake: "Used, Not Cited" (P2)
+# qfin_uptake: "Cited as a Method: Quantitative Finance, 2022–2026" (P2)
 
 Method uptake in arXiv quantitative finance, 2022-01 to 2026-11-15. Every q-fin paper's references are labeled with the frozen MiniLM intent model (release `intent-backfill-v1`), and cited works are grouped into eight method families by title rules.
 
