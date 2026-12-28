@@ -1,0 +1,36 @@
+title,per1000_2022_23,per1000_2025_26,change,family,papers_2022,papers_2023,papers_2024,papers_2025,papers_2026
+"A simple, positive semi-definite, heteroscedasticity and autocorrelation consistent covariance matrix",1.3,13.2,11.9,Econometrics & statistics,1,2,3,4,37
+XGBoost: A Scalable Tree Boosting System,10.3,20.6,10.3,Tree & classical ML,14,9,19,31,33
+Empirical Asset Pricing via Machine Learning,4.9,14.2,9.2,Tree & classical ML,7,4,8,12,32
+A well-conditioned estimator for large-dimensional covariance matrices,4.0,12.9,8.8,Econometrics & statistics,3,6,6,13,27
+A Time Series is Worth 64 Words: Long-term Forecasting with Transformers,0.4,9.0,8.6,Transformers & LLMs,0,1,6,13,15
+Optimization of conditional value-at risk,7.6,15.1,7.5,"Portfolio, risk & microstructure",7,10,9,19,28
+Arbitrage-free SVI volatility surfaces,1.8,9.0,7.2,Stochastic models & derivatives,2,2,5,9,19
+Comparing Predictive Accuracy,9.4,16.4,7.0,Econometrics & statistics,14,7,11,13,38
+Spectra of some self-exciting and mutually exciting point processes,3.1,10.0,6.8,Stochastic models & derivatives,3,4,3,9,22
+"Strictly Proper Scoring Rules, Prediction, and Estimation",2.7,9.0,6.3,Econometrics & statistics,2,4,5,11,17
+Physics-informed neural networks: A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations,2.2,8.0,5.8,Deep learning,5,0,10,12,13
+The Jackknife and the Bootstrap for General Stationary Observations,0.0,5.8,5.8,Econometrics & statistics,0,0,0,2,16
+A Theory for the Term Structure of Interest Rates,3.1,8.7,5.6,Stochastic models & derivatives,3,4,9,11,16
+A Unified Approach to Interpreting Model Predictions,9.0,14.2,5.2,Tree & classical ML,7,13,10,19,25
+The stationary bootstrap,2.2,7.4,5.2,Econometrics & statistics,1,4,2,4,19
+The Persistence of Mutual Fund Performance,1.3,6.4,5.1,Other,1,2,3,9,11
+Denoising Diffusion Probabilistic Models,0.4,5.5,5.0,Deep learning,0,1,5,10,7
+Informer: Beyond Efficient Transformer for Long Sequence Time-Series Forecasting,0.9,5.8,4.9,Transformers & LLMs,0,2,6,12,6
+LANGUAGE MODELS,0.0,4.8,4.8,Transformers & LLMs,0,0,0,3,12
+Common risk factors in the returns on stocks and bonds,8.5,13.2,4.7,Asset pricing & finance theory,10,9,13,19,22
+Empirical properties of asset returns: stylized facts and statistical issues,1.8,6.4,4.6,Econometrics & statistics,2,2,9,13,7
+Chronos: Learning the Language of Time Series,0.0,4.5,4.5,Transformers & LLMs,0,0,1,6,8
+FinGPT: Open-Source Financial Large Language Models,1.3,5.8,4.4,Transformers & LLMs,0,3,6,8,10
+A Simple Sequentially Rejective Multiple Test Procedure,0.4,4.8,4.4,Econometrics & statistics,1,0,2,0,15
+BloombergGPT: A Large Language Model for Finance,2.2,6.4,4.2,Transformers & LLMs,0,5,9,7,13
+Conditional Sig-Wasserstein GANs for Time Series Generation,4.9,0.6,-4.3,Econometrics & statistics,4,7,1,0,2
+Continuous control with deep reinforcement learning,9.0,4.5,-4.5,Reinforcement learning,11,9,10,7,7
+Efficient Estimation of Word Representations in Vector Space,4.5,0.0,-4.5,Econometrics & statistics,5,5,5,0,0
+Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation,10.3,5.8,-4.5,Econometrics & statistics,6,17,2,11,7
+Volatility is rough,12.6,7.1,-5.5,Stochastic models & derivatives,15,13,11,10,12
+"PyTorch: An Imperative Style, High-Performance Deep Learning Library",8.1,1.6,-6.5,Deep learning,6,12,11,2,3
+The Pricing of Options and Corporate Liabilities,23.3,16.7,-6.6,Stochastic models & derivatives,20,32,31,28,24
+BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding,19.7,11.6,-8.1,Transformers & LLMs,17,27,34,21,15
+Generalized autoregressive conditional heteroskedasticity,21.1,12.9,-8.2,Econometrics & statistics,28,19,15,20,20
+Adam: A Method for Stochastic Optimization,35.9,7.4,-28.5,Deep learning,40,40,37,17,6
